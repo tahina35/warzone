@@ -27,7 +27,7 @@ jobs:
         run: mvn javadoc:javadoc --batch-mode
 
       - name: Upload Javadoc Artifact
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: javadoc
           path: target/site/apidocs/
