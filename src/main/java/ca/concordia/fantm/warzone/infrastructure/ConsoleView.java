@@ -53,7 +53,7 @@ public class ConsoleView implements GameView {
         System.out.println("""
         ========================================
                      Warzone
-                     by Fantm
+                     by FANTM
         ========================================
         """);
     }
