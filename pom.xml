@@ -39,6 +39,14 @@
                     <mainClass>ca.concordia.fantm.warzone.application.Main</mainClass>
                 </configuration>
             </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <failOnError>false</failOnError> <!-- Avoids failure due to Javadoc warnings -->
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 
