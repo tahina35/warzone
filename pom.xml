@@ -31,6 +31,7 @@
 
     <build>
         <plugins>
+
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
@@ -39,14 +40,28 @@
                     <mainClass>ca.concordia.fantm.warzone.application.Main</mainClass>
                 </configuration>
             </plugin>
+
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-javadoc-plugin</artifactId>
-                <version>3.5.0</version>
-                <configuration>
-                    <failOnError>false</failOnError> <!-- Avoids failure due to Javadoc warnings -->
-                </configuration>
+                <version>3.4.1</version>
+                <executions>
+                    <execution>
+                        <id>javadoc</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>javadoc</goal>
+                        </goals>
+                        <configuration>
+                            <failOnError>true</failOnError>
+                            <additionalJavadocOptions>
+                                <additionalJavadocOption>-Xdoclint:all</additionalJavadocOption>
+                            </additionalJavadocOptions>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
+
             <plugin>
                 <groupId>com.diffplug.spotless</groupId>
                 <artifactId>spotless-maven-plugin</artifactId>
@@ -56,20 +71,17 @@
                         <goals>
                             <goal>check</goal>
                         </goals>
+                        <phase>package</phase>
                     </execution>
                 </executions>
                 <configuration>
                     <java>
-                        <googleJavaFormat/> <!-- Uses Google Java Format -->
-                        <removeUnusedImports/>
-                        <importOrder>
-                            <order>java,javax,org,com</order>
-                        </importOrder>
-                        <trimTrailingWhitespace/>
+                        <googleJavaFormat/>
                         <endWithNewline/>
                     </java>
                 </configuration>
             </plugin>
+
         </plugins>
     </build>
 
