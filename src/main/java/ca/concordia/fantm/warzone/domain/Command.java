@@ -5,27 +5,27 @@ import java.util.List;
 
 public class Command {
 
-    private final CommandType commandType;
-    private final String args;
+    private final CommandType d_commandType;
+    private final String d_args;
 
-    public Command(String command) throws InvalidCommandException {
-        List<String> commandSplit = Arrays.asList(command.split(" "));
+    public Command(String p_command) throws InvalidCommandException {
+        List<String> l_commandSplit = Arrays.asList(p_command.split(" "));
 
         try {
-            this.commandType = CommandType.valueOf(commandSplit.getFirst().toUpperCase());
+            this.d_commandType = CommandType.valueOf(l_commandSplit.getFirst().toUpperCase());
         } catch (IllegalArgumentException e) {
-            throw new InvalidCommandException(commandSplit.getFirst().trim() + " is not a valid command.");
+            throw new InvalidCommandException(l_commandSplit.getFirst().trim() + " is not a valid command.");
         }
 
-        this.args = String.join(" ", commandSplit.subList(1, commandSplit.size()));
+        this.d_args = String.join(" ", l_commandSplit.subList(1, l_commandSplit.size()));
     }
 
     @Override
     public String toString() {
-        return this.commandType.toString().toLowerCase() + " " + args;
+        return this.d_commandType.toString().toLowerCase() + " " + d_args;
     }
 
     public CommandType getCommandType() {
-        return commandType;
+        return d_commandType;
     }
 }

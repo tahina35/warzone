@@ -9,37 +9,37 @@ import java.util.List;
 
 public class AcceptingCommandsState extends GameState {
 
-    private final CommandService commandService;
+    private final CommandService d_commandService;
 
-    public AcceptingCommandsState(CommandService commandService) {
+    public AcceptingCommandsState(CommandService p_commandService) {
         super();
-        this.commandService = commandService;
+        this.d_commandService = p_commandService;
     }
 
     @Override
-    public void render(GameView view) {
-        view.render(this);
+    public void render(GameView p_view) {
+        p_view.render(this);
     }
 
     @Override
-    public GameState process(GameInput input) {
-        Command command;
+    public GameState process(GameInput p_input) {
+        Command l_command;
         try {
-            command = commandService.parseCommand(input.getCommand());
+            l_command = d_commandService.parseCommand(p_input.getCommand());
         } catch (InvalidCommandException e) {
             return this;
         }
 
-        if (command.getCommandType().equals(CommandType.QUIT)) {
+        if (l_command.getCommandType().equals(CommandType.QUIT)) {
             return new ShuttingDownState();
         }
 
-        commandService.execute(command);
+        d_commandService.execute(l_command);
 
         return this;
     }
 
     public List<Command> getCommandHistory() {
-        return commandService.getCommandHistory();
+        return d_commandService.getCommandHistory();
     }
 }

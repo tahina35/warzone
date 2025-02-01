@@ -8,47 +8,48 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class CommandServiceTest {
-    private CommandService commandService;
+
+    private CommandService d_commandService;
 
     @BeforeEach
     public void setUp() {
-        commandService = new CommandService();
+        d_commandService = new CommandService();
     }
 
     @Test
     public void testParseCommand_ValidCommand() throws InvalidCommandException {
-        String input = "echo hello";
-        Command command = commandService.parseCommand(input);
+        String l_input = "echo hello";
+        Command l_command = d_commandService.parseCommand(l_input);
 
-        assertThat(command, is(notNullValue()));
-        assertThat(command.getCommandType(), is(CommandType.ECHO));
+        assertThat(l_command, is(notNullValue()));
+        assertThat(l_command.getCommandType(), is(CommandType.ECHO));
     }
 
     @Test
     public void testParseCommand_InvalidCommand() {
-        assertThrows(InvalidCommandException.class, () -> commandService.parseCommand("attack"));
+        assertThrows(InvalidCommandException.class, () -> d_commandService.parseCommand("attack"));
     }
 
     @Test
     public void testExecute_AddsCommandToHistory() throws InvalidCommandException {
-        Command command = new Command("echo hello");
-        commandService.execute(command);
+        Command l_command = new Command("echo hello");
+        d_commandService.execute(l_command);
 
-        List<Command> history = commandService.getCommandHistory();
-        assertThat(history, hasSize(1));
-        assertThat(history, contains(command));
+        List<Command> l_history = d_commandService.getCommandHistory();
+        assertThat(l_history, hasSize(1));
+        assertThat(l_history, contains(l_command));
     }
 
     @Test
     public void testGetCommandHistory_ReturnsUnmodifiableList() throws InvalidCommandException {
-        Command command = new Command("echo hello");
-        commandService.execute(command);
+        Command l_command = new Command("echo hello");
+        d_commandService.execute(l_command);
 
-        List<Command> history = commandService.getCommandHistory();
-        assertThat(history, is(notNullValue()));
-        assertThat(history, hasSize(1));
+        List<Command> l_history = d_commandService.getCommandHistory();
+        assertThat(l_history, is(notNullValue()));
+        assertThat(l_history, hasSize(1));
 
         // Verify the list is unmodifiable
-        assertThrows(UnsupportedOperationException.class, () -> history.add(new Command("echo bye")));
+        assertThrows(UnsupportedOperationException.class, () -> l_history.add(new Command("echo bye")));
     }
 }

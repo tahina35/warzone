@@ -10,47 +10,47 @@ import java.util.List;
 
 public class ConsoleView implements GameView {
 
-    private final PrintStream out;
+    private final PrintStream d_out;
 
-    public ConsoleView(PrintStream out) {
-        this.out = out;
+    public ConsoleView(PrintStream p_out) {
+        this.d_out = p_out;
     }
 
     @Override
-    public void render(AcceptingCommandsState state) {
+    public void render(AcceptingCommandsState p_state) {
         clear();
         renderTitle();
-        renderCommandHistory(state.getCommandHistory());
+        renderCommandHistory(p_state.getCommandHistory());
         renderCommandPrompt();
     }
 
-    private void renderCommandHistory(List<Command> commandHistory) {
-        for (Command command : commandHistory) {
-            out.println(command);
+    private void renderCommandHistory(List<Command> p_commandHistory) {
+        for (Command l_command : p_commandHistory) {
+            d_out.println(l_command);
         }
-        if (!commandHistory.isEmpty()) {
-            out.println();
+        if (!p_commandHistory.isEmpty()) {
+            d_out.println();
         }
     }
 
     @Override
-    public void render(ShuttingDownState state) {
+    public void render(ShuttingDownState p_state) {
         clear();
         renderTitle();
-        out.println("Program terminated.\n");
+        d_out.println("Program terminated.\n");
     }
     
     private void renderCommandPrompt() {
-        out.print(" > ");
+        d_out.print(" > ");
     }
 
     private void clear() {
-        out.print("\033[H\033[2J");
-        out.flush();
+        d_out.print("\033[H\033[2J");
+        d_out.flush();
     }
 
-    private static void renderTitle() {
-        System.out.println("""
+    private void renderTitle() {
+        d_out.println("""
         ========================================
                      Warzone
                      by FANTM

@@ -1,6 +1,6 @@
 package ca.concordia.fantm.warzone.application;
 
 public interface GameView {
-    void render(AcceptingCommandsState acceptingCommandsState);
-    void render(ShuttingDownState shuttingDownState);
+    void render(AcceptingCommandsState p_state);
+    void render(ShuttingDownState p_state);
 }

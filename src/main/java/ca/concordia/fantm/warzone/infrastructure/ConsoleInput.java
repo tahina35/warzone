@@ -7,14 +7,14 @@ import java.util.Scanner;
 
 public class ConsoleInput implements GameInput {
 
-    private final Scanner scanner;
+    private final Scanner d_scanner;
 
-    public ConsoleInput(InputStream in) {
-        this.scanner = new Scanner(in);
+    public ConsoleInput(InputStream p_in) {
+        this.d_scanner = new Scanner(p_in);
     }
 
     @Override
     public String getCommand() {
-        return scanner.nextLine().trim();
+        return d_scanner.nextLine().trim();
     }
 }
