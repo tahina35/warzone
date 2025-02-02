@@ -1,6 +1,6 @@
 package ca.concordia.fantm.warzone.infrastructure;
 
-import ca.concordia.fantm.warzone.application.GameInput;
+import ca.concordia.fantm.warzone.application.engine.GameInput;
 import java.io.InputStream;
 import java.util.Scanner;
 

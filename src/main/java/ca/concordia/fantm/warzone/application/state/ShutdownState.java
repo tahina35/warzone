@@ -1,4 +1,7 @@
-package ca.concordia.fantm.warzone.application;
+package ca.concordia.fantm.warzone.application.state;
+
+import ca.concordia.fantm.warzone.application.engine.GameInput;
+import ca.concordia.fantm.warzone.application.engine.GameView;
 
 /**
  * Represents the game state where the game is shutting down.
@@ -6,10 +9,10 @@ package ca.concordia.fantm.warzone.application;
  * <p>In this state, no further commands are processed, and the game remains in this state until
  * termination.
  */
-public class ShuttingDownState extends GameState {
+public class ShutdownState extends GameState {
 
-  /** Constructs a new {@code ShuttingDownState}. */
-  public ShuttingDownState() {}
+  /** Constructs a new {@code ShutdownState}. */
+  public ShutdownState() {}
 
   /**
    * Renders the shutting down state using the provided game view.
@@ -17,7 +20,7 @@ public class ShuttingDownState extends GameState {
    * @param p_view the game view responsible for rendering
    */
   @Override
-  public void render(GameView p_view) {
+  public void accept(GameView p_view) {
     p_view.render(this);
   }
 

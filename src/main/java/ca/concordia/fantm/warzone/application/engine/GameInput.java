@@ -1,4 +1,4 @@
-package ca.concordia.fantm.warzone.application;
+package ca.concordia.fantm.warzone.application.engine;
 
 /** Represents the input mechanism for the game, providing commands entered by the player. */
 public interface GameInput {

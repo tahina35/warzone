@@ -1,6 +1,7 @@
-package ca.concordia.fantm.warzone.application;
+package ca.concordia.fantm.warzone.application.state;
 
-import ca.concordia.fantm.warzone.domain.CommandService;
+import ca.concordia.fantm.warzone.application.engine.GameInput;
+import ca.concordia.fantm.warzone.application.engine.GameView;
 
 /**
  * Represents a state in the game, defining behavior for rendering and processing input.
@@ -19,11 +20,10 @@ public abstract class GameState {
   /**
    * Returns the initial state of the game.
    *
-   * @param p_commandService the command service used to handle commands
    * @return the initial game state
    */
-  public static GameState initial(CommandService p_commandService) {
-    return new AcceptingCommandsState(p_commandService);
+  public static GameState initial() {
+    return new StartupState();
   }
 
   /**
@@ -31,7 +31,7 @@ public abstract class GameState {
    *
    * @param p_view the game view responsible for rendering
    */
-  public abstract void render(GameView p_view);
+  public abstract void accept(GameView p_view);
 
   /**
    * Processes the player's input and determines the next game state.

@@ -1,11 +1,10 @@
 package ca.concordia.fantm.warzone.infrastructure;
 
-import ca.concordia.fantm.warzone.application.AcceptingCommandsState;
-import ca.concordia.fantm.warzone.application.GameView;
-import ca.concordia.fantm.warzone.application.ShuttingDownState;
-import ca.concordia.fantm.warzone.domain.Command;
+import ca.concordia.fantm.warzone.application.engine.GameView;
+import ca.concordia.fantm.warzone.application.state.GameContext;
+import ca.concordia.fantm.warzone.application.state.ShutdownState;
+import ca.concordia.fantm.warzone.application.state.StartupState;
 import java.io.PrintStream;
-import java.util.List;
 
 /**
  * Represents the console-based view for the Warzone game, responsible for rendering game states.
@@ -13,6 +12,7 @@ import java.util.List;
 public class ConsoleView implements GameView {
 
   private final PrintStream d_out;
+  private final GameContext d_gameContext;
 
   /**
    * Constructs a ConsoleView instance with the specified output stream.
@@ -20,7 +20,13 @@ public class ConsoleView implements GameView {
    * @param p_out the output stream to which game output will be written
    */
   public ConsoleView(PrintStream p_out) {
+    this(p_out, GameContext.getInstance());
+  }
+
+  public ConsoleView(PrintStream p_out, GameContext p_gameContext) {
+    super();
     this.d_out = p_out;
+    this.d_gameContext = p_gameContext;
   }
 
   /**
@@ -29,24 +35,23 @@ public class ConsoleView implements GameView {
    * @param p_state the current game state in which commands are accepted
    */
   @Override
-  public void render(AcceptingCommandsState p_state) {
+  public void render(StartupState p_state) {
     clear();
     renderTitle();
-    renderCommandHistory(p_state.getCommandHistory());
+    renderMessages();
+    renderErrors();
     renderCommandPrompt();
   }
 
-  /**
-   * Displays the history of executed commands.
-   *
-   * @param p_commandHistory the list of past commands
-   */
-  private void renderCommandHistory(List<Command> p_commandHistory) {
-    for (Command l_command : p_commandHistory) {
-      d_out.println(l_command);
+  private void renderMessages() {
+    for (String message : d_gameContext.consumeMessages()) {
+      d_out.println(message + "\n");
     }
-    if (!p_commandHistory.isEmpty()) {
-      d_out.println();
+  }
+
+  private void renderErrors() {
+    for (String message : d_gameContext.consumeErrors()) {
+      d_out.println("[!] " + message + "\n");
     }
   }
 
@@ -56,7 +61,7 @@ public class ConsoleView implements GameView {
    * @param p_state the shutting down state to render
    */
   @Override
-  public void render(ShuttingDownState p_state) {
+  public void render(ShutdownState p_state) {
     clear();
     renderTitle();
     d_out.println("Program terminated.\n");

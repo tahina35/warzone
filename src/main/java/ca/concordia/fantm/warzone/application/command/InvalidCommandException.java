@@ -1,4 +1,4 @@
-package ca.concordia.fantm.warzone.domain;
+package ca.concordia.fantm.warzone.application.command;
 
 /** Exception thrown when an invalid command is encountered. */
 public class InvalidCommandException extends Exception {
