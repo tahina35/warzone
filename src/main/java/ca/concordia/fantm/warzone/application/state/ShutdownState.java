@@ -4,20 +4,18 @@ import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
 
 /**
- * Represents the game state where the game is shutting down.
- *
- * <p>In this state, no further commands are processed, and the game remains in this state until
- * termination.
+ * Represents the shutdown state of the game. This state is reached when the game is shutting down
+ * and does not transition to any other state.
  */
 public class ShutdownState extends GameState {
 
-  /** Constructs a new {@code ShutdownState}. */
+  /** Constructs a new ShutdownState. */
   public ShutdownState() {}
 
   /**
-   * Renders the shutting down state using the provided game view.
+   * Accepts a GameView to render the shutdown state.
    *
-   * @param p_view the game view responsible for rendering
+   * @param p_view the game view to render this state
    */
   @Override
   public void accept(GameView p_view) {
@@ -25,10 +23,11 @@ public class ShutdownState extends GameState {
   }
 
   /**
-   * Processes the player's input. Since the game is shutting down, it remains in this state.
+   * Processes game input in the shutdown state. Since the game is shutting down, this state does
+   * not transition to any other state.
    *
-   * @param p_input the player's input command
-   * @return this state, as no further processing occurs
+   * @param p_input the game input (ignored in this state)
+   * @return this state itself, as no transitions occur
    */
   @Override
   public GameState process(GameInput p_input) {

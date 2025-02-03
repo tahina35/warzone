@@ -1,75 +1,120 @@
 package ca.concordia.fantm.warzone.application.command;
 
+import java.lang.reflect.InvocationTargetException;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Abstract factory class for creating command objects. Subclasses must provide an implementation
+ * for {@link #getCommandClass(String)}.
+ */
 public abstract class AbstractCommandFactory {
 
-  protected abstract Class<? extends Command> getCommandClass(String p_commandName);
+  /** Protected constructor to prevent direct instantiation. */
+  protected AbstractCommandFactory() {
+    super();
+  }
 
-  public Command createCommand(String input) throws InvalidCommandException {
-    if (input == null || input.trim().isEmpty()) {
-      throw new InvalidCommandException("Empty command provided.");
+  /**
+   * Retrieves the class type of the command corresponding to the given command name.
+   *
+   * @param p_commandName the name of the command
+   * @return the class type of the command, or null if not found
+   */
+  protected abstract Class<? extends AbstractCommand> getCommandClass(String p_commandName);
+
+  /**
+   * Creates a command instance from the given input string.
+   *
+   * @param p_input the raw command input
+   * @return a new Command instance
+   * @throws InvalidCommandException if the input is invalid or command instantiation fails
+   */
+  public AbstractCommand createCommand(String p_input) throws InvalidCommandException {
+    if (p_input == null || p_input.trim().isEmpty()) {
+      throw new InvalidCommandException(
+          "Command input is empty or null. Please provide a valid command.");
     }
 
-    List<String> tokens = Arrays.asList(input.trim().split("\\s+"));
-
-    String commandName = tokens.get(0);
-    Class<? extends Command> commandClass = getCommandClass(commandName);
-    if (commandClass == null) {
-      throw new InvalidCommandException("Invalid command: " + commandName);
+    List<String> l_tokens = Arrays.asList(p_input.trim().split("\\s+"));
+    String l_commandName = l_tokens.getFirst();
+    Class<? extends AbstractCommand> l_commandClass = getCommandClass(l_commandName);
+    if (l_commandClass == null) {
+      throw new InvalidCommandException(
+          "Unknown command '" + l_commandName + "'. Please check the command name and try again.");
     }
 
-    // Parse parameters and options
-    List<String> parameters = new ArrayList<>();
-    List<OptionPair> options = new ArrayList<>();
-
-    parseParametersAndOptions(tokens.subList(1, tokens.size()), parameters, options);
+    List<String> l_parameters = parseParameters(l_tokens.subList(1, l_tokens.size()));
+    List<Option> l_options = parseOptions(l_tokens.subList(1, l_tokens.size()));
 
     try {
-      return commandClass
+      return l_commandClass
           .getConstructor(String.class, List.class, List.class)
-          .newInstance(commandName, parameters, options);
-    } catch (Exception e) {
+          .newInstance(l_commandName, l_parameters, l_options);
+    } catch (InvocationTargetException p_exception) {
+      Throwable l_cause = p_exception.getCause();
+      throw new InvalidCommandException(l_cause.getMessage());
+    } catch (Exception p_exception) {
       throw new InvalidCommandException(
-          "Failed to instantiate command: " + commandName + ". " + e.getMessage());
+          "Unable to instantiate command '"
+              + l_commandName
+              + "'. Cause: "
+              + p_exception.getMessage());
     }
   }
 
-  private void parseParametersAndOptions(
-      List<String> args, List<String> parameters, List<OptionPair> options)
-      throws InvalidCommandException {
-    Pattern optionPattern = Pattern.compile("-(\\w+)"); // Matches options like -flag1, -flag2
-    boolean parsingOptions = false;
-    String currentOption = null;
-    List<String> currentValues = new ArrayList<>();
+  /**
+   * Parses command parameters from the given list of arguments.
+   *
+   * @param p_args the list of arguments excluding the command name
+   * @return a list of parameter values
+   */
+  private List<String> parseParameters(List<String> p_args) {
+    List<String> l_parameters = new ArrayList<>();
+    for (String l_arg : p_args) {
+      if (l_arg.startsWith("-")) {
+        break;
+      }
+      l_parameters.add(l_arg);
+    }
+    return l_parameters;
+  }
 
-    for (String arg : args) {
-      Matcher matcher = optionPattern.matcher(arg);
+  /**
+   * Parses command options and their values from the given list of arguments.
+   *
+   * @param p_args the list of arguments excluding the command name
+   * @return a list of parsed options
+   */
+  private List<Option> parseOptions(List<String> p_args) {
+    List<Option> l_options = new ArrayList<>();
+    Pattern l_optionPattern = Pattern.compile("-(\\w+)"); // Matches option flags
+    String l_currentOption = null;
+    List<String> l_currentValues = new ArrayList<>();
 
-      if (matcher.matches()) {
-        // If we were parsing an option before, store it as a separate occurrence
-        if (currentOption != null) {
-          options.add(new OptionPair(currentOption, currentValues));
+    for (String l_arg : p_args) {
+      Matcher l_matcher = l_optionPattern.matcher(l_arg);
+
+      if (l_matcher.matches()) {
+        // Store the previous option if any
+        if (l_currentOption != null) {
+          l_options.add(new Option(l_currentOption, l_currentValues));
         }
-
         // Start a new option
-        currentOption = matcher.group(1);
-        currentValues = new ArrayList<>();
-        parsingOptions = true;
-      } else if (parsingOptions && currentOption != null) {
+        l_currentOption = l_matcher.group(1);
+        l_currentValues = new ArrayList<>();
+      } else if (l_currentOption != null) {
         // Append value to the current option
-        currentValues.add(arg);
-      } else {
-        // Parameters before the first option
-        parameters.add(arg);
+        l_currentValues.add(l_arg);
       }
     }
 
     // Store the last parsed option occurrence if any
-    if (currentOption != null) {
-      options.add(new OptionPair(currentOption, currentValues));
+    if (l_currentOption != null) {
+      l_options.add(new Option(l_currentOption, l_currentValues));
     }
+
+    return l_options;
   }
 }

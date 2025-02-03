@@ -6,23 +6,30 @@ import ca.concordia.fantm.warzone.application.state.ShutdownState;
 import ca.concordia.fantm.warzone.application.state.StartupState;
 import java.io.PrintStream;
 
-/**
- * Represents the console-based view for the Warzone game, responsible for rendering game states.
- */
+/** The {@code ConsoleView} class is responsible for rendering the game's output to the console. */
 public class ConsoleView implements GameView {
 
+  /** Output stream for displaying console messages. */
   private final PrintStream d_out;
+
+  /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
 
   /**
-   * Constructs a ConsoleView instance with the specified output stream.
+   * Constructs a {@code ConsoleView} with the specified output stream.
    *
-   * @param p_out the output stream to which game output will be written
+   * @param p_out The {@code PrintStream} to which output is written.
    */
   public ConsoleView(PrintStream p_out) {
     this(p_out, GameContext.getInstance());
   }
 
+  /**
+   * Constructs a {@code ConsoleView} with the specified output stream and game context.
+   *
+   * @param p_out The {@code PrintStream} to which output is written.
+   * @param p_gameContext The {@code GameContext} instance managing the game state.
+   */
   public ConsoleView(PrintStream p_out, GameContext p_gameContext) {
     super();
     this.d_out = p_out;
@@ -30,9 +37,9 @@ public class ConsoleView implements GameView {
   }
 
   /**
-   * Renders the accepting commands state by displaying the command history and a prompt.
+   * Renders the game view in the startup state.
    *
-   * @param p_state the current game state in which commands are accepted
+   * @param p_state The startup state to be rendered.
    */
   @Override
   public void render(StartupState p_state) {
@@ -43,22 +50,24 @@ public class ConsoleView implements GameView {
     renderCommandPrompt();
   }
 
+  /** Renders any messages from the game context. */
   private void renderMessages() {
-    for (String message : d_gameContext.consumeMessages()) {
-      d_out.println(message + "\n");
+    for (String l_message : d_gameContext.consumeMessages()) {
+      d_out.println(l_message + "\n");
     }
   }
 
+  /** Renders any error messages from the game context. */
   private void renderErrors() {
-    for (String message : d_gameContext.consumeErrors()) {
-      d_out.println("[!] " + message + "\n");
+    for (String l_message : d_gameContext.consumeErrors()) {
+      d_out.println("<!> " + l_message + "\n");
     }
   }
 
   /**
-   * Renders the shutting down state, displaying a termination message.
+   * Renders the game view in the shutdown state.
    *
-   * @param p_state the shutting down state to render
+   * @param p_state The shutdown state to be rendered.
    */
   @Override
   public void render(ShutdownState p_state) {
@@ -82,10 +91,10 @@ public class ConsoleView implements GameView {
   private void renderTitle() {
     d_out.println(
         """
-            ========================================
-                         Warzone
-                         by FANTM
-            ========================================
-            """);
+        ========================================
+                     Warzone
+                     by FANTM
+        ========================================
+        """);
   }
 }
