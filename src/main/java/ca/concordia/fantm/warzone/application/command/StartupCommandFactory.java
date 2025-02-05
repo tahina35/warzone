@@ -23,6 +23,7 @@ public class StartupCommandFactory extends AbstractCommandFactory {
   static {
     COMMAND_MAP.put("quit", QuitCommand.class);
     COMMAND_MAP.put("example", ExampleCommand.class);
+    COMMAND_MAP.put("gameplayer", GamePlayerCommand.class);
   }
 
   /**

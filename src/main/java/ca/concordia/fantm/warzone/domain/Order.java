@@ -1,4 +1,4 @@
-﻿package ca.concordia.fantm.warzone.domain;
+package ca.concordia.fantm.warzone.domain;
 
 public class Order {
 }
