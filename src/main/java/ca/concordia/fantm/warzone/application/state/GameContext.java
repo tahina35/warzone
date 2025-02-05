@@ -1,5 +1,6 @@
 package ca.concordia.fantm.warzone.application.state;
 
+import ca.concordia.fantm.warzone.application.command.InvalidCommandException;
 import ca.concordia.fantm.warzone.domain.Player;
 
 import java.util.ArrayList;
@@ -84,22 +85,29 @@ public class GameContext {
    * Adds a player to the players list.
    *
    * @param p_player the player to add
+   * @throws InvalidCommandException if the player already exists
    */
-  public boolean addPlayer(Player p_player) {
+  public void addPlayer(Player p_player) throws InvalidCommandException {
     if (d_players.containsKey(p_player.getName())) {
-      return false;
+      throw new InvalidCommandException("Player '" + p_player.getName() + "' has already been created.");
     }
+
     d_players.put(p_player.getName(), p_player);
-    return true;
   }
 
   /**
    * Removes a player from the players list.
    *
    * @param p_playerName the player name to remove
+   * @throws InvalidCommandException if the player does not exist
    */
-  public boolean removePlayer(String p_playerName) {
+  public void removePlayer(String p_playerName) throws InvalidCommandException {
 
-    return d_players.remove(p_playerName) != null;
+    if (d_players.containsKey(p_playerName)) {
+      d_players.remove(p_playerName);
+      return;
+    }
+
+    throw new InvalidCommandException("Player '" + p_playerName + "' didn't exit.");
   }
 }

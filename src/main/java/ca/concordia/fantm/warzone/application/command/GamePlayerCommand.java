@@ -9,6 +9,7 @@ import java.util.List;
 public class GamePlayerCommand extends AbstractCommand {
 
     private final GameContext d_gameContext;
+
     /**
      * Constructs a new command with the specified name, parameters, and options.
      *
@@ -26,8 +27,8 @@ public class GamePlayerCommand extends AbstractCommand {
      * context.
      *
      * @param p_commandName the name of the command
-     * @param p_parameters the list of parameters
-     * @param p_options the list of options
+     * @param p_parameters  the list of parameters
+     * @param p_options     the list of options
      * @param p_gameContext the game context instance
      * @throws IllegalArgumentException if the command name or parameters are invalid
      */
@@ -40,6 +41,7 @@ public class GamePlayerCommand extends AbstractCommand {
 
     /**
      * Validates the gameplayer command name
+     *
      * @param p_commandName the command name to validate
      * @throws IllegalArgumentException
      */
@@ -53,6 +55,7 @@ public class GamePlayerCommand extends AbstractCommand {
 
     /**
      * Validate parameters of the gameplayer command
+     *
      * @param p_parameters the parameters to validate
      * @throws IllegalArgumentException
      */
@@ -69,6 +72,7 @@ public class GamePlayerCommand extends AbstractCommand {
 
     /**
      * Validates the options of game player command
+     *
      * @param p_options the options to validate
      * @throws IllegalArgumentException
      */
@@ -79,8 +83,7 @@ public class GamePlayerCommand extends AbstractCommand {
                     "Expected an option, but none provided. Allowed options are 'add' or 'remove'.");
         }
 
-        if(p_options.size() > 1)
-        {
+        if (p_options.size() > 1) {
             throw new IllegalArgumentException("Expected 1 option, but received "
                     + p_options.size()
                     + ". Provided: "
@@ -114,14 +117,17 @@ public class GamePlayerCommand extends AbstractCommand {
 
     @Override
     public GameState execute(GameState p_currentState) {
-
-        var l_option = d_options.getFirst();
-        if(l_option.getOptionName().equals("add")) {
-            d_gameContext.addPlayer(new Player(l_option.getParameters().getFirst()));
+        try {
+            var l_option = d_options.getFirst();
+            if (l_option.getOptionName().equals("add")) {
+                d_gameContext.addPlayer(new Player(l_option.getParameters().getFirst()));
+            } else if (l_option.getOptionName().equals("remove")) {
+                d_gameContext.removePlayer(l_option.getParameters().getFirst());
+            }
+            return p_currentState;
+        } catch (InvalidCommandException e) {
+            d_gameContext.addError(e.getMessage());
+            return p_currentState;
         }
-        else if(l_option.getOptionName().equals("remove")) {
-            d_gameContext.removePlayer(l_option.getParameters().getFirst());
-        }
-        return p_currentState;
     }
 }
