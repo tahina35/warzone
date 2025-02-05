@@ -1,0 +1,40 @@
+package ca.concordia.fantm.warzone.application.state;
+
+import ca.concordia.fantm.warzone.application.engine.GameInput;
+import ca.concordia.fantm.warzone.application.engine.GameView;
+
+/**
+ * Represents an abstract game state in the Warzone game. This class defines the basic structure for
+ * different game states and provides methods to transition between states.
+ */
+public abstract class GameState {
+
+  /** Protected constructor to prevent direct instantiation. */
+  protected GameState() {
+    super();
+  }
+
+  /**
+   * Returns the initial game state.
+   *
+   * @return an instance of {@link StartupState} representing the starting state.
+   */
+  public static GameState initial() {
+    return new StartupState();
+  }
+
+  /**
+   * Accepts a {@link GameView} to render or interact with the current game state.
+   *
+   * @param p_view the game view to interact with this state.
+   */
+  public abstract void accept(GameView p_view);
+
+  /**
+   * Processes a given {@link GameInput} and returns the next game state.
+   *
+   * @param p_input the game input to process.
+   * @return the next game state based on the input provided.
+   */
+  public abstract GameState process(GameInput p_input);
+}
