@@ -1,12 +1,14 @@
 package ca.concordia.fantm.warzone.domain;
 
-import java.util.ArrayList;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Queue;
+import java.util.*;
 
 /** Placeholder class */
 public class Player {
+
+  /**
+   * the name of the player
+   */
+  private String d_name;
 
   /**
    * Queue to store player orders
@@ -19,13 +21,22 @@ public class Player {
   private List<String> d_countries;
 
   /** Creates a player */
-  public Player() {
+  public Player(String p_name) {
 
     super();
 
-    d_orders = new LinkedList<>();
-
+    d_name = p_name;
+    d_orders = new ArrayDeque<>();
     d_countries = new ArrayList<>();
+  }
+
+  /**
+   * Retrieves the player name
+   * @return
+   */
+  public String getName()
+  {
+    return this.d_name;
   }
 
   /**

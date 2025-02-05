@@ -1,7 +1,11 @@
 package ca.concordia.fantm.warzone.application.state;
 
+import ca.concordia.fantm.warzone.domain.Player;
+
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Singleton class representing the game context. This class manages global game state throughout
@@ -31,6 +35,9 @@ public class GameContext {
 
   /** List to store error messages. */
   private final List<String> d_errors = new ArrayList<>();
+
+  /** List to store players. */
+  private final Map<String, Player> d_players = new HashMap<>();
 
   /**
    * Adds a message to the message list.
@@ -70,5 +77,28 @@ public class GameContext {
     List<String> errors = new ArrayList<>(this.d_errors);
     this.d_errors.clear();
     return errors;
+  }
+
+  /**
+   * Adds a player to the players list.
+   *
+   * @param p_player the player to add
+   */
+  public boolean addPlayer(Player p_player) {
+    if (d_players.containsKey(p_player.getName())) {
+      return false;
+    }
+    d_players.put(p_player.getName(), p_player);
+    return true;
+  }
+
+  /**
+   * Removes a player from the players list.
+   *
+   * @param p_playerName the player name to remove
+   */
+  public boolean removePlayer(String p_playerName) {
+
+    return d_players.remove(p_playerName) != null;
   }
 }
