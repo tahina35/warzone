@@ -83,12 +83,12 @@ public class GamePlayerCommand extends AbstractCommand {
                     "Expected an option, but none provided. Allowed options are 'add' or 'remove'.");
         }
 
-        if (p_options.size() > 1) {
-            throw new IllegalArgumentException("Expected 1 option, but received "
-                    + p_options.size()
-                    + ". Provided: "
-                    + p_options);
-        }
+//        if (p_options.size() > 1) {
+//            throw new IllegalArgumentException("Expected 1 option, but received "
+//                    + p_options.size()
+//                    + ". Provided: "
+//                    + p_options);
+//        }
 
         for (Option option : p_options) {
             String optionName = option.getOptionName();
@@ -115,15 +115,25 @@ public class GamePlayerCommand extends AbstractCommand {
         }
     }
 
+    /**
+     * Executes the command, adds a palyer to the game context player collection
+     *
+     * @param p_currentState the current game state
+     * @return the updated game state
+     */
     @Override
     public GameState execute(GameState p_currentState) {
         try {
-            var l_option = d_options.getFirst();
-            if (l_option.getOptionName().equals("add")) {
-                d_gameContext.addPlayer(new Player(l_option.getParameters().getFirst()));
-            } else if (l_option.getOptionName().equals("remove")) {
-                d_gameContext.removePlayer(l_option.getParameters().getFirst());
+            for (var l_option : d_options) {
+                if (l_option.getOptionName().equals("add")) {
+                    d_gameContext.addPlayer(new Player(l_option.getParameters().getFirst()));
+                } else if (l_option.getOptionName().equals("remove")) {
+                    d_gameContext.removePlayer(l_option.getParameters().getFirst());
+                }
             }
+
+
+
             return p_currentState;
         } catch (InvalidCommandException e) {
             d_gameContext.addError(e.getMessage());
