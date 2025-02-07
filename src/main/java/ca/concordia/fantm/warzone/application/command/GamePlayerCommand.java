@@ -132,7 +132,11 @@ public class GamePlayerCommand extends AbstractCommand {
                 }
             }
 
-
+            d_gameContext.addMessage("Current players:");
+            for(var player : d_gameContext.getPlayers())
+            {
+                d_gameContext.addMessage(player.toString());
+            }
 
             return p_currentState;
         } catch (InvalidCommandException e) {

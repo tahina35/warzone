@@ -57,4 +57,27 @@ public class Player {
     return d_orders.poll();
   }
 
+  /**
+   * Compares two players for equality
+   * @param obj
+   * @return true if they are the same player
+   */
+  @Override
+  public boolean equals(Object obj) {
+    if(obj == null || obj.getClass() != this.getClass())
+      return false;
+
+    Player player = (Player)obj;
+    return player.getName().equals(this.getName());
+  }
+
+  /**
+   * Retrieves the string representation of the player
+   *
+   * @return The string representation of the player
+   */
+  @Override
+  public String toString() {
+    return "Player: " + this.getName();
+  }
 }

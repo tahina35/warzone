@@ -3,10 +3,7 @@ package ca.concordia.fantm.warzone.application.state;
 import ca.concordia.fantm.warzone.application.command.InvalidCommandException;
 import ca.concordia.fantm.warzone.domain.Player;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Singleton class representing the game context. This class manages global game
@@ -39,7 +36,7 @@ public class GameContext {
   private final List<String> d_errors = new ArrayList<>();
 
   /** List to store players. */
-  private final Map<String, Player> d_players = new HashMap<>();
+  private final Map<String, Player> d_players = new LinkedHashMap<>();
 
   /**
    * Adds a message to the message list.
@@ -110,4 +107,14 @@ public class GameContext {
 
     throw new InvalidCommandException("Player '" + p_playerName + "' didn't exit.");
   }
+
+  /**
+   * Returns a collection of players
+   *
+   * @return a collection of players in the order they were added.
+   */
+  public Collection<Player> getPlayers() {
+    return d_players.values();
+  }
+
 }
