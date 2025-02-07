@@ -8,7 +8,7 @@ public class Player {
   /**
    * the name of the player
    */
-  private String d_name;
+  private final String d_name;
 
   /**
    * Queue to store player orders
@@ -18,7 +18,7 @@ public class Player {
   /**
    * List to store player countries
    */
-  private List<String> d_countries;
+  private final List<String> d_countries;
 
   /** Creates a player */
   public Player(String p_name) {
@@ -59,15 +59,15 @@ public class Player {
 
   /**
    * Compares two players for equality
-   * @param obj
-   * @return true if they are the same player
+   * @param p_obj Object for equality comparison
+   * @return Returns true if they are the same player
    */
   @Override
-  public boolean equals(Object obj) {
-    if(obj == null || obj.getClass() != this.getClass())
+  public boolean equals(Object p_obj) {
+    if(p_obj == null || p_obj.getClass() != this.getClass())
       return false;
 
-    Player player = (Player)obj;
+    Player player = (Player)p_obj;
     return player.getName().equals(this.getName());
   }
 
