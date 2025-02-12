@@ -1,6 +1,7 @@
 package ca.concordia.fantm.warzone.application.command;
 
-import ca.concordia.fantm.warzone.application.state.GameContext;
+import ca.concordia.fantm.warzone.application.context.GameContext;
+import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.Player;
 
@@ -11,6 +12,7 @@ public class AssignCountriesCommand extends AbstractCommand {
 
     private final GameContext d_gameContext;
 
+    private final MapEditorContext d_mapEditorContext;
 
     public static String getCommandName() {
         return "assigncountries";
@@ -25,7 +27,8 @@ public class AssignCountriesCommand extends AbstractCommand {
      * @throws IllegalArgumentException if the command name, parameters, or options are invalid
      */
     public AssignCountriesCommand(String p_commandName, List<String> p_parameters, List<Option> p_options) throws IllegalArgumentException {
-        this(p_commandName, p_parameters, p_options, GameContext.getInstance());
+        this(p_commandName, p_parameters, p_options,
+                GameContext.getInstance(), MapEditorContext.getInstance());
     }
 
     /**
@@ -39,10 +42,12 @@ public class AssignCountriesCommand extends AbstractCommand {
      * @throws IllegalArgumentException if the command name or parameters are invalid
      */
     public AssignCountriesCommand(
-            String p_commandName, List<String> p_parameters, List<Option> p_options, GameContext p_gameContext)
+            String p_commandName, List<String> p_parameters, List<Option> p_options,
+            GameContext p_gameContext, MapEditorContext p_mapEditorContext)
             throws IllegalArgumentException {
         super(p_commandName, p_parameters, p_options);
         this.d_gameContext = p_gameContext;
+        this.d_mapEditorContext = p_mapEditorContext;
     }
 
     /**
@@ -69,10 +74,7 @@ public class AssignCountriesCommand extends AbstractCommand {
     protected void validateParameters(List<String> p_parameters) throws IllegalArgumentException {
         if (p_parameters != null && !p_parameters.isEmpty()) {
             throw new IllegalArgumentException(
-                    "Invalid parameters for '" + d_commandName + "' command. Expected no parameters, but received "
-                            + (p_parameters == null ? "none" : p_parameters.size())
-                            + ". Provided: "
-                            + p_parameters);
+                    "The 'showmap' command does not accept parameters. Provided parameters: " + p_parameters);;
         }
     }
 
@@ -86,10 +88,7 @@ public class AssignCountriesCommand extends AbstractCommand {
     protected void validateOptions(List<Option> p_options) throws IllegalArgumentException {
         if (p_options != null && !p_options.isEmpty()) {
             throw new IllegalArgumentException(
-                    "Invalid options for '" + d_commandName + "' command. Expected no options, but received "
-                            + (p_options == null ? "none" : p_options.size())
-                            + ". Provided: "
-                            + p_options);
+                    "The 'assigncountries' command does not accept options. Provided options: " + p_options);
         }
     }
 
@@ -101,27 +100,16 @@ public class AssignCountriesCommand extends AbstractCommand {
      */
     @Override
     public GameState execute(GameState p_currentState) {
-        try {
 
-            for (var l_option : d_options) {
-                if (l_option.getOptionName().equals("add")) {
-                    d_gameContext.addPlayer(new Player(l_option.getParameters().getFirst()));
-                } else if (l_option.getOptionName().equals("remove")) {
-                    d_gameContext.removePlayer(l_option.getParameters().getFirst());
-                }
-            }
+        Iterator<Player> l_playersIterator = d_gameContext.getPlayers();
+        while (l_playersIterator.hasNext()) {
+            var l_player = l_playersIterator.next();
 
+            //d_mapEditorContext.getMap()
 
-            Iterator<Player> l_playersIterator = d_gameContext.getPlayers();
-            while (l_playersIterator.hasNext()) {
-                var l_player = l_playersIterator.next();
-                d_gameContext.addMessage(l_player.toString());
-            }
-
-            return p_currentState;
-        } catch (InvalidCommandException e) {
-            d_gameContext.addError(e.getMessage());
-            return p_currentState;
+            d_gameContext.addMessage(l_player.toString());
         }
+
+        return p_currentState;
     }
 }
