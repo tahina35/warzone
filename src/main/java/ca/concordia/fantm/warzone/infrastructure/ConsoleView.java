@@ -2,7 +2,7 @@ package ca.concordia.fantm.warzone.infrastructure;
 
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.engine.GameView;
-import ca.concordia.fantm.warzone.application.state.MapEditorState;
+import ca.concordia.fantm.warzone.application.state.CommandPromptState;
 import ca.concordia.fantm.warzone.application.state.ShutdownState;
 import java.io.PrintStream;
 
@@ -67,12 +67,12 @@ public class ConsoleView implements GameView {
   }
 
   /**
-   * Render the game view in the map editor state.
+   * Render the game view in the command prompt state.
    *
-   * @param p_state the map editor state to be rendered.
+   * @param p_state the state to be rendered.
    */
   @Override
-  public void render(MapEditorState p_state) {
+  public void render(CommandPromptState p_state) {
     clear();
     renderTitle();
     renderMessages();

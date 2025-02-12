@@ -1,0 +1,138 @@
+package ca.concordia.fantm.warzone.application.command;
+
+import ca.concordia.fantm.warzone.application.context.GameContext;
+import ca.concordia.fantm.warzone.application.context.GameplayContext;
+import ca.concordia.fantm.warzone.application.state.GameState;
+import ca.concordia.fantm.warzone.application.state.GameplayState;
+import ca.concordia.fantm.warzone.application.storage.MapStorage;
+import ca.concordia.fantm.warzone.application.storage.MapStorageException;
+import ca.concordia.fantm.warzone.domain.GameMap;
+import ca.concordia.fantm.warzone.infrastructure.DominationFileMapStorage;
+import java.util.List;
+
+/**
+ * Command for loading a game map from a file.
+ *
+ * <p>The {@code LoadMapCommand} validates input parameters, ensures the correct command name is
+ * used, and loads a {@link GameMap} using a {@link MapStorage}. Upon successful execution, it
+ * updates the {@link GameplayContext} with the loaded map and transitions the game to a {@link
+ * GameplayState}.
+ */
+public class LoadMapCommand extends AbstractCommand {
+
+  private final MapStorage d_mapStorage;
+  private final GameContext d_gameContext;
+  private final GameplayContext d_gameplayContext;
+
+  /**
+   * Constructs a {@code LoadMapCommand} with the specified command name, parameters, and options.
+   * Uses a default {@link DominationFileMapStorage}, {@link GameContext}, and {@link
+   * GameplayContext}.
+   *
+   * @param p_commandName The name of the command.
+   * @param p_parameters The list of parameters for the command.
+   * @param p_options The list of options for the command.
+   * @throws IllegalArgumentException If the command name is invalid.
+   */
+  public LoadMapCommand(String p_commandName, List<String> p_parameters, List<Option> p_options)
+      throws IllegalArgumentException {
+    this(
+        p_commandName,
+        p_parameters,
+        p_options,
+        new DominationFileMapStorage(),
+        GameContext.getInstance(),
+        GameplayContext.getInstance());
+  }
+
+  /**
+   * Constructs a {@code LoadMapCommand} with the specified dependencies.
+   *
+   * @param p_commandName The name of the command.
+   * @param p_parameters The list of parameters for the command.
+   * @param p_options The list of options for the command.
+   * @param dMapLoader The {@link MapStorage} used to load maps.
+   * @param d_gameContext The {@link GameContext} managing game state.
+   * @param d_gameplayContext The {@link GameplayContext} managing gameplay state.
+   * @throws IllegalArgumentException If the command name is invalid.
+   */
+  public LoadMapCommand(
+      String p_commandName,
+      List<String> p_parameters,
+      List<Option> p_options,
+      MapStorage dMapLoader,
+      GameContext d_gameContext,
+      GameplayContext d_gameplayContext)
+      throws IllegalArgumentException {
+    super(p_commandName, p_parameters, p_options);
+    d_mapStorage = dMapLoader;
+    this.d_gameContext = d_gameContext;
+    this.d_gameplayContext = d_gameplayContext;
+  }
+
+  /**
+   * Validates that the command name matches "loadmap".
+   *
+   * @param p_commandName The command name to validate.
+   * @throws IllegalArgumentException If the command name is invalid.
+   */
+  @Override
+  protected void validateCommandName(String p_commandName) throws IllegalArgumentException {
+    if (!"loadmap".equals(p_commandName)) {
+      throw new IllegalArgumentException(
+          "Invalid command name: '" + p_commandName + "'. Expected command name is 'loadmap'.");
+    }
+  }
+
+  /**
+   * Validates that exactly one parameter (the filename) is provided.
+   *
+   * @param p_parameters The list of parameters to validate.
+   * @throws IllegalArgumentException If the number of parameters is incorrect.
+   */
+  @Override
+  protected void validateParameters(List<String> p_parameters) throws IllegalArgumentException {
+    if (p_parameters == null || p_parameters.size() != 1) {
+      throw new IllegalArgumentException(
+          "The 'loadmap' command expects a single parameter: the filename.");
+    }
+  }
+
+  /**
+   * Validates that no options are provided for the "loadmap" command.
+   *
+   * @param p_options The list of options to validate.
+   * @throws IllegalArgumentException If options are provided.
+   */
+  @Override
+  protected void validateOptions(List<Option> p_options) throws IllegalArgumentException {
+    if (p_options != null && !p_options.isEmpty()) {
+      throw new IllegalArgumentException("The 'loadmap' command does not expect any options.");
+    }
+  }
+
+  /**
+   * Executes the "loadmap" command by loading a game map from the specified file.
+   *
+   * <p>If the map is successfully loaded, it is set in the {@link GameplayContext}, and a
+   * transition to the {@link GameplayState} occurs. Otherwise, an error message is logged, and the
+   * current game state remains unchanged.
+   *
+   * @param p_currentState The current game state.
+   * @return The updated game state after executing the command.
+   */
+  @Override
+  public GameState execute(GameState p_currentState) {
+    String l_filename = d_parameters.getFirst();
+    try {
+      GameMap l_map = d_mapStorage.load(l_filename);
+      d_gameplayContext.setMap(l_map);
+      d_gameContext.addMessage("Map loaded.");
+      d_gameContext.addMessage("Starting game.");
+      return new GameplayState();
+    } catch (MapStorageException p_exception) {
+      d_gameContext.addError(p_exception.getMessage());
+      return p_currentState;
+    }
+  }
+}
