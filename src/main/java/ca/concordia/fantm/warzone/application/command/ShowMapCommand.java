@@ -92,7 +92,7 @@ public class ShowMapCommand extends AbstractCommand {
   protected void validateOptions(List<Option> p_options) throws IllegalArgumentException {
     if (p_options != null && !p_options.isEmpty()) {
       throw new IllegalArgumentException(
-          "The 'showmap' command does not accept option. Provided options: " + p_options);
+          "The 'showmap' command does not accept options. Provided options: " + p_options);
     }
   }
 

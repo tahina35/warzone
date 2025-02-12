@@ -1,11 +1,8 @@
-package ca.concordia.fantam.warzone;
+package ca.concordia.fantm.warzone.domain;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 
-import ca.concordia.fantm.warzone.domain.Continent;
-import ca.concordia.fantm.warzone.domain.Country;
-import ca.concordia.fantm.warzone.domain.GameMap;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;

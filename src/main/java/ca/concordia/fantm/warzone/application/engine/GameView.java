@@ -1,6 +1,7 @@
 package ca.concordia.fantm.warzone.application.engine;
 
-import a.co
+import ca.concordia.fantm.warzone.application.state.CommandPromptState;
+import ca.concordia.fantm.warzone.application.state.ShutdownState;
 
 import ca.concordia.fantm.warzone.application.state.MapEditorStateimport ca.concordia.fantm.warzone.application.state.ShutdownState;
 /** Repesents a view in the game that can render different game states. */
@@ -14,20 +15,9 @@ public interface GameView {
   void render(ShutdownState p_state);
 
   /**
-   * Renders the GamePlayState.
+   * Renders the CommandPromptState.
    *
-   * 
-   *    */
-  void render(GamePlayState p_state);
-   
-  /** 
-   * Renders the MapEditorState.
-   *   * @p*
-
-  o
-  
-  
-  
-  
-
-  
+   * @param p_state state to render
+   */
+  void render(CommandPromptState p_state);
+}
