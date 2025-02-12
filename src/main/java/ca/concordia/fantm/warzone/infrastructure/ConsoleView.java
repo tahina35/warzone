@@ -1,9 +1,9 @@
 package ca.concordia.fantm.warzone.infrastructure;
 
+import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.engine.GameView;
-import ca.concordia.fantm.warzone.application.state.GameContext;
+import ca.concordia.fantm.warzone.application.state.MapEditorState;
 import ca.concordia.fantm.warzone.application.state.ShutdownState;
-import ca.concordia.fantm.warzone.application.state.StartupState;
 import java.io.PrintStream;
 
 /** The {@code ConsoleView} class is responsible for rendering the game's output to the console. */
@@ -36,31 +36,21 @@ public class ConsoleView implements GameView {
     this.d_gameContext = p_gameContext;
   }
 
-  /**
-   * Renders the game view in the startup state.
-   *
-   * @param p_state The startup state to be rendered.
-   */
-  @Override
-  public void render(StartupState p_state) {
-    clear();
-    renderTitle();
-    renderMessages();
-    renderErrors();
-    renderCommandPrompt();
-  }
-
   /** Renders any messages from the game context. */
   private void renderMessages() {
     for (String l_message : d_gameContext.consumeMessages()) {
-      d_out.println(l_message + "\n");
+      if (!l_message.trim().isEmpty()) {
+        d_out.println(l_message + "\n");
+      }
     }
   }
 
   /** Renders any error messages from the game context. */
   private void renderErrors() {
     for (String l_message : d_gameContext.consumeErrors()) {
-      d_out.println("<!> " + l_message + "\n");
+      if (!l_message.trim().isEmpty()) {
+        d_out.println("<!> " + l_message + "\n");
+      }
     }
   }
 
@@ -74,6 +64,20 @@ public class ConsoleView implements GameView {
     clear();
     renderTitle();
     d_out.println("Program terminated.\n");
+  }
+
+  /**
+   * Render the game view in the map editor state.
+   *
+   * @param p_state the map editor state to be rendered.
+   */
+  @Override
+  public void render(MapEditorState p_state) {
+    clear();
+    renderTitle();
+    renderMessages();
+    renderErrors();
+    renderCommandPrompt();
   }
 
   /** Displays the command prompt for user input. */

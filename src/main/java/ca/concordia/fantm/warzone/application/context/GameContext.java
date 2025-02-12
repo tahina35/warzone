@@ -1,4 +1,4 @@
-package ca.concordia.fantm.warzone.application.state;
+package ca.concordia.fantm.warzone.application.context;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -17,10 +17,10 @@ public abstract class GameState {
   /**
    * Returns the initial game state.
    *
-   * @return an instance of {@link StartupState} representing the starting state.
+   * @return an instance of {@link MapEditorState} representing the starting state.
    */
   public static GameState initial() {
-    return new StartupState();
+    return new MapEditorState();
   }
 
   /**
