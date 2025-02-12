@@ -109,12 +109,12 @@ public class GameContext {
   }
 
   /**
-   * Returns a collection of players
+   * Returns an iterator of players
    *
-   * @return a collection of players in the order they were added.
+   * @return an iterator of players in the order they were added.
    */
-  public Collection<Player> getPlayers() {
-    return d_players.values();
+  public Iterator<Player> getPlayers() {
+    return Collections.unmodifiableCollection(d_players.values()).iterator();
   }
 
 }

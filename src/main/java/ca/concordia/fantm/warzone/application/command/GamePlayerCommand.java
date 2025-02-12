@@ -4,6 +4,7 @@ import ca.concordia.fantm.warzone.application.state.GameContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.Player;
 
+import java.util.Iterator;
 import java.util.List;
 
 public class GamePlayerCommand extends AbstractCommand {
@@ -133,9 +134,10 @@ public class GamePlayerCommand extends AbstractCommand {
             }
 
             d_gameContext.addMessage("Current players:");
-            for(var player : d_gameContext.getPlayers())
-            {
-                d_gameContext.addMessage(player.toString());
+            Iterator<Player> l_playersIterator = d_gameContext.getPlayers();
+            while (l_playersIterator.hasNext()) {
+                var l_player = l_playersIterator.next();
+                d_gameContext.addMessage(l_player.toString());
             }
 
             return p_currentState;

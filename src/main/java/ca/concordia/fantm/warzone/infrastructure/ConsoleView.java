@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.infrastructure;
 
 import ca.concordia.fantm.warzone.application.engine.GameView;
 import ca.concordia.fantm.warzone.application.state.GameContext;
+import ca.concordia.fantm.warzone.application.state.GamePlayState;
 import ca.concordia.fantm.warzone.application.state.ShutdownState;
 import ca.concordia.fantm.warzone.application.state.StartupState;
 import java.io.PrintStream;
@@ -74,6 +75,20 @@ public class ConsoleView implements GameView {
     clear();
     renderTitle();
     d_out.println("Program terminated.\n");
+  }
+
+  /**
+   * Renders the game view in the game play state.
+   *
+   * @param p_state the accepting commands state to render
+   */
+  @Override
+  public void render(GamePlayState p_state) {
+    clear();
+    renderTitle();
+    renderMessages();
+    renderErrors();
+    renderCommandPrompt();
   }
 
   /** Displays the command prompt for user input. */

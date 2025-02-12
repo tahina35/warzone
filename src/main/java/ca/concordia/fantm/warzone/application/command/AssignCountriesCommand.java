@@ -1,16 +1,20 @@
-﻿package ca.concordia.fantm.warzone.application.command;
+package ca.concordia.fantm.warzone.application.command;
 
 import ca.concordia.fantm.warzone.application.state.GameContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.Player;
 
+import java.util.Iterator;
 import java.util.List;
 
 public class AssignCountriesCommand extends AbstractCommand {
 
     private final GameContext d_gameContext;
 
-    private static String d_commandName = "assigncountries";
+
+    public static String getCommandName() {
+        return "assigncountries";
+    }
 
     /**
      * Constructs a new command with the specified name, parameters, and options.
@@ -98,6 +102,7 @@ public class AssignCountriesCommand extends AbstractCommand {
     @Override
     public GameState execute(GameState p_currentState) {
         try {
+
             for (var l_option : d_options) {
                 if (l_option.getOptionName().equals("add")) {
                     d_gameContext.addPlayer(new Player(l_option.getParameters().getFirst()));
@@ -106,9 +111,11 @@ public class AssignCountriesCommand extends AbstractCommand {
                 }
             }
 
-            d_gameContext.addMessage("Current players:");
-            for (var player : d_gameContext.getPlayers()) {
-                d_gameContext.addMessage(player.toString());
+
+            Iterator<Player> l_playersIterator = d_gameContext.getPlayers();
+            while (l_playersIterator.hasNext()) {
+                var l_player = l_playersIterator.next();
+                d_gameContext.addMessage(l_player.toString());
             }
 
             return p_currentState;
