@@ -23,7 +23,7 @@ public class GamePlayerCommand extends AbstractCommand {
     }
 
     /**
-     * Constructs a ExampleCommand with the specified command name, parameters, options, and game
+     * Constructs a gameplayer command with the specified command name, parameters, options, and game
      * context.
      *
      * @param p_commandName the name of the command
