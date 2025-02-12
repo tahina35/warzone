@@ -1,0 +1,148 @@
+package ca.concordia.fantm.warzone.domain;
+
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
+
+/** Class representing a country */
+public class Country {
+  private final String d_name;
+  private final Set<Country> d_neighbors = new HashSet<>();
+  private Continent d_continent;
+
+  /**
+   * Custom constructor for class Country
+   *
+   * @param p_name, country name
+   */
+  public Country(String p_name) {
+    d_name = p_name;
+    this.d_continent = null;
+  }
+
+  /**
+   * Getter for country name
+   *
+   * @return country name
+   */
+  public String getName() {
+    return this.d_name;
+  }
+
+  /**
+   * Returns unmodifiable set of the country's neighbors
+   *
+   * @return set of neighbors
+   */
+  public Set<Country> getNeighbors() {
+    return Collections.unmodifiableSet(d_neighbors);
+  }
+
+  /**
+   * Add a neighbor to the set of neighbors of the calling country and also add the calling country
+   * to the neighbor's set of neighbors to establish a bidirectional relationship.
+   *
+   * @param p_country the country to be added as a neighbor
+   * @return false if the calling country's neighbors set already contains the country, true
+   *     otherwise
+   */
+  public boolean addNeighbor(Country p_country) {
+    if (this.equals(p_country)) {
+      throw new IllegalArgumentException("Country cannot be it's own neighbor.");
+    }
+
+    if (!d_neighbors.add(p_country)) {
+      return false;
+    }
+
+    if (!p_country.getNeighbors().contains(this)) { // Prevent infinite recursion
+      p_country.addNeighbor(this);
+    }
+
+    return true;
+  }
+
+  /**
+   * Sets the continent for this country while maintaining bidirectional consistency. If the country
+   * already belongs to another continent, it is removed from the old one first.
+   *
+   * @param p_continent The new continent to associate this country with. Can be null to remove the
+   *     association.
+   */
+  public void setContinent(Continent p_continent) {
+    if (this.d_continent == p_continent) {
+      return; // Avoid unnecessary updates
+    }
+
+    // Remove from previous continent if necessary
+    if (this.d_continent != null) {
+      this.d_continent.removeCountry(this);
+    }
+
+    this.d_continent = p_continent;
+
+    // Add to new continent if not already present
+    if (p_continent != null && !p_continent.containsCountry(this)) {
+      p_continent.addCountry(this);
+    }
+  }
+
+  /**
+   * Returns the country's continent
+   *
+   * @return continent
+   */
+  public Continent getContinent() {
+    return this.d_continent;
+  }
+
+  /**
+   * Override of equals
+   *
+   * @param p_other accept only a Country object
+   * @return true if both country have the same name
+   */
+  @Override
+  public boolean equals(Object p_other) {
+    if (p_other == this) {
+      return true;
+    }
+    if (p_other == null || getClass() != p_other.getClass()) {
+      return false;
+    }
+    Country l_country = (Country) p_other;
+    return d_name.equals(l_country.getName());
+  }
+
+  /**
+   * Override of hashCode, base on Country name ie countries with the same name will return the same
+   * hashcode
+   *
+   * @return hash code of the Country object
+   */
+  @Override
+  public int hashCode() {
+    return Objects.hash(d_name);
+  }
+
+  /**
+   * Override of toString() method
+   *
+   * @return a string representation of the country
+   */
+  @Override
+  public String toString() {
+    StringBuilder neighborsNames = new StringBuilder();
+
+    for (Country neighbor : d_neighbors) {
+      neighborsNames.append(neighbor.getName()).append(", ");
+    }
+
+    if (neighborsNames.isEmpty()) {
+      neighborsNames.setLength(neighborsNames.length() - 2); // Remove trailing comma and space
+    }
+
+    return "Country{name='" + d_name + "', neighbors=[" + neighborsNames + "]}";
+  }
+}

@@ -1,4 +1,4 @@
-package ca.concordia.fantm.warzone.application.state;
+package ca.concordia.fantm.warzone.application.context;
 
 import ca.concordia.fantm.warzone.application.command.InvalidCommandException;
 import ca.concordia.fantm.warzone.domain.Player;
