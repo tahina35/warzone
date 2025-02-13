@@ -4,13 +4,16 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.Player;
+import ca.concordia.fantm.warzone.domain.exceptions.GameplayerException;
+import ca.concordia.fantm.warzone.domain.service.GameplayService;
+
 import java.util.List;
 
 public class GamePlayerCommand extends AbstractCommand {
 
   private final GameContext d_gameContext;
 
-  private final GameplayContext d_gameplayContext;
+  private final GameplayService d_gameplayService;
 
   /**
    * Constructs a new command with the specified name, parameters, and options.
@@ -27,7 +30,8 @@ public class GamePlayerCommand extends AbstractCommand {
         p_parameters,
         p_options,
         GameContext.getInstance(),
-        GameplayContext.getInstance());
+        new GameplayService(GameplayContext.getInstance())
+            );
   }
 
   /**
@@ -45,11 +49,11 @@ public class GamePlayerCommand extends AbstractCommand {
       List<String> p_parameters,
       List<Option> p_options,
       GameContext p_gameContext,
-      GameplayContext p_gameplayContext)
+      GameplayService p_gameplayService)
       throws IllegalArgumentException {
     super(p_commandName, p_parameters, p_options);
     this.d_gameContext = p_gameContext;
-    this.d_gameplayContext = p_gameplayContext;
+    this.d_gameplayService = p_gameplayService;
   }
 
   /**
@@ -129,19 +133,19 @@ public class GamePlayerCommand extends AbstractCommand {
     try {
       for (var l_option : d_options) {
         if (l_option.getOptionName().equals("add")) {
-          d_gameplayContext.addPlayer(new Player(l_option.getParameters().getFirst()));
+          d_gameplayService.addPlayer(new Player(l_option.getParameters().getFirst()));
         } else if (l_option.getOptionName().equals("remove")) {
-          d_gameplayContext.removePlayer(l_option.getParameters().getFirst());
+          d_gameplayService.removePlayer(l_option.getParameters().getFirst());
         }
       }
 
       d_gameContext.addMessage("Current players:");
-      for (Player l_player : d_gameplayContext.getPlayers()) {
+      for (Player l_player : d_gameplayService.getPlayers()) {
         d_gameContext.addMessage(l_player.toString());
       }
 
       return p_currentState;
-    } catch (InvalidCommandException e) {
+    } catch (GameplayerException e) {
       d_gameContext.addError(e.getMessage());
       return p_currentState;
     }

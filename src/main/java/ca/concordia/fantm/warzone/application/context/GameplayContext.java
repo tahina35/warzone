@@ -3,13 +3,15 @@ package ca.concordia.fantm.warzone.application.context;
 import ca.concordia.fantm.warzone.application.command.InvalidCommandException;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
+import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
+
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Singleton class representing the gameplay context, which holds the current game map state. */
-public class GameplayContext {
+public class GameplayContext implements GameplayStorage {
 
   /** The single instance of {@code GameplayContext}. */
   private static final GameplayContext INSTANCE = new GameplayContext();
@@ -59,12 +61,11 @@ public class GameplayContext {
    * @param p_player the player to add
    * @throws InvalidCommandException if the player already exists
    */
-  public void addPlayer(Player p_player) throws InvalidCommandException {
-    if (d_players.containsKey(p_player.getName())) {
-      throw new InvalidCommandException(
-          "Player '" + p_player.getName() + "' has already been created.");
-    }
-
+  public void addPlayer(Player p_player) {//throws DomainLayerException {
+//    if (d_players.containsKey(p_player.getName())) {
+//      throw new DomainLayerException(
+//          "Player '" + p_player.getName() + "' has already been created.");
+//    }
     d_players.put(p_player.getName(), p_player);
   }
 
@@ -74,14 +75,14 @@ public class GameplayContext {
    * @param p_playerName the player name to remove
    * @throws InvalidCommandException if the player does not exist
    */
-  public void removePlayer(String p_playerName) throws InvalidCommandException {
+  public void removePlayer(String p_playerName) {//throws DomainLayerException {
 
     if (d_players.containsKey(p_playerName)) {
       d_players.remove(p_playerName);
       return;
     }
 
-    throw new InvalidCommandException("Player '" + p_playerName + "' didn't exit.");
+    //throw new DomainLayerException("Player '" + p_playerName + "' didn't exit.");
   }
 
   /**
@@ -91,5 +92,10 @@ public class GameplayContext {
    */
   public Collection<Player> getPlayers() {
     return Collections.unmodifiableCollection(d_players.values());
+  }
+
+  @Override
+  public boolean playerAlreadyAdded(String p_playerName) {
+    return d_players.containsKey(p_playerName);
   }
 }

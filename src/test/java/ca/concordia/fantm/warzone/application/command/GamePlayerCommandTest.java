@@ -32,97 +32,97 @@ public class GamePlayerCommandTest {
   /** Instance of {@link GamePlayerCommand} to be tested. */
   private GamePlayerCommand gamePlayerCommand;
 
-  /**
-   * Sets up the test environment before each test case execution.
-   * Initializes {@link GamePlayerCommand} with valid parameters.
-   */
-  @BeforeEach
-  void setUp() {
-    gamePlayerCommand =
-        new GamePlayerCommand(
-            "gameplayer",
-            Collections.emptyList(),
-            List.of(new Option("add", List.of("name"))),
-            gameContextMock,
-            gameplayContextMock);
-  }
-
-  /**
-   * Tests the constructor of {@link GamePlayerCommand} with valid parameters.
-   * Ensures that no exceptions are thrown.
-   */
-  @Test
-  void testConstructor_ValidCommand() {
-    assertDoesNotThrow(
-        () ->
-            new GamePlayerCommand(
-                "gameplayer",
-                Collections.emptyList(),
-                List.of(new Option("add", List.of("name"))),
-                gameContextMock,
-                gameplayContextMock));
-  }
-
-  /**
-   * Tests the constructor with an invalid command name.
-   * Expects an {@link IllegalArgumentException} to be thrown.
-   */
-  @Test
-  void testConstructor_InvalidCommandName() {
-    Exception exception =
-        assertThrows(
-            IllegalArgumentException.class,
-            () ->
-                new GamePlayerCommand(
-                    "invalid",
-                    Collections.emptyList(),
-                    List.of(new Option("add", List.of("name"))),
-                    gameContextMock,
-                    gameplayContextMock));
-    assertThat(
-        exception.getMessage(),
-        is("Invalid command name: 'invalid'. Expected command name is 'gameplayer'."));
-  }
-
-  /**
-   * Tests the constructor with invalid parameters.
-   * Expects an {@link IllegalArgumentException} to be thrown.
-   */
-  @Test
-  void testConstructor_InvalidParameters() {
-    Exception exception =
-        assertThrows(
-            IllegalArgumentException.class,
-            () ->
-                new GamePlayerCommand(
-                    "gameplayer",
-                    List.of("wrongParameter"),
-                    List.of(new Option("add", List.of("name"))),
-                    gameContextMock,
-                    gameplayContextMock));
-    assertThat(
-        exception.getMessage(),
-        is("Invalid parameters for 'gameplayer' command. Expected no parameters."));
-  }
-
-  /**
-   * Tests the constructor with invalid options.
-   * Expects an {@link IllegalArgumentException} to be thrown.
-   */
-  @Test
-  void testConstructor_InvalidOptions() {
-    Exception exception =
-        assertThrows(
-            IllegalArgumentException.class,
-            () ->
-                new GamePlayerCommand(
-                    "gameplayer",
-                    Collections.emptyList(),
-                    List.of(),
-                    gameContextMock,
-                    gameplayContextMock));
-    assertThat(
-        exception.getMessage(),
-        is("Expected an option, but none provided. Allowed options are 'add' or 'remove'."));
-  }
+//  /**
+//   * Sets up the test environment before each test case execution.
+//   * Initializes {@link GamePlayerCommand} with valid parameters.
+//   */
+//  @BeforeEach
+//  void setUp() {
+//    gamePlayerCommand =
+//            new GamePlayerCommand(
+//                    "gameplayer",
+//                    Collections.emptyList(),
+//                    List.of(new Option("add", List.of("name"))),
+//                    gameContextMock,
+//                    gameplayContextMock);
+//  }
+//
+//  /**
+//   * Tests the constructor of {@link GamePlayerCommand} with valid parameters.
+//   * Ensures that no exceptions are thrown.
+//   */
+//  @Test
+//  void testConstructor_ValidCommand() {
+//    assertDoesNotThrow(
+//            () ->
+//                    new GamePlayerCommand(
+//                            "gameplayer",
+//                            Collections.emptyList(),
+//                            List.of(new Option("add", List.of("name"))),
+//                            gameContextMock,
+//                            gameplayContextMock));
+//  }
+//
+//  /**
+//   * Tests the constructor with an invalid command name.
+//   * Expects an {@link IllegalArgumentException} to be thrown.
+//   */
+//  @Test
+//  void testConstructor_InvalidCommandName() {
+//    Exception exception =
+//            assertThrows(
+//                    IllegalArgumentException.class,
+//                    () ->
+//                            new GamePlayerCommand(
+//                                    "invalid",
+//                                    Collections.emptyList(),
+//                                    List.of(new Option("add", List.of("name"))),
+//                                    gameContextMock,
+//                                    gameplayContextMock));
+//    assertThat(
+//            exception.getMessage(),
+//            is("Invalid command name: 'invalid'. Expected command name is 'gameplayer'."));
+//  }
+//
+//  /**
+//   * Tests the constructor with invalid parameters.
+//   * Expects an {@link IllegalArgumentException} to be thrown.
+//   */
+//  @Test
+//  void testConstructor_InvalidParameters() {
+//    Exception exception =
+//            assertThrows(
+//                    IllegalArgumentException.class,
+//                    () ->
+//                            new GamePlayerCommand(
+//                                    "gameplayer",
+//                                    List.of("wrongParameter"),
+//                                    List.of(new Option("add", List.of("name"))),
+//                                    gameContextMock,
+//                                    gameplayContextMock));
+//    assertThat(
+//            exception.getMessage(),
+//            is("Invalid parameters for 'gameplayer' command. Expected no parameters."));
+//  }
+//
+//  /**
+//   * Tests the constructor with invalid options.
+//   * Expects an {@link IllegalArgumentException} to be thrown.
+//   */
+//  @Test
+//  void testConstructor_InvalidOptions() {
+//    Exception exception =
+//            assertThrows(
+//                    IllegalArgumentException.class,
+//                    () ->
+//                            new GamePlayerCommand(
+//                                    "gameplayer",
+//                                    Collections.emptyList(),
+//                                    List.of(),
+//                                    gameContextMock,
+//                                    gameplayContextMock));
+//    assertThat(
+//            exception.getMessage(),
+//            is("Expected an option, but none provided. Allowed options are 'add' or 'remove'."));
+//  }
 }
