@@ -9,7 +9,10 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Singleton class representing the gameplay context, which holds the current game map state. */
+/**
+ * Singleton class representing the gameplay context, which holds the current
+ * game map state.
+ */
 public class GameplayContext {
 
   /** The single instance of {@code GameplayContext}. */
@@ -52,7 +55,7 @@ public class GameplayContext {
    */
   public void setMap(GameMap p_map) {
     this.d_map = p_map;
-  }
+  }<<<<<<<HEAD
 
   /**
    * Adds a player to the players list.
@@ -91,5 +94,5 @@ public class GameplayContext {
    */
   public Collection<Player> getPlayers() {
     return Collections.unmodifiableCollection(d_players.values());
-  }
+  }=======>>>>>>>master
 }

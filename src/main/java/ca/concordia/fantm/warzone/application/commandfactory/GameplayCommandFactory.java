@@ -10,14 +10,15 @@ import java.util.Map;
 /**
  * Factory class for creating gameplay-related commands.
  *
- * <p>The {@code GameplayCommandFactory} maintains a registry of available commands and provides a
+ * <p>
+ * The {@code GameplayCommandFactory} maintains a registry of available commands
+ * and provides a
  * method to retrieve the corresponding command class based on the command name.
  */
 public class GameplayCommandFactory extends AbstractCommandFactory {
 
   /** A map storing command names and their corresponding command classes. */
-  private static final Map<String, Class<? extends AbstractCommand>> COMMAND_MAP =
-      new LinkedHashMap<>();
+  private static final Map<String, Class<? extends AbstractCommand>> COMMAND_MAP = new LinkedHashMap<>();
 
   /** Constructs a new {@code GameplayCommandFactory}. */
   public GameplayCommandFactory() {
@@ -38,7 +39,8 @@ public class GameplayCommandFactory extends AbstractCommandFactory {
    * @return The {@code Class} object representing the command class, or {@code null} if not found.
    */
   @Override
-  protected Class<? extends AbstractCommand> getCommandClass(String p_commandName) {
+  protected Class<? extends AbstractCommand> getCommandClass(String p_co
+   *         mandName) {
     return COMMAND_MAP.get(p_commandName);
   }
 }
