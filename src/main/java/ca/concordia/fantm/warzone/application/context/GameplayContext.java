@@ -3,16 +3,12 @@ package ca.concordia.fantm.warzone.application.context;
 import ca.concordia.fantm.warzone.application.command.InvalidCommandException;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Singleton class representing the gameplay context, which holds the current
- * game map state.
- */
+/** Singleton class representing the gameplay context, which holds the current game map state. */
 public class GameplayContext {
 
   /** The single instance of {@code GameplayContext}. */
@@ -65,7 +61,8 @@ public class GameplayContext {
    */
   public void addPlayer(Player p_player) throws InvalidCommandException {
     if (d_players.containsKey(p_player.getName())) {
-      throw new InvalidCommandException("Player '" + p_player.getName() + "' has already been created.");
+      throw new InvalidCommandException(
+          "Player '" + p_player.getName() + "' has already been created.");
     }
 
     d_players.put(p_player.getName(), p_player);

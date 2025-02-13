@@ -8,11 +8,11 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
  */
 public class GameplayState extends CommandPromptState {
 
-    /**
-     * Default constructor initializes with a {@link GameplayCommandFactory} and the singleton {@link
-     * GameContext} instance.
-     */
-    public GameplayState() {
-        super(new GameplayCommandFactory(), GameContext.getInstance());
-    }
+  /**
+   * Default constructor initializes with a {@link GameplayCommandFactory} and the singleton {@link
+   * GameContext} instance.
+   */
+  public GameplayState() {
+    super(new GameplayCommandFactory(), GameContext.getInstance());
+  }
 }

@@ -1,13 +1,9 @@
 package ca.concordia.fantm.warzone.application.context;
 
-import ca.concordia.fantm.warzone.application.command.InvalidCommandException;
-import ca.concordia.fantm.warzone.domain.Player;
-
 import java.util.*;
 
 /**
- * Singleton class representing the game context. This class manages global game
- * state throughout
+ * Singleton class representing the game context. This class manages global game state throughout
  * the game session.
  */
 public class GameContext {
@@ -74,7 +70,4 @@ public class GameContext {
     this.d_errors.clear();
     return errors;
   }
-
-
-
 }

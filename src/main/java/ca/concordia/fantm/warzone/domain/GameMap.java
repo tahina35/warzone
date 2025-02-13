@@ -91,8 +91,8 @@ public class GameMap {
   }
 
   /**
-   * Returns an unmodifiable view of the set of continents.
-   * This ensures that external code cannot modify the internal set.
+   * Returns an unmodifiable view of the set of continents. This ensures that external code cannot
+   * modify the internal set.
    *
    * @return an unmodifiable {@code Set<Continent>} containing all continents.
    * @see Collections#unmodifiableSet(Set)

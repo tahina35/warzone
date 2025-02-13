@@ -6,10 +6,7 @@ import ca.concordia.fantm.warzone.application.state.CommandPromptState;
 import ca.concordia.fantm.warzone.application.state.ShutdownState;
 import java.io.PrintStream;
 
-/**
- * The {@code ConsoleView} class is responsible for rendering the game's output
- * to the console.
- */
+/** The {@code ConsoleView} class is responsible for rendering the game's output to the console. */
 public class ConsoleView implements GameView {
 
   /** Output stream for displaying console messages. */
@@ -28,12 +25,10 @@ public class ConsoleView implements GameView {
   }
 
   /**
-   * Constructs a {@code ConsoleView} with the specified output stream and game
-   * context.
+   * Constructs a {@code ConsoleView} with the specified output stream and game context.
    *
-   * @param p_out         The {@code PrintStream} to which output is written.
-   * @param p_gameContext The {@code GameContext} instance managing the game
-   *                      state.
+   * @param p_out The {@code PrintStream} to which output is written.
+   * @param p_gameContext The {@code GameContext} instance managing the game state.
    */
   public ConsoleView(PrintStream p_out, GameContext p_gameContext) {
     super();
