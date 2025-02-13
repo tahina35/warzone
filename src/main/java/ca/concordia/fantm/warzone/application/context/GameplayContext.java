@@ -55,7 +55,7 @@ public class GameplayContext {
    */
   public void setMap(GameMap p_map) {
     this.d_map = p_map;
-  }<<<<<<<HEAD
+  }
 
   /**
    * Adds a player to the players list.
@@ -94,5 +94,5 @@ public class GameplayContext {
    */
   public Collection<Player> getPlayers() {
     return Collections.unmodifiableCollection(d_players.values());
-  }=======>>>>>>>master
+  }
 }

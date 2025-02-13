@@ -39,8 +39,7 @@ public class GameplayCommandFactory extends AbstractCommandFactory {
    * @return The {@code Class} object representing the command class, or {@code null} if not found.
    */
   @Override
-  protected Class<? extends AbstractCommand> getCommandClass(String p_co
-   *         mandName) {
+  protected Class<? extends AbstractCommand> getCommandClass(String p_commandName) {
     return COMMAND_MAP.get(p_commandName);
   }
 }
