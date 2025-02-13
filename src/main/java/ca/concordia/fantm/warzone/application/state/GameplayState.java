@@ -1,4 +1,4 @@
-﻿package ca.concordia.fantm.warzone.application.state;
+package ca.concordia.fantm.warzone.application.state;
 
 import ca.concordia.fantm.warzone.application.commandfactory.GameplayCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
