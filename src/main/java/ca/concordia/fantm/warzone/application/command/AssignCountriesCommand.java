@@ -84,7 +84,7 @@ public class AssignCountriesCommand extends AbstractCommand {
     protected void validateParameters(List<String> p_parameters) throws IllegalArgumentException {
         if (p_parameters != null && !p_parameters.isEmpty()) {
             throw new IllegalArgumentException(
-                    "The 'showmap' command does not accept parameters. Provided parameters: " + p_parameters);
+                    "The 'assigncountries' command does not accept parameters. Provided parameters: " + p_parameters);
         }
     }
 

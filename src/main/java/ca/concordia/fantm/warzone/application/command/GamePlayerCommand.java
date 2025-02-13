@@ -88,13 +88,6 @@ public class GamePlayerCommand extends AbstractCommand {
                     "Expected an option, but none provided. Allowed options are 'add' or 'remove'.");
         }
 
-//        if (p_options.size() > 1) {
-//            throw new IllegalArgumentException("Expected 1 option, but received "
-//                    + p_options.size()
-//                    + ". Provided: "
-//                    + p_options);
-//        }
-
         for (Option option : p_options) {
             String optionName = option.getOptionName();
             List<String> optionParams = option.getParameters();
