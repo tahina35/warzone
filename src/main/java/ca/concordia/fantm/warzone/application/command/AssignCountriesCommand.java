@@ -1,16 +1,23 @@
 package ca.concordia.fantm.warzone.application.command;
 
 import ca.concordia.fantm.warzone.application.context.GameContext;
+import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
+import ca.concordia.fantm.warzone.domain.Continent;
+import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Random;
 
 public class AssignCountriesCommand extends AbstractCommand {
 
     private final GameContext d_gameContext;
+
+    private final GameplayContext d_gameplayContext;
 
     private final MapEditorContext d_mapEditorContext;
 
@@ -28,7 +35,8 @@ public class AssignCountriesCommand extends AbstractCommand {
      */
     public AssignCountriesCommand(String p_commandName, List<String> p_parameters, List<Option> p_options) throws IllegalArgumentException {
         this(p_commandName, p_parameters, p_options,
-                GameContext.getInstance(), MapEditorContext.getInstance());
+                GameContext.getInstance(), MapEditorContext.getInstance(),
+                GameplayContext.getInstance());
     }
 
     /**
@@ -43,11 +51,13 @@ public class AssignCountriesCommand extends AbstractCommand {
      */
     public AssignCountriesCommand(
             String p_commandName, List<String> p_parameters, List<Option> p_options,
-            GameContext p_gameContext, MapEditorContext p_mapEditorContext)
+            GameContext p_gameContext, MapEditorContext p_mapEditorContext,
+            GameplayContext p_gameplayContext)
             throws IllegalArgumentException {
         super(p_commandName, p_parameters, p_options);
         this.d_gameContext = p_gameContext;
         this.d_mapEditorContext = p_mapEditorContext;
+        this.d_gameplayContext = p_gameplayContext;
     }
 
     /**
@@ -58,9 +68,9 @@ public class AssignCountriesCommand extends AbstractCommand {
      */
     @Override
     protected void validateCommandName(String p_commandName) throws IllegalArgumentException {
-        if (!d_commandName.equals(p_commandName)) {
+        if (!getCommandName().equals(p_commandName)) {
             throw new IllegalArgumentException(
-                    "Invalid command name: '" + p_commandName + "'. Expected command name is '" + d_commandName + "'.");
+                    "Invalid command name: '" + p_commandName + "'. Expected command name is '" + getCommandName() + "'.");
         }
     }
 
@@ -74,7 +84,7 @@ public class AssignCountriesCommand extends AbstractCommand {
     protected void validateParameters(List<String> p_parameters) throws IllegalArgumentException {
         if (p_parameters != null && !p_parameters.isEmpty()) {
             throw new IllegalArgumentException(
-                    "The 'showmap' command does not accept parameters. Provided parameters: " + p_parameters);;
+                    "The 'showmap' command does not accept parameters. Provided parameters: " + p_parameters);
         }
     }
 
@@ -93,7 +103,7 @@ public class AssignCountriesCommand extends AbstractCommand {
     }
 
     /**
-     * Executes the command, assign all countries to players
+     * Executes the command, distribute countries randomly between the players
      *
      * @param p_currentState the current game state
      * @return the updated game state
@@ -101,13 +111,28 @@ public class AssignCountriesCommand extends AbstractCommand {
     @Override
     public GameState execute(GameState p_currentState) {
 
-        Iterator<Player> l_playersIterator = d_gameContext.getPlayers();
-        while (l_playersIterator.hasNext()) {
-            var l_player = l_playersIterator.next();
+        var l_players = new ArrayList<>(d_gameplayContext.getPlayers());
+        for(var l_player : l_players)
+            l_player.clearCountries();
 
-            //d_mapEditorContext.getMap()
+        var l_continents = d_mapEditorContext.getMap().getContinents();
+        Random l_random = new Random();
 
-            d_gameContext.addMessage(l_player.toString());
+        for (Continent l_continent : l_continents) {
+            for (Country l_country : l_continent.getCountries()) {
+                Player l_randomPlayer = l_players.get(l_random.nextInt(l_players.size()));
+                l_randomPlayer.addCountry(l_country);
+            }
+        }
+
+        for(var l_player : l_players)
+        {
+            d_gameContext.addMessage("Player: " + l_player.getName());
+            d_gameContext.addMessage("Countries: ");
+            for(var l_playerCountry : l_player.getCountries())
+            {
+                d_gameContext.addMessage(l_playerCountry.getName());
+            }
         }
 
         return p_currentState;

@@ -35,9 +35,6 @@ public class GameContext {
   /** List to store error messages. */
   private final List<String> d_errors = new ArrayList<>();
 
-  /** List to store players. */
-  private final Map<String, Player> d_players = new LinkedHashMap<>();
-
   /**
    * Adds a message to the message list.
    *
@@ -78,43 +75,6 @@ public class GameContext {
     return errors;
   }
 
-  /**
-   * Adds a player to the players list.
-   *
-   * @param p_player the player to add
-   * @throws InvalidCommandException if the player already exists
-   */
-  public void addPlayer(Player p_player) throws InvalidCommandException {
-    if (d_players.containsKey(p_player.getName())) {
-      throw new InvalidCommandException("Player '" + p_player.getName() + "' has already been created.");
-    }
 
-    d_players.put(p_player.getName(), p_player);
-  }
-
-  /**
-   * Removes a player from the players list.
-   *
-   * @param p_playerName the player name to remove
-   * @throws InvalidCommandException if the player does not exist
-   */
-  public void removePlayer(String p_playerName) throws InvalidCommandException {
-
-    if (d_players.containsKey(p_playerName)) {
-      d_players.remove(p_playerName);
-      return;
-    }
-
-    throw new InvalidCommandException("Player '" + p_playerName + "' didn't exit.");
-  }
-
-  /**
-   * Returns an iterator of players
-   *
-   * @return an iterator of players in the order they were added.
-   */
-  public Iterator<Player> getPlayers() {
-    return Collections.unmodifiableCollection(d_players.values()).iterator();
-  }
 
 }

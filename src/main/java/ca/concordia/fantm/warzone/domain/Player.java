@@ -18,7 +18,7 @@ public class Player {
   /**
    * List to store player countries
    */
-  private final List<String> d_countries;
+  private final Set<Country> d_countries;
 
   /** Creates a player */
   public Player(String p_name) {
@@ -27,7 +27,7 @@ public class Player {
 
     d_name = p_name;
     d_orders = new ArrayDeque<>();
-    d_countries = new ArrayList<>();
+    d_countries = new HashSet<>();
   }
 
   /**
@@ -55,6 +55,29 @@ public class Player {
    */
   public Order nextOrder() {
     return d_orders.poll();
+  }
+
+  public Set<Country> getCountries() {
+
+    return Collections.unmodifiableSet(d_countries);
+  }
+
+
+  /**
+   * Assign a country to a player
+   * @param p_country the country to be assigned
+   */
+  public void addCountry(Country p_country) {
+
+    d_countries.add(p_country);
+  }
+
+  /**
+   * Clears the player countries collection
+   */
+  public void clearCountries()
+  {
+    d_countries.clear();
   }
 
   /**

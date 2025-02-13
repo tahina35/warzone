@@ -1,6 +1,8 @@
 package ca.concordia.fantm.warzone.application.commandfactory;
 
 import ca.concordia.fantm.warzone.application.command.AbstractCommand;
+import ca.concordia.fantm.warzone.application.command.AssignCountriesCommand;
+import ca.concordia.fantm.warzone.application.command.GamePlayerCommand;
 import ca.concordia.fantm.warzone.application.command.QuitCommand;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -25,6 +27,8 @@ public class GameplayCommandFactory extends AbstractCommandFactory {
   // Static initializer block to register commands.
   static {
     COMMAND_MAP.put("quit", QuitCommand.class);
+    COMMAND_MAP.put("gameplayer", GamePlayerCommand.class);
+    COMMAND_MAP.put("assigncountries", AssignCountriesCommand.class);
   }
 
   /**

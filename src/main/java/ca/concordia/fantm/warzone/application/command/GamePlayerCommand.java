@@ -1,8 +1,9 @@
 package ca.concordia.fantm.warzone.application.command;
 
-import ca.concordia.fantm.warzone.application.state.GameContext;
+import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.Player;
+import ca.concordia.fantm.warzone.application.context.GameContext;
 
 import java.util.Iterator;
 import java.util.List;
@@ -10,6 +11,8 @@ import java.util.List;
 public class GamePlayerCommand extends AbstractCommand {
 
     private final GameContext d_gameContext;
+
+    private final GameplayContext d_gameplayContext;
 
     /**
      * Constructs a new command with the specified name, parameters, and options.
@@ -20,7 +23,9 @@ public class GamePlayerCommand extends AbstractCommand {
      * @throws IllegalArgumentException if the command name, parameters, or options are invalid
      */
     public GamePlayerCommand(String p_commandName, List<String> p_parameters, List<Option> p_options) throws IllegalArgumentException {
-        this(p_commandName, p_parameters, p_options, GameContext.getInstance());
+        this(p_commandName, p_parameters, p_options,
+                GameContext.getInstance(),
+                GameplayContext.getInstance());
     }
 
     /**
@@ -34,10 +39,12 @@ public class GamePlayerCommand extends AbstractCommand {
      * @throws IllegalArgumentException if the command name or parameters are invalid
      */
     public GamePlayerCommand(
-            String p_commandName, List<String> p_parameters, List<Option> p_options, GameContext p_gameContext)
+            String p_commandName, List<String> p_parameters, List<Option> p_options,
+            GameContext p_gameContext, GameplayContext p_gameplayContext)
             throws IllegalArgumentException {
         super(p_commandName, p_parameters, p_options);
         this.d_gameContext = p_gameContext;
+        this.d_gameplayContext = p_gameplayContext;
     }
 
     /**
@@ -64,10 +71,7 @@ public class GamePlayerCommand extends AbstractCommand {
     protected void validateParameters(List<String> p_parameters) throws IllegalArgumentException {
         if (p_parameters != null && !p_parameters.isEmpty()) {
             throw new IllegalArgumentException(
-                    "Invalid parameters for 'gameplayer' command. Expected no parameters, but received "
-                            + (p_parameters == null ? "none" : p_parameters.size())
-                            + ". Provided: "
-                            + p_parameters);
+                    "Invalid parameters for 'gameplayer' command. Expected no parameters.");
         }
     }
 
@@ -127,16 +131,14 @@ public class GamePlayerCommand extends AbstractCommand {
         try {
             for (var l_option : d_options) {
                 if (l_option.getOptionName().equals("add")) {
-                    d_gameContext.addPlayer(new Player(l_option.getParameters().getFirst()));
+                    d_gameplayContext.addPlayer(new Player(l_option.getParameters().getFirst()));
                 } else if (l_option.getOptionName().equals("remove")) {
-                    d_gameContext.removePlayer(l_option.getParameters().getFirst());
+                    d_gameplayContext.removePlayer(l_option.getParameters().getFirst());
                 }
             }
 
             d_gameContext.addMessage("Current players:");
-            Iterator<Player> l_playersIterator = d_gameContext.getPlayers();
-            while (l_playersIterator.hasNext()) {
-                var l_player = l_playersIterator.next();
+            for (Player l_player : d_gameplayContext.getPlayers()) {
                 d_gameContext.addMessage(l_player.toString());
             }
 
