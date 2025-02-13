@@ -2,7 +2,7 @@ package ca.concordia.fantm.warzone.domain;
 
 import java.util.*;
 
-/** Placeholder class */
+/** Class representing a player */
 public class Player {
 
   /** the name of the player */
@@ -14,7 +14,10 @@ public class Player {
   /** List to store player countries */
   private final Set<Country> d_countries;
 
-  /** Creates a player */
+  /**
+   * Creates a player
+   * @param p_name the player name
+   */
   public Player(String p_name) {
 
     super();
@@ -27,7 +30,7 @@ public class Player {
   /**
    * Retrieves the player name
    *
-   * @return
+   * @return the name of the player
    */
   public String getName() {
     return this.d_name;
@@ -51,6 +54,10 @@ public class Player {
     return d_orders.poll();
   }
 
+  /**
+   * Retrieves the player countries
+   * @return the players countries as an unmodifiable set
+   */
   public Set<Country> getCountries() {
 
     return Collections.unmodifiableSet(d_countries);

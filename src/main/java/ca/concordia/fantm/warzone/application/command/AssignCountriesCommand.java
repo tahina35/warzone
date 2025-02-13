@@ -4,13 +4,23 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
+import ca.concordia.fantm.warzone.application.state.GameplayState;
+import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
+import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+/**
+ * Command for assigning countries to players
+ *
+ * <p>The {@code AssignCountriesCommand} validates input parameters, ensures the correct command name is
+ * used, and assigns countries defined in {@link GameMap} to players. Upon successful execution, it
+ * updates the {@link Player} with the loaded countries for each player.
+ */
 public class AssignCountriesCommand extends AbstractCommand {
 
   private final GameContext d_gameContext;
@@ -50,7 +60,9 @@ public class AssignCountriesCommand extends AbstractCommand {
    * @param p_commandName the name of the command
    * @param p_parameters the list of parameters
    * @param p_options the list of options
-   * @param p_gameContext the game context instance
+   * @param p_gameContext the {@link GameContext} managing game state.
+   * @param p_mapEditorContext the {@link MapEditorContext} managing game map
+   * @param p_gameplayContext the {@link GameplayContext} managing gameplay state.
    * @throws IllegalArgumentException if the command name or parameters are invalid
    */
   public AssignCountriesCommand(
@@ -71,7 +83,7 @@ public class AssignCountriesCommand extends AbstractCommand {
    * Validates the assigncountries command name
    *
    * @param p_commandName the command name to validate
-   * @throws IllegalArgumentException
+   * @throws IllegalArgumentException if the command name is invalid.
    */
   @Override
   protected void validateCommandName(String p_commandName) throws IllegalArgumentException {
@@ -89,7 +101,7 @@ public class AssignCountriesCommand extends AbstractCommand {
    * Validate parameters of the assigncountries command
    *
    * @param p_parameters the parameters to validate
-   * @throws IllegalArgumentException
+   * @throws IllegalArgumentException if the parameters are not valid
    */
   @Override
   protected void validateParameters(List<String> p_parameters) throws IllegalArgumentException {
@@ -104,7 +116,7 @@ public class AssignCountriesCommand extends AbstractCommand {
    * Validates the options of assigncountries command
    *
    * @param p_options the options to validate
-   * @throws IllegalArgumentException
+   * @throws IllegalArgumentException if the options are not valid
    */
   @Override
   protected void validateOptions(List<Option> p_options) throws IllegalArgumentException {
