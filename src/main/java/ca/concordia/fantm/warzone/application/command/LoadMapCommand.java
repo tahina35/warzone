@@ -4,6 +4,7 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.state.GameplayState;
+import ca.concordia.fantm.warzone.application.state.StartupState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.application.storage.MapStorageException;
 import ca.concordia.fantm.warzone.domain.GameMap;
@@ -129,7 +130,7 @@ public class LoadMapCommand extends AbstractCommand {
       d_gameplayContext.setMap(l_map);
       d_gameContext.addMessage("Map loaded.");
       d_gameContext.addMessage("Starting game.");
-      return new GameplayState();
+      return new StartupState();
     } catch (MapStorageException p_exception) {
       d_gameContext.addError(p_exception.getMessage());
       return p_currentState;

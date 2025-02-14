@@ -59,13 +59,8 @@ public class GameplayContext implements GameplayStorage {
    * Adds a player to the players list.
    *
    * @param p_player the player to add
-   * @throws InvalidCommandException if the player already exists
    */
-  public void addPlayer(Player p_player) {//throws DomainLayerException {
-//    if (d_players.containsKey(p_player.getName())) {
-//      throw new DomainLayerException(
-//          "Player '" + p_player.getName() + "' has already been created.");
-//    }
+  public void addPlayer(Player p_player) {
     d_players.put(p_player.getName(), p_player);
   }
 
@@ -73,16 +68,9 @@ public class GameplayContext implements GameplayStorage {
    * Removes a player from the players list.
    *
    * @param p_playerName the player name to remove
-   * @throws InvalidCommandException if the player does not exist
    */
-  public void removePlayer(String p_playerName) {//throws DomainLayerException {
-
-    if (d_players.containsKey(p_playerName)) {
+  public void removePlayer(String p_playerName) {
       d_players.remove(p_playerName);
-      return;
-    }
-
-    //throw new DomainLayerException("Player '" + p_playerName + "' didn't exit.");
   }
 
   /**
@@ -94,6 +82,12 @@ public class GameplayContext implements GameplayStorage {
     return Collections.unmodifiableCollection(d_players.values());
   }
 
+  /**
+   * Checks if a player with the given name has already been added.
+   *
+   * @param p_playerName the name of the player to check.
+   * @return {@code true} if the player is already added, {@code false} otherwise.
+   */
   @Override
   public boolean playerAlreadyAdded(String p_playerName) {
     return d_players.containsKey(p_playerName);

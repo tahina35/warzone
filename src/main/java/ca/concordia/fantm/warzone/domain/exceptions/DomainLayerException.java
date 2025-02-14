@@ -1,13 +1,13 @@
 package ca.concordia.fantm.warzone.domain.exceptions;
 
-public class GameplayerException extends Exception {
+public class DomainLayerException extends Exception {
 
     /**
-     * Constructs an DomainLayerException with the specified detail message.
+     * Constructs a DomainLayerException with the specified detail message.
      *
      * @param p_message the detail message explaining the cause of the exception
      */
-    public GameplayerException(String p_message) {
+    public DomainLayerException(String p_message) {
         super(p_message);
     }
 }

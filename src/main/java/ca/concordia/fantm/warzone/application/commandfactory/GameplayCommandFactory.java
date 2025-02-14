@@ -27,8 +27,6 @@ public class GameplayCommandFactory extends AbstractCommandFactory {
   // Static initializer block to register commands.
   static {
     COMMAND_MAP.put("quit", QuitCommand.class);
-    COMMAND_MAP.put("gameplayer", GamePlayerCommand.class);
-    COMMAND_MAP.put("assigncountries", AssignCountriesCommand.class);
   }
 
   /**
