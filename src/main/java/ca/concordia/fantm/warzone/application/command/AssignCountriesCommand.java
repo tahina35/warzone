@@ -11,6 +11,7 @@ import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
@@ -138,16 +139,26 @@ public class AssignCountriesCommand extends AbstractCommand {
     var l_players = new ArrayList<>(d_gameplayContext.getPlayers());
     for (var l_player : l_players) l_player.clearCountries();
 
-    var l_continents = d_mapEditorContext.getMap().getContinents();
-    Random l_random = new Random();
+    var l_allContinents = d_mapEditorContext.getMap().getContinents();
+    List<Country> l_allCountries = new ArrayList<>();
 
-    for (Continent l_continent : l_continents) {
-      for (Country l_country : l_continent.getCountries()) {
-        Player l_randomPlayer = l_players.get(l_random.nextInt(l_players.size()));
-        l_randomPlayer.addCountry(l_country);
-      }
+    for (Continent l_continent : l_allContinents) {
+      l_allCountries.addAll(l_continent.getCountries());
     }
 
+    Collections.shuffle(l_allCountries, new Random());
+
+    int l_playerIndex = 0;
+    int l_numPlayers = l_players.size();
+
+    for (Country l_country : l_allCountries) {
+      Player l_player = l_players.get(l_playerIndex);
+      l_player.addCountry(l_country);
+
+      l_playerIndex = (l_playerIndex + 1) % l_numPlayers;
+    }
+
+    //Display the players' countries
     for (var l_player : l_players) {
       d_gameContext.addMessage("Player: " + l_player.getName());
       d_gameContext.addMessage("Countries: ");
