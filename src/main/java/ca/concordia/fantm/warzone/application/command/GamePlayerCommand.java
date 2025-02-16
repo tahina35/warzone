@@ -137,7 +137,7 @@ public class GamePlayerCommand extends AbstractCommand {
     try {
       for (var l_option : d_options) {
         if (l_option.getOptionName().equals("add")) {
-          d_gameplayService.addPlayer(new Player(l_option.getParameters().getFirst()));
+          d_gameplayService.addPlayer(l_option.getParameters().getFirst());
         } else if (l_option.getOptionName().equals("remove")) {
           d_gameplayService.removePlayer(l_option.getParameters().getFirst());
         }

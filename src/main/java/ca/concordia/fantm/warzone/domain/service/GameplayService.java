@@ -27,15 +27,15 @@ public class GameplayService {
   /**
    * Adds a new player to the game.
    *
-   * @param p_player the player to be added.
+   * @param p_playerName the player name to be added.
    * @throws GameplayException if the player is already added.
    */
-  public void addPlayer(Player p_player) throws GameplayException {
-    if (d_gameplayStorage.containsPlayer(p_player.getName()))
+  public void addPlayer(String p_playerName) throws GameplayException {
+    if (d_gameplayStorage.containsPlayer(p_playerName))
       throw new GameplayException(
-          "Player '" + p_player.getName() + "' has already been created.");
+          "Player '" + p_playerName + "' has already been created.");
 
-    d_gameplayStorage.addPlayer(p_player);
+    d_gameplayStorage.addPlayer(new Player(p_playerName));
   }
 
   /**
