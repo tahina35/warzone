@@ -7,7 +7,7 @@ import ca.concordia.fantm.warzone.application.state.AssignReinforcementsState;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
-import ca.concordia.fantm.warzone.domain.exceptions.DomainLayerException;
+import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import java.util.List;
 
@@ -150,7 +150,7 @@ public class AssignCountriesCommand extends AbstractCommand {
 
       return new AssignReinforcementsState();
 
-    } catch (DomainLayerException e) {
+    } catch (GameplayException e) {
       d_gameContext.addError(e.getMessage());
       return p_currentState;
     }

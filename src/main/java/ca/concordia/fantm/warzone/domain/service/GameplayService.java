@@ -4,7 +4,7 @@ import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
-import ca.concordia.fantm.warzone.domain.exceptions.DomainLayerException;
+import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
 import java.util.*;
 
 /**
@@ -28,11 +28,11 @@ public class GameplayService {
    * Adds a new player to the game.
    *
    * @param p_player the player to be added.
-   * @throws DomainLayerException if the player is already added.
+   * @throws GameplayException if the player is already added.
    */
-  public void addPlayer(Player p_player) throws DomainLayerException {
+  public void addPlayer(Player p_player) throws GameplayException {
     if (d_gameplayStorage.containsPlayer(p_player.getName()))
-      throw new DomainLayerException(
+      throw new GameplayException(
           "Player '" + p_player.getName() + "' has already been created.");
 
     d_gameplayStorage.addPlayer(p_player);
@@ -42,15 +42,15 @@ public class GameplayService {
    * Removes a player from the game.
    *
    * @param p_playerName the name of the player to be removed.
-   * @throws DomainLayerException if the player does not exist.
+   * @throws GameplayException if the player does not exist.
    */
-  public void removePlayer(String p_playerName) throws DomainLayerException {
+  public void removePlayer(String p_playerName) throws GameplayException {
     if (d_gameplayStorage.containsPlayer(p_playerName)) {
       d_gameplayStorage.removePlayer(p_playerName);
       return;
     }
 
-    throw new DomainLayerException("Player '" + p_playerName + "' didn't exist.");
+    throw new GameplayException("Player '" + p_playerName + "' didn't exist.");
   }
 
   /**
@@ -66,12 +66,12 @@ public class GameplayService {
    * Assigns countries to players in a round-robin manner. Each country from the maps continents is
    * distributed evenly among players.
    *
-   * @throws DomainLayerException if there are fewer than two players.
+   * @throws GameplayException if there are fewer than two players.
    */
-  public Collection<Player> assignCountries() throws DomainLayerException {
+  public Collection<Player> assignCountries() throws GameplayException {
     var l_players = new ArrayList<>(d_gameplayStorage.getPlayers());
     if (l_players.size() < 2)
-      throw new DomainLayerException("We should at least have two players in the game.");
+      throw new GameplayException("We should at least have two players in the game.");
 
     for (var l_player : l_players) l_player.clearCountries();
 
