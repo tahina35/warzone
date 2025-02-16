@@ -50,7 +50,7 @@ public class GameplayService {
       return;
     }
 
-    throw new DomainLayerException("Player '" + p_playerName + "' didn't exit.");
+    throw new DomainLayerException("Player '" + p_playerName + "' didn't exist.");
   }
 
   /**
