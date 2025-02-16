@@ -3,7 +3,7 @@ package ca.concordia.fantm.warzone.application.engine;
 import ca.concordia.fantm.warzone.application.state.CommandPromptState;
 import ca.concordia.fantm.warzone.application.state.ShutdownState;
 
-/** Repesents a view in the game that can render different game states. */
+/** Represents a view in the game that can render different game states. */
 public interface GameView {
 
   /**
