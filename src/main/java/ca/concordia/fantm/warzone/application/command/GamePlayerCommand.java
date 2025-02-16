@@ -3,7 +3,6 @@ package ca.concordia.fantm.warzone.application.command;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
-import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.DomainLayerException;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;

@@ -1,8 +1,6 @@
 package ca.concordia.fantm.warzone.application.commandfactory;
 
 import ca.concordia.fantm.warzone.application.command.AbstractCommand;
-import ca.concordia.fantm.warzone.application.command.AssignCountriesCommand;
-import ca.concordia.fantm.warzone.application.command.GamePlayerCommand;
 import ca.concordia.fantm.warzone.application.command.QuitCommand;
 import java.util.LinkedHashMap;
 import java.util.Map;

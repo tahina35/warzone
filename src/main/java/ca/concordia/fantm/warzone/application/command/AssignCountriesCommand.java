@@ -5,19 +5,12 @@ import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.application.state.AssignReinforcementsState;
 import ca.concordia.fantm.warzone.application.state.GameState;
-import ca.concordia.fantm.warzone.application.state.GameplayState;
-import ca.concordia.fantm.warzone.application.storage.MapStorage;
-import ca.concordia.fantm.warzone.domain.Continent;
-import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.DomainLayerException;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
-
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
-import java.util.Random;
+
 
 /**
  * Command for assigning countries to players
