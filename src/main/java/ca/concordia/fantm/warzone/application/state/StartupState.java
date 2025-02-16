@@ -4,16 +4,16 @@ import ca.concordia.fantm.warzone.application.commandfactory.StartupCommandFacto
 import ca.concordia.fantm.warzone.application.context.GameContext;
 
 /**
- * Represent the startup state of the game responsible for processing commands
- * related to gameplayer and assigncountries
+ * Represent the startup state of the game responsible for processing commands related to gameplayer
+ * and assigncountries
  */
 public class StartupState extends CommandPromptState {
 
-    /**
-     * Default constructor initializes with a {@link StartupCommandFactory} and the singleton {@link
-     * GameContext} instance.
-     */
-    public StartupState() {
-        super(new StartupCommandFactory(), GameContext.getInstance());
-    }
+  /**
+   * Default constructor initializes with a {@link StartupCommandFactory} and the singleton {@link
+   * GameContext} instance.
+   */
+  public StartupState() {
+    super(new StartupCommandFactory(), GameContext.getInstance());
+  }
 }

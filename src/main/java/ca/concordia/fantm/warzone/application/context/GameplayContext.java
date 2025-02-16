@@ -3,7 +3,6 @@ package ca.concordia.fantm.warzone.application.context;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
-
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -69,7 +68,7 @@ public class GameplayContext implements GameplayStorage {
    * @param p_playerName the player name to remove
    */
   public void removePlayer(String p_playerName) {
-      d_players.remove(p_playerName);
+    d_players.remove(p_playerName);
   }
 
   /**

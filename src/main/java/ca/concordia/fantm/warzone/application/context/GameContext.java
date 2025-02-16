@@ -1,7 +1,7 @@
 package ca.concordia.fantm.warzone.application.context;
 
-import java.util.List;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Singleton class representing the game context. This class manages global game state throughout

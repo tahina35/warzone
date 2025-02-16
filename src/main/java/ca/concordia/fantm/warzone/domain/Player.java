@@ -16,6 +16,7 @@ public class Player {
 
   /**
    * Creates a player
+   *
    * @param p_name the player name
    */
   public Player(String p_name) {
@@ -56,6 +57,7 @@ public class Player {
 
   /**
    * Retrieves the player countries
+   *
    * @return the players countries as an unmodifiable set
    */
   public Set<Country> getCountries() {
@@ -86,7 +88,9 @@ public class Player {
    */
   @Override
   public boolean equals(Object p_obj) {
-    if (p_obj == null || p_obj.getClass() != this.getClass()) return false;
+    if (p_obj == null || p_obj.getClass() != this.getClass()) {
+      return false;
+    }
 
     Player player = (Player) p_obj;
     return player.getName().equals(this.getName());

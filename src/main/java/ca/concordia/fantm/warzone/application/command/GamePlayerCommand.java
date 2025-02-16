@@ -6,14 +6,13 @@ import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.DomainLayerException;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
-
 import java.util.List;
 
 /**
  * Command for creating or removing game players
  *
- * <p>The {@code GamePlayerCommand} validates input parameters and options, ensures the correct command name is
- * used, and creates the players or removes the players of the game.
+ * <p>The {@code GamePlayerCommand} validates input parameters and options, ensures the correct
+ * command name is used, and creates the players or removes the players of the game.
  */
 public class GamePlayerCommand extends AbstractCommand {
 
