@@ -19,10 +19,13 @@ import java.util.List;
  */
 public class AssignCountriesCommand extends AbstractCommand {
 
+  /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
 
+  /** The domain layer service that encapsulates game play logic . */
   private final GameplayService d_gameplayService;
 
+  /** The valid command name . */
   public static final String COMMAND_NAME = "assigncountries";
 
   /**

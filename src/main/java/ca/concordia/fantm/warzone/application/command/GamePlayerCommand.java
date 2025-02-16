@@ -15,9 +15,14 @@ import java.util.List;
  */
 public class GamePlayerCommand extends AbstractCommand {
 
+  /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
 
+  /** The domain layer service that encapsulates game play logic . */
   private final GameplayService d_gameplayService;
+
+  /** The valid command name . */
+  public static final String COMMAND_NAME = "gameplayer";
 
   /**
    * Constructs a new command with the specified name, parameters, and options.
@@ -67,9 +72,13 @@ public class GamePlayerCommand extends AbstractCommand {
    */
   @Override
   protected void validateCommandName(String p_commandName) throws IllegalArgumentException {
-    if (!"gameplayer".equals(p_commandName)) {
+    if (!COMMAND_NAME.equals(p_commandName)) {
       throw new IllegalArgumentException(
-          "Invalid command name: '" + p_commandName + "'. Expected command name is 'gameplayer'.");
+          "Invalid command name: '"
+              + p_commandName
+              + "'. Expected command name is '"
+              + COMMAND_NAME
+              + "'.");
     }
   }
 
@@ -136,21 +145,17 @@ public class GamePlayerCommand extends AbstractCommand {
     try {
       for (var l_option : d_options) {
         if (l_option.getOptionName().equals("add")) {
-          var l_playerName = l_option.getParameters()
-                  .getFirst();
+          var l_playerName = l_option.getParameters().getFirst();
 
           d_gameplayService.addPlayer(l_playerName);
-          d_gameContext.addMessage(
-                  "The player '"+ l_playerName +"' was added to the game!");
+          d_gameContext.addMessage("The player '" + l_playerName + "' was added to the game!");
 
         } else if (l_option.getOptionName().equals("remove")) {
 
-          var l_playerName = l_option.getParameters()
-                  .getFirst();
+          var l_playerName = l_option.getParameters().getFirst();
 
           d_gameplayService.removePlayer(l_playerName);
-          d_gameContext.addMessage(
-                  "The player '"+ l_playerName +"' was removed!");
+          d_gameContext.addMessage("The player '" + l_playerName + "' was removed!");
         }
       }
 

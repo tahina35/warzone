@@ -1,5 +1,6 @@
 package ca.concordia.fantm.warzone.domain.exceptions;
 
+/** A generic exception type for game play functionality in the domain layer */
 public class GameplayException extends Exception {
 
   /**

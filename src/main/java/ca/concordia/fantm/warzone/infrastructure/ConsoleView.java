@@ -6,7 +6,6 @@ import ca.concordia.fantm.warzone.application.engine.GameView;
 import ca.concordia.fantm.warzone.application.state.CommandPromptState;
 import ca.concordia.fantm.warzone.application.state.ShutdownState;
 import ca.concordia.fantm.warzone.application.state.StartupState;
-
 import java.io.PrintStream;
 
 /** The {@code ConsoleView} class is responsible for rendering the game's output to the console. */
@@ -37,7 +36,8 @@ public class ConsoleView implements GameView {
    * @param p_gameContext The {@code GameContext} instance managing the game state.
    * @param p_gameplayContext The {@code GameplayContext} instance managing the game play.
    */
-  public ConsoleView(PrintStream p_out, GameContext p_gameContext, GameplayContext p_gameplayContext) {
+  public ConsoleView(
+      PrintStream p_out, GameContext p_gameContext, GameplayContext p_gameplayContext) {
     super();
     this.d_out = p_out;
     this.d_gameContext = p_gameContext;
@@ -128,7 +128,7 @@ public class ConsoleView implements GameView {
   /** Displays all the players of the game. */
   private void renderPlayers() {
     var l_players = d_gameplayContext.getPlayers();
-    if(!l_players.isEmpty()) {
+    if (!l_players.isEmpty()) {
       d_out.println("All players:");
 
       for (var l_player : l_players) {

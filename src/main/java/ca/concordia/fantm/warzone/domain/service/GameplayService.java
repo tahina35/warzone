@@ -13,6 +13,7 @@ import java.util.*;
  */
 public class GameplayService {
 
+  /** The abstraction for managing player storage in a gameplay session */
   private final GameplayStorage d_gameplayStorage;
 
   /**
@@ -32,8 +33,7 @@ public class GameplayService {
    */
   public void addPlayer(String p_playerName) throws GameplayException {
     if (d_gameplayStorage.containsPlayer(p_playerName))
-      throw new GameplayException(
-          "Player '" + p_playerName + "' has already been created.");
+      throw new GameplayException("Player '" + p_playerName + "' has already been created.");
 
     d_gameplayStorage.addPlayer(new Player(p_playerName));
   }
