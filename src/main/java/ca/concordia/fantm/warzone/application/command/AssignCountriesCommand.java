@@ -36,9 +36,8 @@ public class AssignCountriesCommand extends AbstractCommand {
 
     private final MapEditorContext d_mapEditorContext;
 
-    public static String getCommandName() {
-        return "assigncountries";
-    }
+    public static final String COMMAND_NAME = "assigncountries";
+
 
     /**
      * Constructs a new command with the specified name, parameters, and options.
@@ -98,12 +97,12 @@ public class AssignCountriesCommand extends AbstractCommand {
      */
     @Override
     protected void validateCommandName(String p_commandName) throws IllegalArgumentException {
-        if (!getCommandName().equals(p_commandName)) {
+        if (!COMMAND_NAME.equals(p_commandName)) {
             throw new IllegalArgumentException(
                     "Invalid command name: '"
                             + p_commandName
                             + "'. Expected command name is '"
-                            + getCommandName()
+                            + COMMAND_NAME
                             + "'.");
         }
     }
