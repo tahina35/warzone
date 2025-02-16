@@ -3,7 +3,6 @@ package ca.concordia.fantm.warzone.application.command;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
-import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import java.util.List;
@@ -137,15 +136,22 @@ public class GamePlayerCommand extends AbstractCommand {
     try {
       for (var l_option : d_options) {
         if (l_option.getOptionName().equals("add")) {
-          d_gameplayService.addPlayer(l_option.getParameters().getFirst());
-        } else if (l_option.getOptionName().equals("remove")) {
-          d_gameplayService.removePlayer(l_option.getParameters().getFirst());
-        }
-      }
+          var l_playerName = l_option.getParameters()
+                  .getFirst();
 
-      d_gameContext.addMessage("Current players:");
-      for (Player l_player : d_gameplayService.getPlayers()) {
-        d_gameContext.addMessage(l_player.toString());
+          d_gameplayService.addPlayer(l_playerName);
+          d_gameContext.addMessage(
+                  "The player '"+ l_playerName +"' was added to the game!");
+
+        } else if (l_option.getOptionName().equals("remove")) {
+
+          var l_playerName = l_option.getParameters()
+                  .getFirst();
+
+          d_gameplayService.removePlayer(l_playerName);
+          d_gameContext.addMessage(
+                  "The player '"+ l_playerName +"' was removed!");
+        }
       }
 
       return p_currentState;

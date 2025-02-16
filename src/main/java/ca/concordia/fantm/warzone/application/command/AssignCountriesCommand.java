@@ -2,7 +2,6 @@ package ca.concordia.fantm.warzone.application.command;
 
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
-import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.application.state.AssignReinforcementsState;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.GameMap;
@@ -22,11 +21,7 @@ public class AssignCountriesCommand extends AbstractCommand {
 
   private final GameContext d_gameContext;
 
-  private final GameplayContext d_gameplayContext;
-
   private final GameplayService d_gameplayService;
-
-  private final MapEditorContext d_mapEditorContext;
 
   public static final String COMMAND_NAME = "assigncountries";
 
@@ -46,8 +41,6 @@ public class AssignCountriesCommand extends AbstractCommand {
         p_parameters,
         p_options,
         GameContext.getInstance(),
-        MapEditorContext.getInstance(),
-        GameplayContext.getInstance(),
         new GameplayService(GameplayContext.getInstance()));
   }
 
@@ -59,8 +52,6 @@ public class AssignCountriesCommand extends AbstractCommand {
    * @param p_parameters the list of parameters
    * @param p_options the list of options
    * @param p_gameContext the {@link GameContext} managing game state.
-   * @param p_mapEditorContext the {@link MapEditorContext} managing game map
-   * @param p_gameplayContext the {@link GameplayContext} managing gameplay state.
    * @param p_gameplayService the {@link GameplayService} managing domain business related to
    *     gameplay.
    * @throws IllegalArgumentException if the command name or parameters are invalid
@@ -70,14 +61,10 @@ public class AssignCountriesCommand extends AbstractCommand {
       List<String> p_parameters,
       List<Option> p_options,
       GameContext p_gameContext,
-      MapEditorContext p_mapEditorContext,
-      GameplayContext p_gameplayContext,
       GameplayService p_gameplayService)
       throws IllegalArgumentException {
     super(p_commandName, p_parameters, p_options);
     this.d_gameContext = p_gameContext;
-    this.d_mapEditorContext = p_mapEditorContext;
-    this.d_gameplayContext = p_gameplayContext;
     this.d_gameplayService = p_gameplayService;
   }
 
