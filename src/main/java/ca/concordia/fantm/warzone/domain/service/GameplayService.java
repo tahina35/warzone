@@ -1,6 +1,5 @@
 package ca.concordia.fantm.warzone.domain.service;
 
-import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
@@ -35,7 +34,7 @@ public class GameplayService {
      */
     public void addPlayer(Player p_player) throws DomainLayerException
     {
-        if(d_gameplayStorage.playerAlreadyAdded(p_player.getName()))
+        if(d_gameplayStorage.containsPlayer(p_player.getName()))
             throw new DomainLayerException("Player '" + p_player.getName() + "' has already been created.");
 
         d_gameplayStorage.addPlayer(p_player);
@@ -49,7 +48,7 @@ public class GameplayService {
      */
     public void removePlayer(String p_playerName) throws DomainLayerException
     {
-        if(d_gameplayStorage.playerAlreadyAdded(p_playerName)) {
+        if(d_gameplayStorage.containsPlayer(p_playerName)) {
             d_gameplayStorage.removePlayer(p_playerName);
             return;
         }
@@ -68,12 +67,11 @@ public class GameplayService {
 
     /**
      * Assigns countries to players in a round-robin manner.
-     * Each country from the given continents is distributed evenly among players.
+     * Each country from the maps continents is distributed evenly among players.
      *
-     * @param p_continents the set of continents containing the countries to be assigned.
      * @throws DomainLayerException if there are fewer than two players.
      */
-    public Collection<Player> assignCountries(Set<Continent> p_continents)
+    public Collection<Player> assignCountries()
             throws DomainLayerException
     {
         var l_players = new ArrayList<>(d_gameplayStorage.getPlayers());
@@ -82,9 +80,13 @@ public class GameplayService {
 
         for (var l_player : l_players) l_player.clearCountries();
 
+        Collections.shuffle(l_players, new Random());
+
         List<Country> l_allCountries = new ArrayList<>();
 
-        for (Continent l_continent : p_continents) {
+        var l_continents = d_gameplayStorage.getGameMap().getContinents();
+
+        for (Continent l_continent : l_continents) {
             l_allCountries.addAll(l_continent.getCountries());
         }
 

@@ -89,7 +89,17 @@ public class GameplayContext implements GameplayStorage {
    * @return {@code true} if the player is already added, {@code false} otherwise.
    */
   @Override
-  public boolean playerAlreadyAdded(String p_playerName) {
+  public boolean containsPlayer(String p_playerName) {
     return d_players.containsKey(p_playerName);
+  }
+
+  /**
+   * returns the current map of the game
+   *
+   * @return the current map of the game
+   */
+  @Override
+  public GameMap getGameMap() {
+    return d_map;
   }
 }

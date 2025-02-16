@@ -1,5 +1,6 @@
 package ca.concordia.fantm.warzone.domain.contract;
 
+import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 
 import java.util.Collection;
@@ -37,6 +38,12 @@ public interface GameplayStorage {
      * @param p_playerName the name of the player to check.
      * @return {@code true} if the player is already added, {@code false} otherwise.
      */
-    boolean playerAlreadyAdded(String p_playerName);
+    boolean containsPlayer(String p_playerName);
 
+    /**
+     * return the current active of the game
+     *
+     * @return the active map of the game
+     */
+    GameMap getGameMap();
 }

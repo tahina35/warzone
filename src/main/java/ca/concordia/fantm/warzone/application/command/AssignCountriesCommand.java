@@ -145,8 +145,7 @@ public class AssignCountriesCommand extends AbstractCommand {
     @Override
     public GameState execute(GameState p_currentState) {
         try {
-            var l_players = d_gameplayService.assignCountries(d_mapEditorContext.getMap()
-                    .getContinents());
+            var l_players = d_gameplayService.assignCountries();
 
             //Display the players' countries
             for (var l_player : l_players) {
