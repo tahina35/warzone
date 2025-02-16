@@ -1,6 +1,5 @@
 package ca.concordia.fantm.warzone.application.context;
 
-import ca.concordia.fantm.warzone.application.command.InvalidCommandException;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
