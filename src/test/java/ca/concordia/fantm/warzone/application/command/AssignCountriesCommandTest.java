@@ -32,14 +32,19 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 public class AssignCountriesCommandTest {
 
+  /** Default constructor for AssignCountriesCommandTest. */
+  public AssignCountriesCommandTest() {}
+
   /** Mocked instance of {@link GameContext}. */
   @Mock private GameContext d_gameContextMock;
 
   /** Mocked instance of {@link GameplayService}. */
   @Mock private GameplayService d_gameplayServiceMock;
 
+  /** Base instance of {@link AssignCountriesCommand}. */
   private AssignCountriesCommand d_assignCountriesCommand;
 
+  /** Sets up a valid assign countries command to be used in tests */
   @BeforeEach
   void setUp() {
     d_assignCountriesCommand =

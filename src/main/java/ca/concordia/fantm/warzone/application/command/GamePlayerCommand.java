@@ -50,6 +50,7 @@ public class GamePlayerCommand extends AbstractCommand {
    * @param p_parameters the list of parameters
    * @param p_options the list of options
    * @param p_gameContext the game context instance
+   * @param p_gameplayService the game play service instance
    * @throws IllegalArgumentException if the command name or parameters are invalid
    */
   public GamePlayerCommand(
@@ -68,7 +69,7 @@ public class GamePlayerCommand extends AbstractCommand {
    * Validates the gameplayer command name
    *
    * @param p_commandName the command name to validate
-   * @throws IllegalArgumentException
+   * @throws IllegalArgumentException in case the command name is not valid
    */
   @Override
   protected void validateCommandName(String p_commandName) throws IllegalArgumentException {
@@ -86,7 +87,7 @@ public class GamePlayerCommand extends AbstractCommand {
    * Validate parameters of the gameplayer command
    *
    * @param p_parameters the parameters to validate
-   * @throws IllegalArgumentException
+   * @throws IllegalArgumentException in case the parameters are not valid
    */
   @Override
   protected void validateParameters(List<String> p_parameters) throws IllegalArgumentException {
@@ -100,7 +101,7 @@ public class GamePlayerCommand extends AbstractCommand {
    * Validates the options of game player command
    *
    * @param p_options the options to validate
-   * @throws IllegalArgumentException
+   * @throws IllegalArgumentException in case the options are not valid
    */
   @Override
   protected void validateOptions(List<Option> p_options) throws IllegalArgumentException {

@@ -22,6 +22,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 public class GamePlayerCommandTest {
 
+  /** Default constructor for GamePlayerCommandTest. */
+  GamePlayerCommandTest() {}
+
   /** Mocked instance of {@link GameContext}. */
   @Mock private GameContext d_gameContextMock;
 

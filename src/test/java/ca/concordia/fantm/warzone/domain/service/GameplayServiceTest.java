@@ -24,8 +24,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 public class GameplayServiceTest {
 
+  /** Default constructor for GameplayServiceTest. */
+  public GameplayServiceTest() {}
+
+  /** Mocked instance of {@link GameplayStorage}. */
   @Mock private GameplayStorage d_gameplayStorage;
 
+  /** Mocked instance of {@link GameplayService}. */
   @InjectMocks private GameplayService d_gameplayService;
 
   /** Sets up the test environment before each test case. */
@@ -34,7 +39,11 @@ public class GameplayServiceTest {
     d_gameplayService = new GameplayService(d_gameplayStorage);
   }
 
-  /** Tests that a player is added successfully when they do not already exist. */
+  /**
+   * Tests that a player is added successfully when they do not already exist.
+   *
+   * @throws GameplayException in case test fails
+   */
   @Test
   void addPlayer_ShouldAddPlayer_WhenPlayerDoesNotExist() throws GameplayException {
     String l_playerName = "Alice";
@@ -55,7 +64,11 @@ public class GameplayServiceTest {
         GameplayException.class, () -> d_gameplayService.addPlayer(l_playerName));
   }
 
-  /** Tests that a player is removed successfully when they exist. */
+  /**
+   * Tests that a player is removed successfully when they exist.
+   *
+   * @throws GameplayException in case test fails
+   */
   @Test
   void removePlayer_ShouldRemovePlayer_WhenPlayerExists() throws GameplayException {
     String l_playerName = "Alice";
@@ -87,7 +100,11 @@ public class GameplayServiceTest {
     Assertions.assertEquals(l_players, l_result);
   }
 
-  /** Tests that countries are assigned evenly among players. */
+  /**
+   * Tests that countries are assigned evenly among players.
+   *
+   * @throws GameplayException in case test fails
+   */
   @Test
   void assignCountries_ShouldDistributeCountriesEvenly() throws GameplayException {
     Player l_player1 = new Player("Alice");

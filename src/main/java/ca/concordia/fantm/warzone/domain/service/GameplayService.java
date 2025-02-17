@@ -67,6 +67,7 @@ public class GameplayService {
    * distributed evenly among players.
    *
    * @throws GameplayException if there are fewer than two players.
+   * @return a collection of players
    */
   public Collection<Player> assignCountries() throws GameplayException {
     var l_players = new ArrayList<>(d_gameplayStorage.getPlayers());
