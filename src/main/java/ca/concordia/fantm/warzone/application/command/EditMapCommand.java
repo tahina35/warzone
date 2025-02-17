@@ -1,0 +1,131 @@
+package ca.concordia.fantm.warzone.application.command;
+
+import ca.concordia.fantm.warzone.application.context.GameContext;
+import ca.concordia.fantm.warzone.application.context.MapEditorContext;
+import ca.concordia.fantm.warzone.application.state.GameState;
+import ca.concordia.fantm.warzone.application.state.ShutdownState;
+import ca.concordia.fantm.warzone.application.storage.MapStorage;
+import ca.concordia.fantm.warzone.application.storage.MapStorageException;
+import ca.concordia.fantm.warzone.domain.GameMap;
+import ca.concordia.fantm.warzone.infrastructure.DominationFileMapStorage;
+import java.util.List;
+
+/**
+ * EditMap command class. A command class that allows the user to edit the map. This commands loads
+ * a map from an existing file or creates a new map from scratch if the file does not exist.
+ */
+public class EditMapCommand extends AbstractCommand {
+
+  private final GameContext d_gameContext;
+  private final MapEditorContext d_mapEditorContext;
+  private final MapStorage d_mapStorage;
+
+  /**
+   * Constructs a ExampleCommand with the specified command name, parameters, and options.
+   *
+   * @param commandName the name of the command
+   * @param parameters the list of parameters
+   * @param options the list of options
+   * @throws IllegalArgumentException if the command name or parameters are invalid
+   */
+  public EditMapCommand(String commandName, List<String> parameters, List<Option> options)
+      throws IllegalArgumentException {
+    this(
+        commandName,
+        parameters,
+        options,
+        new DominationFileMapStorage(),
+        MapEditorContext.getInstance(),
+        GameContext.getInstance());
+  }
+
+  /**
+   * Constructs an edit map command with the specified name, parameters, options, and game context.
+   *
+   * @param p_commandName the name of the command
+   * @param p_parameters the list of parameters
+   * @param p_options the list of options
+   * @param p_mapLoader The {@link MapStorage} used to load maps.
+   * @param p_mapEditorContext The {@link MapEditorContext} managing map editor state.
+   * @param p_gameContext The {@link GameContext} managing game state.
+   * @throws IllegalArgumentException if the command name, parameters, or options are invalid
+   */
+  public EditMapCommand(
+      String p_commandName,
+      List<String> p_parameters,
+      List<Option> p_options,
+      MapStorage p_mapLoader,
+      MapEditorContext p_mapEditorContext,
+      GameContext p_gameContext)
+      throws IllegalArgumentException {
+
+    super(p_commandName, p_parameters, p_options);
+    d_mapStorage = p_mapLoader;
+    d_mapEditorContext = p_mapEditorContext;
+    d_gameContext = p_gameContext;
+  }
+
+  /**
+   * Validates that the command name is "editmap".
+   *
+   * @param p_commandName the provided command name
+   * @throws IllegalArgumentException if the command name is not "editmap"
+   */
+  @Override
+  protected void validateCommandName(String p_commandName) throws IllegalArgumentException {
+    if (!"editmap".equals(p_commandName)) {
+      throw new IllegalArgumentException(
+          "Invalid command name: '" + p_commandName + "'. Expected command name is 'editmap'.");
+    }
+  }
+
+  /**
+   * Validates that exactly one parameter is provided.
+   *
+   * @param p_parameters the list of parameters
+   * @throws IllegalArgumentException if the parameter count is incorrect
+   */
+  @Override
+  protected void validateParameters(List<String> p_parameters) throws IllegalArgumentException {
+    if (p_parameters == null || p_parameters.size() != 1) {
+      throw new IllegalArgumentException(
+          "Invalid parameters for 'editmap' command. Expected exactly 1 parameter, but received "
+              + (p_parameters == null ? "none" : p_parameters.size())
+              + ".");
+    }
+  }
+
+  /**
+   * Ensures that no options are provided for the "editmap" command.
+   *
+   * @param p_options the list of options
+   * @throws IllegalArgumentException if an option is invalid or has an incorrect number of
+   *     parameters
+   */
+  @Override
+  protected void validateOptions(List<Option> p_options) throws IllegalArgumentException {
+    if (p_options != null && !p_options.isEmpty()) {
+      throw new IllegalArgumentException("The 'editmap' command does not expect any options.");
+    }
+  }
+
+  /**
+   * Executes the "editmap" command.
+   *
+   * @param p_currentState the current game state.
+   * @return a new {@link ShutdownState} instance, indicating that the game is terminating.
+   */
+  @Override
+  public GameState execute(GameState p_currentState) {
+    try {
+      GameMap l_map = d_mapStorage.load(d_parameters.getFirst());
+      d_mapEditorContext.setMap(l_map);
+      d_gameContext.addMessage(
+          "Successfully loaded '" + d_parameters.getFirst() + "' into the map editor.");
+      return p_currentState;
+    } catch (MapStorageException p_mapStorageException) {
+      d_gameContext.addError(p_mapStorageException.getMessage());
+      return p_currentState;
+    }
+  }
+}

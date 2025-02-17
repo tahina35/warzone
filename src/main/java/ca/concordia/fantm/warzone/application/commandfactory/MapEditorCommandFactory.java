@@ -1,9 +1,6 @@
 package ca.concordia.fantm.warzone.application.commandfactory;
 
-import ca.concordia.fantm.warzone.application.command.AbstractCommand;
-import ca.concordia.fantm.warzone.application.command.LoadMapCommand;
-import ca.concordia.fantm.warzone.application.command.QuitCommand;
-import ca.concordia.fantm.warzone.application.command.ShowMapCommand;
+import ca.concordia.fantm.warzone.application.command.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -29,6 +26,7 @@ public class MapEditorCommandFactory extends AbstractCommandFactory {
     COMMAND_MAP.put("quit", QuitCommand.class);
     COMMAND_MAP.put("showmap", ShowMapCommand.class);
     COMMAND_MAP.put("loadmap", LoadMapCommand.class);
+    COMMAND_MAP.put("editmap", EditMapCommand.class);
   }
 
   /**
