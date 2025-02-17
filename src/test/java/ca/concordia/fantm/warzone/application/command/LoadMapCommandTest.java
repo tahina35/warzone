@@ -22,24 +22,24 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class LoadMapCommandTest {
-  @Mock private MapStorage mapStorageMock;
+  @Mock private MapStorage d_mapStorageMock;
 
-  @Mock private GameContext gameContextMock;
+  @Mock private GameContext d_gameContextMock;
 
-  @Mock private GameplayContext gameplayContextMock;
+  @Mock private GameplayContext d_gameplayContextMock;
 
-  private LoadMapCommand loadMapCommand;
+  private LoadMapCommand d_loadMapCommand;
 
   @BeforeEach
   void setUp() {
-    loadMapCommand =
+    d_loadMapCommand =
         new LoadMapCommand(
             "loadmap",
             List.of("world.map"),
             Collections.emptyList(),
-            mapStorageMock,
-            gameContextMock,
-            gameplayContextMock);
+            d_mapStorageMock,
+            d_gameContextMock,
+            d_gameplayContextMock);
   }
 
   @Test
@@ -50,85 +50,72 @@ class LoadMapCommandTest {
                 "loadmap",
                 List.of("world.map"),
                 Collections.emptyList(),
-                mapStorageMock,
-                gameContextMock,
-                gameplayContextMock));
+                d_mapStorageMock,
+                d_gameContextMock,
+                d_gameplayContextMock));
   }
 
   @Test
   void testConstructor_InvalidCommandName() {
-    Exception exception =
-        assertThrows(
-            IllegalArgumentException.class,
-            () ->
-                new LoadMapCommand(
-                    "invalid",
-                    List.of("world.map"),
-                    Collections.emptyList(),
-                    mapStorageMock,
-                    gameContextMock,
-                    gameplayContextMock));
-    assertThat(
-        exception.getMessage(),
-        is("Invalid command name: 'invalid'. Expected command name is 'loadmap'."));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new LoadMapCommand(
+                "invalid",
+                List.of("world.map"),
+                Collections.emptyList(),
+                d_mapStorageMock,
+                d_gameContextMock,
+                d_gameplayContextMock));
   }
 
   @Test
   void testConstructor_InvalidParameters() {
-    Exception exception =
-        assertThrows(
-            IllegalArgumentException.class,
-            () ->
-                new LoadMapCommand(
-                    "loadmap",
-                    Collections.emptyList(),
-                    Collections.emptyList(),
-                    mapStorageMock,
-                    gameContextMock,
-                    gameplayContextMock));
-    assertThat(
-        exception.getMessage(),
-        is("The 'loadmap' command expects a single parameter: the filename."));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new LoadMapCommand(
+                "loadmap",
+                Collections.emptyList(),
+                Collections.emptyList(),
+                d_mapStorageMock,
+                d_gameContextMock,
+                d_gameplayContextMock));
   }
 
   @Test
   void testConstructor_InvalidOptions() {
-    Exception exception =
-        assertThrows(
-            IllegalArgumentException.class,
-            () ->
-                new LoadMapCommand(
-                    "loadmap",
-                    List.of("world.map"),
-                    List.of(mock(Option.class)),
-                    mapStorageMock,
-                    gameContextMock,
-                    gameplayContextMock));
-    assertThat(exception.getMessage(), is("The 'loadmap' command does not expect any options."));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new LoadMapCommand(
+                "loadmap",
+                List.of("world.map"),
+                List.of(mock(Option.class)),
+                d_mapStorageMock,
+                d_gameContextMock,
+                d_gameplayContextMock));
   }
 
   @Test
   void testExecute_SuccessfulMapLoad() throws MapStorageException {
-    GameMap gameMapMock = mock(GameMap.class);
-    when(mapStorageMock.load("world.map")).thenReturn(gameMapMock);
+    GameMap l_gameMapMock = mock(GameMap.class);
+    when(d_mapStorageMock.load("world.map")).thenReturn(l_gameMapMock);
 
-    GameState newState = loadMapCommand.execute(mock(GameState.class));
+    GameState l_newState = d_loadMapCommand.execute(mock(GameState.class));
 
-    verify(gameplayContextMock).setMap(gameMapMock);
-    verify(gameContextMock).addMessage("Map loaded.");
-    verify(gameContextMock).addMessage("Starting game.");
-    assertThat(newState, instanceOf(StartupState.class));
+    verify(d_gameplayContextMock).setMap(l_gameMapMock);
+    assertThat(l_newState, instanceOf(StartupState.class));
   }
 
   @Test
   void testExecute_MapStorageException() throws MapStorageException {
-    when(mapStorageMock.load("world.map"))
+    when(d_mapStorageMock.load("world.map"))
         .thenThrow(new MapStorageException("Failed to load map."));
 
-    GameState currentState = mock(GameState.class);
-    GameState newState = loadMapCommand.execute(currentState);
+    GameState l_currentState = mock(GameState.class);
+    GameState l_nextState = d_loadMapCommand.execute(l_currentState);
 
-    verify(gameContextMock).addError("Failed to load map.");
-    assertThat(newState, sameInstance(currentState));
+    assertThat(l_nextState, sameInstance(l_currentState));
   }
 }

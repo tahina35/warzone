@@ -57,7 +57,7 @@ public class ConsoleView implements GameView {
   private void renderErrors() {
     for (String l_message : d_gameContext.consumeErrors()) {
       if (!l_message.trim().isEmpty()) {
-        d_out.println("<!> " + l_message + "\n");
+        d_out.println("[!] " + l_message + "\n");
       }
     }
   }

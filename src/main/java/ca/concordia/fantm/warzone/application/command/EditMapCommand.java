@@ -3,9 +3,9 @@ package ca.concordia.fantm.warzone.application.command;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
-import ca.concordia.fantm.warzone.application.state.ShutdownState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.application.storage.MapStorageException;
+import ca.concordia.fantm.warzone.application.storage.NoSuchMapException;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.infrastructure.DominationFileMapStorage;
 import java.util.List;
@@ -112,20 +112,32 @@ public class EditMapCommand extends AbstractCommand {
   /**
    * Executes the "editmap" command.
    *
+   * <p>This command loads a game map for editing. It retrieves the file name from the command
+   * parameters, attempts to load the map from storage, and sets it in the map editor context. If
+   * the specified map file is not found, a default empty map is loaded for editing. If a map
+   * storage error occurs, an error message is added to the game context.
+   *
    * @param p_currentState the current game state.
-   * @return a new {@link ShutdownState} instance, indicating that the game is terminating.
+   * @return the current game state after executing the command.
    */
   @Override
   public GameState execute(GameState p_currentState) {
+    String l_fileName = d_parameters.getFirst();
+
     try {
-      GameMap l_map = d_mapStorage.load(d_parameters.getFirst());
+      GameMap l_map = d_mapStorage.load(l_fileName);
       d_mapEditorContext.setMap(l_map);
+      d_gameContext.addMessage("Successfully loaded map file '" + l_fileName + "' for editing.");
+    } catch (NoSuchMapException p_exception) {
+      d_mapEditorContext.setMap(new GameMap());
       d_gameContext.addMessage(
-          "Successfully loaded '" + d_parameters.getFirst() + "' into the map editor.");
-      return p_currentState;
-    } catch (MapStorageException p_mapStorageException) {
-      d_gameContext.addError(p_mapStorageException.getMessage());
-      return p_currentState;
+          "Map file '"
+              + l_fileName
+              + "' not found. A default empty map has been loaded for editing.");
+    } catch (MapStorageException p_exception) {
+      d_gameContext.addError(p_exception.getMessage());
     }
+
+    return p_currentState;
   }
 }

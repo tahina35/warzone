@@ -2,7 +2,7 @@ package ca.concordia.fantm.warzone.infrastructure;
 
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.application.storage.MapStorageException;
-import ca.concordia.fantm.warzone.application.utils.Resources;
+import ca.concordia.fantm.warzone.application.storage.NoSuchMapException;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.service.DominationMapSerializer;
 import ca.concordia.fantm.warzone.domain.service.MapSerializationException;
@@ -18,6 +18,12 @@ import java.nio.file.Paths;
  * Implementation of {@link MapStorage} that loads a game map from a file in the Domination format.
  */
 public class DominationFileMapStorage implements MapStorage {
+
+  /**
+   * String representing the path to access the maps in the game. This is a relative path from the
+   * user's home directory.
+   */
+  public static final String MAPS_BASE_FOLDER = "FANTM/Warzone/";
 
   private final MapSerializer d_mapSerializer;
 
@@ -41,35 +47,34 @@ public class DominationFileMapStorage implements MapStorage {
    * @param p_fileName the name of the map to load.
    * @return The loaded {@link GameMap}.
    * @throws MapStorageException If an error occurs while loading the map.
+   * @throws NoSuchMapException If the specified map was not found.
    */
   @Override
-  public GameMap load(String p_fileName) throws MapStorageException {
+  public GameMap load(String p_fileName) throws MapStorageException, NoSuchMapException {
+    Path l_filePath = Paths.get(System.getProperty("user.home"), MAPS_BASE_FOLDER, p_fileName);
+
     try {
-      Path l_filePath =
-          Paths.get(
-              System.getProperty("user.home"),
-              Resources.MAPS_BASE_FOLDER,
-              p_fileName + Resources.MAP_FILE_EXTENSION);
-      Files.createDirectories(
-          l_filePath.getParent()); // Ensure the directory exists before attempting to read the file
+      // Ensure the directory exists before attempting to read the file.
+      Files.createDirectories(l_filePath.getParent());
+
       String l_mapContent = Files.readString(l_filePath, StandardCharsets.UTF_8);
       return d_mapSerializer.deserialize(l_mapContent);
-    } catch (MapSerializationException mapSerializationException) {
+    } catch (MapSerializationException l_exception) {
       throw new MapStorageException(
-          "Invalid map file: '"
+          "Map file '"
               + p_fileName
-              + Resources.MAP_FILE_EXTENSION
+              + "' appears to be corrupted or in an invalid format. "
+              + "Error details: "
+              + l_exception.getMessage());
+    } catch (NoSuchFileException l_exception) {
+      throw new NoSuchMapException("Map file '" + p_fileName + "' not found.");
+    } catch (IOException l_exception) {
+      throw new MapStorageException(
+          "An error occurred while loading the map '"
+              + p_fileName
               + "'. "
-              + mapSerializationException.getMessage());
-    } catch (NoSuchFileException p_exception) {
-      return new GameMap();
-    } catch (IOException p_exception) {
-      throw new MapStorageException(
-          "The map '"
-              + p_fileName
-              + Resources.MAP_FILE_EXTENSION
-              + "' is invalid. cause : "
-              + p_exception.getMessage());
+              + "Error details: "
+              + l_exception.getMessage());
     }
   }
 

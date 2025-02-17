@@ -124,12 +124,12 @@ public class LoadMapCommand extends AbstractCommand {
    */
   @Override
   public GameState execute(GameState p_currentState) {
-    String l_filename = d_parameters.getFirst();
+    String l_fileName = d_parameters.getFirst();
     try {
-      GameMap l_map = d_mapStorage.load(l_filename);
+      GameMap l_map = d_mapStorage.load(l_fileName);
       d_gameplayContext.setMap(l_map);
-      d_gameContext.addMessage("Map loaded.");
-      d_gameContext.addMessage("Starting game.");
+      d_gameContext.addMessage(
+          "Successfully loaded map file '" + l_fileName + "'. Starting the game!");
       return new StartupState();
     } catch (MapStorageException p_exception) {
       d_gameContext.addError(p_exception.getMessage());

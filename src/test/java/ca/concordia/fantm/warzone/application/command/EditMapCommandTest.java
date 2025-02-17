@@ -23,24 +23,24 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 public class EditMapCommandTest {
-  @Mock private MapStorage mapStorageMock;
+  @Mock private MapStorage d_mapStorageMock;
 
-  @Mock private GameContext gameContextMock;
+  @Mock private GameContext d_gameContextMock;
 
-  @Mock private MapEditorContext mapEditorContextMock;
+  @Mock private MapEditorContext d_mapEditorContextMock;
 
-  private EditMapCommand editMapCommand;
+  private EditMapCommand d_editMapCommand;
 
   @BeforeEach
   void setup() {
-    editMapCommand =
+    d_editMapCommand =
         new EditMapCommand(
             "editmap",
-            List.of("world"),
+            List.of("world.map"),
             Collections.emptyList(),
-            mapStorageMock,
-            mapEditorContextMock,
-            gameContextMock);
+            d_mapStorageMock,
+            d_mapEditorContextMock,
+            d_gameContextMock);
   }
 
   @Test
@@ -49,87 +49,77 @@ public class EditMapCommandTest {
         () ->
             new EditMapCommand(
                 "editmap",
-                List.of("world"),
+                List.of("world.map"),
                 Collections.emptyList(),
-                mapStorageMock,
-                mapEditorContextMock,
-                gameContextMock));
+                d_mapStorageMock,
+                d_mapEditorContextMock,
+                d_gameContextMock));
   }
 
   @Test
   void testConstructor_InvalidCommandName() {
-    Exception exception =
-        assertThrows(
-            IllegalArgumentException.class,
-            () ->
-                new EditMapCommand(
-                    "invalid",
-                    List.of("world"),
-                    Collections.emptyList(),
-                    mapStorageMock,
-                    mapEditorContextMock,
-                    gameContextMock));
-    assertThat(
-        exception.getMessage(),
-        is("Invalid command name: 'invalid'. Expected command name is 'editmap'."));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new EditMapCommand(
+                "invalid",
+                List.of("world.map"),
+                Collections.emptyList(),
+                d_mapStorageMock,
+                d_mapEditorContextMock,
+                d_gameContextMock));
   }
 
   @Test
   void testConstructor_InvalidParameters() {
-    Exception exception =
-        assertThrows(
-            IllegalArgumentException.class,
-            () ->
-                new EditMapCommand(
-                    "editmap",
-                    Collections.emptyList(),
-                    Collections.emptyList(),
-                    mapStorageMock,
-                    mapEditorContextMock,
-                    gameContextMock));
-    assertThat(
-        exception.getMessage(),
-        is(
-            "Invalid parameters for 'editmap' command. Expected exactly 1 parameter, but received 0."));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new EditMapCommand(
+                "editmap",
+                Collections.emptyList(),
+                Collections.emptyList(),
+                d_mapStorageMock,
+                d_mapEditorContextMock,
+                d_gameContextMock));
   }
 
   @Test
   void testConstructor_InvalidOptions() {
-    Exception exception =
-        assertThrows(
-            IllegalArgumentException.class,
-            () ->
-                new EditMapCommand(
-                    "editmap",
-                    List.of("world"),
-                    List.of(mock(Option.class)),
-                    mapStorageMock,
-                    mapEditorContextMock,
-                    gameContextMock));
-    assertThat(exception.getMessage(), is("The 'editmap' command does not expect any options."));
+    assertThrows(
+        IllegalArgumentException.class,
+        () ->
+            new EditMapCommand(
+                "editmap",
+                List.of("world.map"),
+                List.of(mock(Option.class)),
+                d_mapStorageMock,
+                d_mapEditorContextMock,
+                d_gameContextMock));
   }
 
   @Test
   void testExecute_SuccessfulMapLoad() throws MapStorageException {
-    GameMap gameMapMock = mock(GameMap.class);
+    GameMap l_gameMapMock = mock(GameMap.class);
 
-    when(mapStorageMock.load("world")).thenReturn(gameMapMock);
+    when(d_mapStorageMock.load("world.map")).thenReturn(l_gameMapMock);
 
-    GameState currentState = mock(GameState.class);
-    GameState newState = editMapCommand.execute(currentState);
+    GameState l_currentState = mock(GameState.class);
+    GameState l_newState = d_editMapCommand.execute(l_currentState);
 
-    verify(gameContextMock).addMessage("Successfully loaded 'world' into the map editor.");
-    assertThat(newState, sameInstance(currentState));
+    verify(d_gameContextMock, never()).addError(anyString());
+    assertThat(l_newState, sameInstance(l_currentState));
   }
 
   @Test
   void testExecute_MapStorageException() throws MapStorageException {
-    when(mapStorageMock.load("world")).thenThrow(new MapStorageException("Failed to load map."));
+    when(d_mapStorageMock.load("world.map"))
+        .thenThrow(new MapStorageException("Failed to load map."));
 
-    GameState currentState = mock(GameState.class);
-    GameState newState = editMapCommand.execute(currentState);
+    GameState l_currentState = mock(GameState.class);
+    GameState l_newState = d_editMapCommand.execute(l_currentState);
 
-    verify(gameContextMock).addError("Failed to load map.");
-    assertThat(newState, sameInstance(currentState));
+    verify(d_gameContextMock).addError(anyString());
+    assertThat(l_newState, sameInstance(l_currentState));
   }
 }

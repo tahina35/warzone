@@ -11,8 +11,9 @@ public interface MapStorage {
    * @param p_filename The name of the file containing the map data.
    * @return The loaded {@link GameMap}.
    * @throws MapStorageException If an error occurs while loading the map.
+   * @throws NoSuchMapException If the specified map was not found.
    */
-  GameMap load(String p_filename) throws MapStorageException;
+  GameMap load(String p_filename) throws MapStorageException, NoSuchMapException;
 
   /**
    * Saves the current game map to the specified file.
