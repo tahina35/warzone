@@ -1,7 +1,11 @@
 package ca.concordia.fantm.warzone.domain;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 /** Class representing the game map. It contains continents which themselves contain countries. */
@@ -50,27 +54,114 @@ public class GameMap {
    * @return string edge list representation
    */
   public String getEdgeList() {
-    return ""; // TODO
-    //    StringBuilder l_build = new StringBuilder();
-    //    for (Continent continent : d_continents.values()) {
-    //      Set<String> l_uniqueEdge = new HashSet<>();
-    //      l_build.append("[" + continent.getContinentName() + "]\n");
-    //      for (Country country : continent.getCountries()) {
-    //        for (Country neighbor : country.getNeighbors()) {
-    //          String edge =
-    //                  country.toString().compareTo(neighbor.toString()) < 0
-    //                          ? country.toString() + "--" + neighbor.toString()
-    //                          : neighbor.toString() + "--" + country.toString();
-    //          l_uniqueEdge.add(edge);
-    //        }
-    //      }
-    //      List<String> l_listEdge = new ArrayList<>(l_uniqueEdge);
-    //      Collections.sort(l_listEdge);
-    //      for (String edge : l_listEdge) {
-    //        l_build.append(edge + "\n");
-    //      }
-    //    }
-    //    return l_build.toString();
+    StringBuilder l_builder = new StringBuilder();
+    Set<Pair> l_crossEdge = new HashSet<>();
+    List<Continent> l_sortedContinents = new ArrayList<>(d_continents);
+    Collections.sort(
+        l_sortedContinents, Comparator.comparing(Continent -> Continent.getContinentName()));
+    for (Continent l_continent : l_sortedContinents) { // go through all continent
+      Set<Pair> l_contEdge = new HashSet<>();
+      l_builder.append("<" + l_continent.getContinentName() + ">:\n");
+      for (Country l_country :
+          l_continent.getCountries()) { // go through all country part of continent
+        for (Country l_neighbor :
+            l_country.getNeighbors()) { // for all neighbors, create a pair of country
+          Pair l_currentEdge = new Pair(l_country, l_neighbor);
+          if (!l_country
+              .getContinent()
+              .equals(
+                  l_neighbor.getContinent())) { // if continent is different, add it to set of cross
+            // continent edge
+            l_crossEdge.add(l_currentEdge);
+          } else {
+            l_contEdge.add(l_currentEdge); // else add it to set of continental edge
+          }
+        }
+      }
+      List<Pair> l_sortedContEdge = new ArrayList<>(l_contEdge);
+      Collections.sort(l_sortedContEdge, Comparator.comparing(Pair -> Pair.toString()));
+      for (Pair l_pair : l_sortedContEdge) {
+        l_builder.append(
+            l_pair.toString()); // after sorting lexicographically the edges append it to the string
+      }
+      l_builder.append("\n");
+    }
+    if (!l_crossEdge.isEmpty()) { // if cross continent edge not empty append it to the string
+      List<Pair> l_sortedCrossEdge = new ArrayList<>(l_crossEdge);
+      Collections.sort(l_sortedCrossEdge, Comparator.comparing(Pair -> Pair.toString()));
+      l_builder.append("Cross-Continent:\n");
+      for (Pair l_pair : l_sortedCrossEdge) {
+        l_builder.append(
+            "["
+                + l_pair.x.getName()
+                + "] <"
+                + l_pair.x.getContinent().getName()
+                + "> -- ["
+                + l_pair.y.getName()
+                + "] <"
+                + l_pair.y.getContinent().getName()
+                + ">\n");
+      }
+    }
+    return l_builder.toString();
+  }
+
+  /** Private class pair representing a pair of country (x,y) */
+  private class Pair {
+    private Country x;
+    private Country y;
+
+    /**
+     * custom constructor, ensure that the country with the 'smaller' name is first
+     *
+     * @param x country
+     * @param y country
+     */
+    public Pair(Country x, Country y) {
+      if (x.getName().compareTo(y.getName()) < 0) {
+        this.x = x;
+        this.y = y;
+      } else {
+        this.x = y;
+        this.y = x;
+      }
+    }
+
+    /**
+     * Indicate if another pair is equal to this pair
+     *
+     * @return true if both country are the same
+     */
+    @Override
+    public boolean equals(Object d_other) {
+      if (d_other == this) {
+        return true;
+      }
+      if (d_other == null || !(d_other instanceof Pair)) {
+        return false;
+      }
+      Pair l_other = (Pair) d_other;
+      return this.x.equals(l_other.x) && this.y.equals(l_other.y);
+    }
+
+    /**
+     * Override of hashcode
+     *
+     * @return return hashcode of pair object
+     */
+    @Override
+    public int hashCode() {
+      return Objects.hash(x.hashCode() * y.hashCode());
+    }
+
+    /**
+     * String representation of a pair of country
+     *
+     * @return String
+     */
+    public String toString() {
+      return "[" + x.getName() + "]" + " -- [" + y.getName() + "]\n";
+    }
   }
 
   /**

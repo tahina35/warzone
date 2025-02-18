@@ -125,4 +125,20 @@ public class Continent {
   public String getName() {
     return d_name;
   }
+
+  /**
+   * Indicate if some other continent is 'equal to ' this continent
+   *
+   * @return true if both have the same name, false otherwise
+   */
+  public boolean equals(Object p_other) {
+    if (p_other == this) {
+      return true;
+    }
+    if (p_other == null || !(p_other instanceof Continent)) {
+      return false;
+    }
+    Continent l_continent = (Continent) p_other;
+    return this.getContinentName().equals(l_continent.getContinentName());
+  }
 }
