@@ -35,6 +35,9 @@ public class GameplayService {
     if (d_gameplayStorage.containsPlayer(p_playerName))
       throw new GameplayException("Player '" + p_playerName + "' has already been created.");
 
+    if(d_gameplayStorage.getPlayers().size() >= d_gameplayStorage.getGameMap().getCountryCount())
+      throw new GameplayException("You cannot create more players than there are countries on the active map.");
+
     d_gameplayStorage.addPlayer(new Player(p_playerName));
   }
 

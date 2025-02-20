@@ -191,4 +191,16 @@ public class GameMap {
   public Set<Continent> getContinents() {
     return Collections.unmodifiableSet(d_continents);
   }
+
+  /**
+   * Calculates and returns the total number of countries across all continents in the game map.
+   *
+   * @return the total number of countries in the map; returns 0 if there are no continents.
+   */
+  public int getCountryCount() {
+    return getContinents()
+            .stream()
+            .mapToInt(Continent::getCountryCount)
+            .sum();
+  }
 }

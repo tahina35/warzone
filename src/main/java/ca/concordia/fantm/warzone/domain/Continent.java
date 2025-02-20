@@ -141,4 +141,13 @@ public class Continent {
     Continent l_continent = (Continent) p_other;
     return this.getContinentName().equals(l_continent.getContinentName());
   }
+
+  /**
+   * returns the number of countries in a continent
+   *
+   * @return the number of countries in a continent
+   */
+  public int getCountryCount() {
+    return d_countries.size();
+  }
 }
