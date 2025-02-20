@@ -8,6 +8,7 @@ import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,8 +50,11 @@ public class GameplayServiceTest {
     String l_playerName = "Alice";
     Mockito.when(d_gameplayStorage.containsPlayer(l_playerName)).thenReturn(false);
 
+    var l_continent = new Continent("test", 1);
+    l_continent.addCountry(new Country("1"));
+
     GameMap l_gameMap = Mockito.mock(GameMap.class);
-    Mockito.when(l_gameMap.getCountryCount()).thenReturn(10);
+    Mockito.when(l_gameMap.getContinents()).thenReturn(Set.of(l_continent));
     Mockito.when(d_gameplayStorage.getGameMap()).thenReturn(l_gameMap);
 
     d_gameplayService.addPlayer(l_playerName);
