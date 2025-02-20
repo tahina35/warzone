@@ -49,9 +49,9 @@ public class GameplayServiceTest {
     String l_playerName = "Alice";
     Mockito.when(d_gameplayStorage.containsPlayer(l_playerName)).thenReturn(false);
 
-    GameMap gameMap = Mockito.mock(GameMap.class);
-    Mockito.when(gameMap.getCountryCount()).thenReturn(10);
-    Mockito.when(d_gameplayStorage.getGameMap()).thenReturn(gameMap);
+    GameMap l_gameMap = Mockito.mock(GameMap.class);
+    Mockito.when(l_gameMap.getCountryCount()).thenReturn(10);
+    Mockito.when(d_gameplayStorage.getGameMap()).thenReturn(l_gameMap);
 
     d_gameplayService.addPlayer(l_playerName);
 
