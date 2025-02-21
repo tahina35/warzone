@@ -69,6 +69,8 @@ build/
 *.launch
 .settings/
 .metadata/
+.classpath
+.project
 bin/
 *.tmp
 *.bak

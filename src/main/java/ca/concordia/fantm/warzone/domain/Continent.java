@@ -7,18 +7,18 @@ import java.util.Set;
 /** Class representing Continent */
 public class Continent {
   private final String d_name;
-  private final int d_bonusReinforcements;
+  private final int d_reinforcementBonus;
   private final Set<Country> d_countries;
 
   /**
-   * Custom constructor for Contient Class
+   * Custom constructor for Continent Class
    *
    * @param p_name continent p_name
    * @param p_value continent army p_value
    */
   public Continent(String p_name, int p_value) {
     d_name = p_name;
-    d_bonusReinforcements = p_value;
+    d_reinforcementBonus = p_value;
     d_countries = new HashSet<>();
   }
 
@@ -32,12 +32,12 @@ public class Continent {
   }
 
   /**
-   * Getter for continent army value
+   * Getter for continent reinforcement bonus value
    *
-   * @return continent army value
+   * @return continent army reinforcement bonus value
    */
-  public int getValue() {
-    return d_bonusReinforcements;
+  public int getReinforcementValue() {
+    return d_reinforcementBonus;
   }
 
   /**
@@ -110,8 +110,8 @@ public class Continent {
 
     return "Continent{name='"
         + d_name
-        + "', bonusReinforcements="
-        + d_bonusReinforcements
+        + "', reinforcementBonus="
+        + d_reinforcementBonus
         + ", countries=["
         + countryNames
         + "]}";

@@ -41,6 +41,7 @@ public abstract class AbstractCommandFactory {
     }
 
     List<String> l_tokens = Arrays.asList(p_input.trim().split("\\s+"));
+
     String l_commandName = l_tokens.getFirst();
     Class<? extends AbstractCommand> l_commandClass = getCommandClass(l_commandName);
     if (l_commandClass == null) {

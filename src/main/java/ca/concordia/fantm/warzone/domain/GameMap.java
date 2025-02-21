@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -29,7 +30,7 @@ public class GameMap {
   }
 
   /**
-   * Override of the toString method, reprensenting the map in a string
+   * Override of the toString method, representing the map in a string
    *
    * @return string form of the game map
    */
@@ -46,6 +47,71 @@ public class GameMap {
     }
 
     return "GameMap{continents=[" + continentNames + "]}";
+  }
+
+  /**
+   * Removes a continent from the game map. If the continent exists, all countries within it are
+   * also removed.
+   *
+   * @param p_name The name of the continent to be removed.
+   * @return {@code true} if the continent was successfully removed, {@code false} if the continent
+   *     was not found.
+   */
+  public boolean removeContinent(String p_name) {
+    Iterator<Continent> iterator = d_continents.iterator();
+    while (iterator.hasNext()) {
+      Continent l_continent = iterator.next();
+      if (l_continent.getName().equals(p_name)) {
+        // Make a copy of the countries list before iterating
+        Set<Country> l_countriesCopy = new HashSet<>(l_continent.getCountries());
+
+        // Remove all countries safely
+        for (Country country : l_countriesCopy) {
+          removeCountry(country.getName());
+        }
+
+        iterator.remove(); // Now it's safe to remove the continent itself
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Removes a country from the game map. The country is removed from its continent and also from
+   * the neighbors of all other countries.
+   *
+   * @param p_name The name of the country to be removed.
+   * @return {@code true} if the country was successfully removed, {@code false} if the country was
+   *     not found.
+   */
+  public boolean removeCountry(String p_name) {
+    for (Continent l_continent : d_continents) {
+      Country l_countryToRemove = null;
+
+      // Find the country to remove
+      for (Country l_country : l_continent.getCountries()) {
+        if (l_country.getName().equals(p_name)) {
+          l_countryToRemove = l_country;
+          break;
+        }
+      }
+
+      if (l_countryToRemove != null) {
+        // Remove this country from its continent
+        l_continent.removeCountry(l_countryToRemove);
+
+        // Remove from neighbors using the new method
+        for (Country neighbor :
+            new HashSet<>(
+                l_countryToRemove.getNeighbors())) { // Copy to avoid concurrent modification
+          neighbor.removeNeighbor(l_countryToRemove);
+        }
+
+        return true; // Successfully removed
+      }
+    }
+    return false; // Country not found
   }
 
   /**
@@ -176,6 +242,21 @@ public class GameMap {
         if (l_country.getName().equals(name)) {
           return l_country;
         }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Return a continent in the map, if one exists.
+   *
+   * @param p_name name of the continent
+   * @return Continent if found, otherwise null
+   */
+  public Continent getContinent(String p_name) {
+    for (Continent l_continent : d_continents) {
+      if (l_continent.getName().equals(p_name)) {
+        return l_continent;
       }
     }
     return null;

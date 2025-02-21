@@ -64,6 +64,28 @@ public class Country {
   }
 
   /**
+   * Removes a neighbor from the set of neighbors of the calling country and also removes the
+   * calling country from the neighbor's set of neighbors to maintain bidirectional consistency.
+   *
+   * @param p_country the country to be removed as a neighbor
+   * @return false if the calling country's neighbors set does not contain the country, true
+   *     otherwise
+   */
+  public boolean removeNeighbor(Country p_country) {
+    if (p_country == null || !d_neighbors.contains(p_country)) {
+      return false;
+    }
+
+    d_neighbors.remove(p_country);
+
+    if (p_country.getNeighbors().contains(this)) { // Prevent unnecessary calls
+      p_country.d_neighbors.remove(this);
+    }
+
+    return true;
+  }
+
+  /**
    * Sets the continent for this country while maintaining bidirectional consistency. If the country
    * already belongs to another continent, it is removed from the old one first.
    *

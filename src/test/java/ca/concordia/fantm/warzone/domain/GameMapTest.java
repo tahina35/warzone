@@ -19,12 +19,6 @@ class GameMapTest {
   void testGetEdgeList() {
     map = createGameMap();
 
-    // Rules for deterministic edge lists:
-    // 1. Group edges by continent
-    // 2. Order continents lexicographically
-    // 3. Order edges within a continent lexicographically
-    // 4. Order countries within an edge lexicographically
-    // 5. Group cross-continent edges last
     String expected =
         """
         <Europe>:
@@ -44,6 +38,44 @@ class GameMapTest {
         """;
 
     assertThat(map.getEdgeList(), is(expected));
+  }
+
+  @Test
+  void testRemoveCountry_ShouldRemoveCountryAndUpdateNeighbors() {
+    map = createGameMap();
+    boolean removed = map.removeCountry("France");
+
+    assertThat(removed, is(true));
+    assertThat(map.getCountry("France"), is((Country) null));
+    assertThat(
+        map.getCountry("Spain").getNeighbors().contains(map.getCountry("France")), is(false));
+  }
+
+  @Test
+  void testRemoveCountry_ShouldReturnFalseWhenCountryNotFound() {
+    map = createGameMap();
+    boolean removed = map.removeCountry("Atlantis");
+
+    assertThat(removed, is(false));
+  }
+
+  @Test
+  void testRemoveContinent_ShouldRemoveContinentAndAllCountries() {
+    map = createGameMap();
+    boolean removed = map.removeContinent("Europe");
+
+    assertThat(removed, is(true));
+    assertThat(map.getContinent("Europe"), is((Continent) null));
+    assertThat(map.getCountry("France"), is((Country) null));
+    assertThat(map.getCountry("Spain"), is((Country) null));
+  }
+
+  @Test
+  void testRemoveContinent_ShouldReturnFalseWhenContinentNotFound() {
+    map = createGameMap();
+    boolean removed = map.removeContinent("Atlantis");
+
+    assertThat(removed, is(false));
   }
 
   private static GameMap createGameMap() {
