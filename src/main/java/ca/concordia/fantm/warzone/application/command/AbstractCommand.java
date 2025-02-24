@@ -9,9 +9,6 @@ import java.util.List;
  */
 public abstract class AbstractCommand {
 
-  /** The name of the command. */
-  protected String d_commandName;
-
   /** The list of parameters associated with the command. */
   protected List<String> d_parameters;
 
@@ -19,30 +16,19 @@ public abstract class AbstractCommand {
   protected List<Option> d_options;
 
   /**
-   * Constructs a new command with the specified name, parameters, and options.
+   * Constructs a new command with the specified parameters, and options.
    *
-   * @param p_commandName the name of the command
    * @param p_parameters the list of parameters
    * @param p_options the list of options
-   * @throws IllegalArgumentException if the command name, parameters, or options are invalid
+   * @throws IllegalArgumentException if the parameters, or options are invalid
    */
-  public AbstractCommand(String p_commandName, List<String> p_parameters, List<Option> p_options)
+  public AbstractCommand(List<String> p_parameters, List<Option> p_options)
       throws IllegalArgumentException {
-    validateCommandName(p_commandName);
     validateParameters(p_parameters);
     validateOptions(p_options);
-    this.d_commandName = p_commandName;
     this.d_parameters = p_parameters;
     this.d_options = p_options;
   }
-
-  /**
-   * Validates the command name.
-   *
-   * @param p_commandName the command name to validate
-   * @throws IllegalArgumentException if the command name is invalid
-   */
-  protected abstract void validateCommandName(String p_commandName) throws IllegalArgumentException;
 
   /**
    * Validates the parameters of the command.
@@ -68,15 +54,7 @@ public abstract class AbstractCommand {
    */
   @Override
   public String toString() {
-    return "Command{"
-        + "commandName='"
-        + d_commandName
-        + '\''
-        + ",\n parameters="
-        + d_parameters
-        + ",\n options="
-        + d_options
-        + '}';
+    return "Command{" + "parameters=" + d_parameters + ",\n options=" + d_options + '}';
   }
 
   /**

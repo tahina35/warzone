@@ -34,7 +34,6 @@ class LoadMapCommandTest {
   void setUp() {
     d_loadMapCommand =
         new LoadMapCommand(
-            "loadmap",
             List.of("world.map"),
             Collections.emptyList(),
             d_mapStorageMock,
@@ -47,21 +46,6 @@ class LoadMapCommandTest {
     assertDoesNotThrow(
         () ->
             new LoadMapCommand(
-                "loadmap",
-                List.of("world.map"),
-                Collections.emptyList(),
-                d_mapStorageMock,
-                d_gameContextMock,
-                d_gameplayContextMock));
-  }
-
-  @Test
-  void testConstructor_InvalidCommandName() {
-    assertThrows(
-        IllegalArgumentException.class,
-        () ->
-            new LoadMapCommand(
-                "invalid",
                 List.of("world.map"),
                 Collections.emptyList(),
                 d_mapStorageMock,
@@ -75,7 +59,6 @@ class LoadMapCommandTest {
         IllegalArgumentException.class,
         () ->
             new LoadMapCommand(
-                "loadmap",
                 Collections.emptyList(),
                 Collections.emptyList(),
                 d_mapStorageMock,
@@ -89,7 +72,6 @@ class LoadMapCommandTest {
         IllegalArgumentException.class,
         () ->
             new LoadMapCommand(
-                "loadmap",
                 List.of("world.map"),
                 List.of(mock(Option.class)),
                 d_mapStorageMock,

@@ -1,5 +1,6 @@
 package ca.concordia.fantm.warzone.application.command;
 
+import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
@@ -15,23 +16,28 @@ import java.util.List;
  * a map from an existing file or creates a new map from scratch if the file does not exist.
  */
 public class EditMapCommand extends AbstractCommand {
+  /**
+   * The unique name identifier for this command.
+   *
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory} during command
+   * registration.
+   */
+  public static final String COMMAND_NAME = "editmap";
 
   private final GameContext d_gameContext;
   private final MapEditorContext d_mapEditorContext;
   private final MapStorage d_mapStorage;
 
   /**
-   * Constructs a ExampleCommand with the specified command name, parameters, and options.
+   * Constructs an EditMapCommand with the specified parameters, and options.
    *
-   * @param commandName the name of the command
    * @param parameters the list of parameters
    * @param options the list of options
-   * @throws IllegalArgumentException if the command name or parameters are invalid
+   * @throws IllegalArgumentException if the parameters or options are invalid
    */
-  public EditMapCommand(String commandName, List<String> parameters, List<Option> options)
+  public EditMapCommand(List<String> parameters, List<Option> options)
       throws IllegalArgumentException {
     this(
-        commandName,
         parameters,
         options,
         new DominationFileMapStorage(),
@@ -40,18 +46,16 @@ public class EditMapCommand extends AbstractCommand {
   }
 
   /**
-   * Constructs an edit map command with the specified name, parameters, options, and game context.
+   * Constructs an edit map command with the specified parameters, options, and game context.
    *
-   * @param p_commandName the name of the command
    * @param p_parameters the list of parameters
    * @param p_options the list of options
    * @param p_mapLoader The {@link MapStorage} used to load maps.
    * @param p_mapEditorContext The {@link MapEditorContext} managing map editor state.
    * @param p_gameContext The {@link GameContext} managing game state.
-   * @throws IllegalArgumentException if the command name, parameters, or options are invalid
+   * @throws IllegalArgumentException if the parameters or options are invalid
    */
   public EditMapCommand(
-      String p_commandName,
       List<String> p_parameters,
       List<Option> p_options,
       MapStorage p_mapLoader,
@@ -59,24 +63,10 @@ public class EditMapCommand extends AbstractCommand {
       GameContext p_gameContext)
       throws IllegalArgumentException {
 
-    super(p_commandName, p_parameters, p_options);
+    super(p_parameters, p_options);
     d_mapStorage = p_mapLoader;
     d_mapEditorContext = p_mapEditorContext;
     d_gameContext = p_gameContext;
-  }
-
-  /**
-   * Validates that the command name is "editmap".
-   *
-   * @param p_commandName the provided command name
-   * @throws IllegalArgumentException if the command name is not "editmap"
-   */
-  @Override
-  protected void validateCommandName(String p_commandName) throws IllegalArgumentException {
-    if (!"editmap".equals(p_commandName)) {
-      throw new IllegalArgumentException(
-          "Invalid command name: '" + p_commandName + "'. Expected command name is 'editmap'.");
-    }
   }
 
   /**
@@ -89,7 +79,9 @@ public class EditMapCommand extends AbstractCommand {
   protected void validateParameters(List<String> p_parameters) throws IllegalArgumentException {
     if (p_parameters == null || p_parameters.size() != 1) {
       throw new IllegalArgumentException(
-          "Invalid parameters for 'editmap' command. Expected exactly 1 parameter, but received "
+          "Invalid parameters for '"
+              + COMMAND_NAME
+              + "' command. Expected exactly 1 parameter, but received "
               + (p_parameters == null ? "none" : p_parameters.size())
               + ".");
     }
@@ -105,7 +97,8 @@ public class EditMapCommand extends AbstractCommand {
   @Override
   protected void validateOptions(List<Option> p_options) throws IllegalArgumentException {
     if (p_options != null && !p_options.isEmpty()) {
-      throw new IllegalArgumentException("The 'editmap' command does not expect any options.");
+      throw new IllegalArgumentException(
+          "The '" + COMMAND_NAME + "' command does not expect any options.");
     }
   }
 

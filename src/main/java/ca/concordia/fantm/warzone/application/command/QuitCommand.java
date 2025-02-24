@@ -1,5 +1,6 @@
 package ca.concordia.fantm.warzone.application.command;
 
+import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.state.ShutdownState;
 import java.util.List;
@@ -11,31 +12,23 @@ import java.util.List;
 public class QuitCommand extends AbstractCommand {
 
   /**
-   * Constructs a {@code QuitCommand} instance.
+   * The unique name identifier for this command.
    *
-   * @param p_commandName the name of the command, expected to be "quit"
-   * @param p_parameters the parameters for the command (should be empty)
-   * @param p_options the options for the command (should be empty)
-   * @throws IllegalArgumentException if the command name is invalid or if parameters/options are
-   *     provided
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory} during command
+   * registration.
    */
-  public QuitCommand(String p_commandName, List<String> p_parameters, List<Option> p_options)
-      throws IllegalArgumentException {
-    super(p_commandName, p_parameters, p_options);
-  }
+  public static final String COMMAND_NAME = "quit";
 
   /**
-   * Validates the command name, ensuring it is "quit".
+   * Constructs a {@code QuitCommand} instance.
    *
-   * @param p_commandName the command name to validate
-   * @throws IllegalArgumentException if the command name is not "quit"
+   * @param p_parameters the parameters for the command (should be empty)
+   * @param p_options the options for the command (should be empty)
+   * @throws IllegalArgumentException if the parameters or options are invalid
    */
-  @Override
-  protected void validateCommandName(String p_commandName) throws IllegalArgumentException {
-    if (!"quit".equals(p_commandName)) {
-      throw new IllegalArgumentException(
-          "Invalid command name: '" + p_commandName + "'. Expected command name is 'quit'.");
-    }
+  public QuitCommand(List<String> p_parameters, List<Option> p_options)
+      throws IllegalArgumentException {
+    super(p_parameters, p_options);
   }
 
   /**
@@ -48,7 +41,10 @@ public class QuitCommand extends AbstractCommand {
   protected void validateParameters(List<String> p_parameters) throws IllegalArgumentException {
     if (p_parameters != null && !p_parameters.isEmpty()) {
       throw new IllegalArgumentException(
-          "The 'quit' command does not accept parameters. Provided parameters: " + p_parameters);
+          "The '"
+              + COMMAND_NAME
+              + "' command does not accept parameters. Provided parameters: "
+              + p_parameters);
     }
   }
 
@@ -62,7 +58,10 @@ public class QuitCommand extends AbstractCommand {
   protected void validateOptions(List<Option> p_options) throws IllegalArgumentException {
     if (p_options != null && !p_options.isEmpty()) {
       throw new IllegalArgumentException(
-          "The 'quit' command does not accept options. Provided options: " + p_options);
+          "The '"
+              + COMMAND_NAME
+              + "' command does not accept options. Provided options: "
+              + p_options);
     }
   }
 

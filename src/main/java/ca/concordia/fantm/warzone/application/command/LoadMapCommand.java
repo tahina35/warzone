@@ -1,5 +1,6 @@
 package ca.concordia.fantm.warzone.application.command;
 
+import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
@@ -20,25 +21,29 @@ import java.util.List;
  * GameplayState}.
  */
 public class LoadMapCommand extends AbstractCommand {
+  /**
+   * The unique name identifier for this command.
+   *
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory} during command
+   * registration.
+   */
+  public static final String COMMAND_NAME = "loadmap";
 
   private final MapStorage d_mapStorage;
   private final GameContext d_gameContext;
   private final GameplayContext d_gameplayContext;
 
   /**
-   * Constructs a {@code LoadMapCommand} with the specified command name, parameters, and options.
-   * Uses a default {@link DominationFileMapStorage}, {@link GameContext}, and {@link
-   * GameplayContext}.
+   * Constructs a {@code LoadMapCommand} with the parameters, and options. Uses a default {@link
+   * DominationFileMapStorage}, {@link GameContext}, and {@link GameplayContext}.
    *
-   * @param p_commandName The name of the command.
    * @param p_parameters The list of parameters for the command.
    * @param p_options The list of options for the command.
-   * @throws IllegalArgumentException If the command name is invalid.
+   * @throws IllegalArgumentException If the parameters or options are invalid.
    */
-  public LoadMapCommand(String p_commandName, List<String> p_parameters, List<Option> p_options)
+  public LoadMapCommand(List<String> p_parameters, List<Option> p_options)
       throws IllegalArgumentException {
     this(
-        p_commandName,
         p_parameters,
         p_options,
         new DominationFileMapStorage(),
@@ -49,40 +54,24 @@ public class LoadMapCommand extends AbstractCommand {
   /**
    * Constructs a {@code LoadMapCommand} with the specified dependencies.
    *
-   * @param p_commandName The name of the command.
    * @param p_parameters The list of parameters for the command.
    * @param p_options The list of options for the command.
    * @param dMapLoader The {@link MapStorage} used to load maps.
    * @param d_gameContext The {@link GameContext} managing game state.
    * @param d_gameplayContext The {@link GameplayContext} managing gameplay state.
-   * @throws IllegalArgumentException If the command name is invalid.
+   * @throws IllegalArgumentException If the parameters or options are invalid.
    */
   public LoadMapCommand(
-      String p_commandName,
       List<String> p_parameters,
       List<Option> p_options,
       MapStorage dMapLoader,
       GameContext d_gameContext,
       GameplayContext d_gameplayContext)
       throws IllegalArgumentException {
-    super(p_commandName, p_parameters, p_options);
+    super(p_parameters, p_options);
     d_mapStorage = dMapLoader;
     this.d_gameContext = d_gameContext;
     this.d_gameplayContext = d_gameplayContext;
-  }
-
-  /**
-   * Validates that the command name matches "loadmap".
-   *
-   * @param p_commandName The command name to validate.
-   * @throws IllegalArgumentException If the command name is invalid.
-   */
-  @Override
-  protected void validateCommandName(String p_commandName) throws IllegalArgumentException {
-    if (!"loadmap".equals(p_commandName)) {
-      throw new IllegalArgumentException(
-          "Invalid command name: '" + p_commandName + "'. Expected command name is 'loadmap'.");
-    }
   }
 
   /**
@@ -95,7 +84,7 @@ public class LoadMapCommand extends AbstractCommand {
   protected void validateParameters(List<String> p_parameters) throws IllegalArgumentException {
     if (p_parameters == null || p_parameters.size() != 1) {
       throw new IllegalArgumentException(
-          "The 'loadmap' command expects a single parameter: the filename.");
+          "The '" + COMMAND_NAME + "' command expects a single parameter: the filename.");
     }
   }
 
@@ -108,7 +97,8 @@ public class LoadMapCommand extends AbstractCommand {
   @Override
   protected void validateOptions(List<Option> p_options) throws IllegalArgumentException {
     if (p_options != null && !p_options.isEmpty()) {
-      throw new IllegalArgumentException("The 'loadmap' command does not expect any options.");
+      throw new IllegalArgumentException(
+          "The '" + COMMAND_NAME + "' command does not expect any options.");
     }
   }
 

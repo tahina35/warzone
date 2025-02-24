@@ -49,32 +49,10 @@ public class AssignCountriesCommandTest {
   void setUp() {
     d_assignCountriesCommand =
         new AssignCountriesCommand(
-            AssignCountriesCommand.COMMAND_NAME,
             Collections.emptyList(),
             Collections.emptyList(),
             d_gameContextMock,
             d_gameplayServiceMock);
-  }
-
-  /** Tests that the constructor throws an exception when an invalid command name is used. */
-  @Test
-  void constructor_ShouldThrowException_WhenCommandNameIsInvalid() {
-    Exception exception =
-        assertThrows(
-            IllegalArgumentException.class,
-            () ->
-                new AssignCountriesCommand(
-                    "invalid",
-                    Collections.emptyList(),
-                    List.of(new Option("add", List.of("name"))),
-                    d_gameContextMock,
-                    d_gameplayServiceMock));
-    assertThat(
-        exception.getMessage(),
-        is(
-            "Invalid command name: 'invalid'. Expected command name is '"
-                + AssignCountriesCommand.COMMAND_NAME
-                + "'."));
   }
 
   /** Tests that validateParameters throws an exception when parameters are provided. */
@@ -85,7 +63,6 @@ public class AssignCountriesCommandTest {
             IllegalArgumentException.class,
             () ->
                 new AssignCountriesCommand(
-                    AssignCountriesCommand.COMMAND_NAME,
                     List.of("wrongParameter"),
                     List.of(),
                     d_gameContextMock,

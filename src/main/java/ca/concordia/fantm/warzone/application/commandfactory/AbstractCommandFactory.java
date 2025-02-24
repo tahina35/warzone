@@ -3,29 +3,56 @@ package ca.concordia.fantm.warzone.application.commandfactory;
 import ca.concordia.fantm.warzone.application.command.AbstractCommand;
 import ca.concordia.fantm.warzone.application.command.InvalidCommandException;
 import ca.concordia.fantm.warzone.application.command.Option;
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Abstract factory class for creating command objects. Subclasses must provide an implementation
- * for {@link #getCommandClass(String)}.
+ * Abstract factory class for creating command objects. Subclasses must register classes this
+ * factory can create by passing them to this factory's parameterized constructor.
  */
 public abstract class AbstractCommandFactory {
 
-  /** Protected constructor to prevent direct instantiation. */
-  protected AbstractCommandFactory() {
-    super();
+  /** A map storing command names and their corresponding command classes. */
+  private final Map<String, Class<? extends AbstractCommand>> COMMAND_CLASS_REGISTRY =
+      new HashMap<>();
+
+  /**
+   * Registers the given AbstractCommand subclass by retrieving its COMMAND_NAME field and adding it
+   * to the registry.
+   *
+   * @param clazz the AbstractCommand subclass to register. The class must define a public static
+   *     final String field named {@code COMMAND_NAME}.
+   * @throws RuntimeException if the {@code COMMAND_NAME} field is missing or cannot be accessed.
+   */
+  private void register(Class<? extends AbstractCommand> clazz) {
+    try {
+      Field commandNameField = clazz.getField("COMMAND_NAME");
+      String commandName = (String) commandNameField.get(null);
+      COMMAND_CLASS_REGISTRY.put(commandName, clazz);
+    } catch (NoSuchFieldException | IllegalAccessException e) {
+      throw new RuntimeException(
+          "Failed to register "
+              + clazz.getName()
+              + ". Ensure it defines a public static final String COMMAND_NAME.",
+          e);
+    }
   }
 
   /**
-   * Retrieves the class type of the command corresponding to the given command name.
+   * Constructs an AbstractCommandFactory by registering each AbstractCommand subclass from the
+   * provided collection.
    *
-   * @param p_commandName the name of the command
-   * @return the class type of the command, or null if not found
+   * @param classes a collection of AbstractCommand subclasses to be registered.
    */
-  protected abstract Class<? extends AbstractCommand> getCommandClass(String p_commandName);
+  protected AbstractCommandFactory(Collection<Class<? extends AbstractCommand>> classes) {
+    super();
+    for (Class<? extends AbstractCommand> clazz : classes) {
+      register(clazz);
+    }
+  }
 
   /**
    * Creates a command instance from the given input string.
@@ -43,7 +70,7 @@ public abstract class AbstractCommandFactory {
     List<String> l_tokens = Arrays.asList(p_input.trim().split("\\s+"));
 
     String l_commandName = l_tokens.getFirst();
-    Class<? extends AbstractCommand> l_commandClass = getCommandClass(l_commandName);
+    Class<? extends AbstractCommand> l_commandClass = COMMAND_CLASS_REGISTRY.get(l_commandName);
     if (l_commandClass == null) {
       throw new InvalidCommandException(
           "Unknown command '" + l_commandName + "'. Please check the command name and try again.");
@@ -54,8 +81,8 @@ public abstract class AbstractCommandFactory {
 
     try {
       return l_commandClass
-          .getConstructor(String.class, List.class, List.class)
-          .newInstance(l_commandName, l_parameters, l_options);
+          .getConstructor(List.class, List.class)
+          .newInstance(l_parameters, l_options);
     } catch (InvocationTargetException p_exception) {
       Throwable l_cause = p_exception.getCause();
       throw new InvalidCommandException(l_cause.getMessage());

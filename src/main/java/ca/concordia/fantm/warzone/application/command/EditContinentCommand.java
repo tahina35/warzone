@@ -1,5 +1,6 @@
 package ca.concordia.fantm.warzone.application.command;
 
+import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.service.MapEditorException;
@@ -11,6 +12,13 @@ import java.util.List;
  * continents from the game map.
  */
 public class EditContinentCommand extends AbstractCommand {
+  /**
+   * The unique name identifier for this command.
+   *
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory} during command
+   * registration.
+   */
+  public static final String COMMAND_NAME = "editcontinent";
 
   /** The domain layer service that encapsulates map editing logic . */
   private final MapEditorService d_mapEditorService;
@@ -18,39 +26,16 @@ public class EditContinentCommand extends AbstractCommand {
   /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
 
-  /** The valid command name . */
-  public static final String COMMAND_NAME = "editcontinent";
-
   /**
-   * Constructs the EditContinentCommand with the specified parameters.
+   * Constructs the EditContinentCommand with the specified parameters and options.
    *
-   * @param p_commandName The command name.
    * @param p_parameters The parameters for the command.
    * @param p_options The options for the command.
    */
-  public EditContinentCommand(
-      String p_commandName, List<String> p_parameters, List<Option> p_options) {
-    super(p_commandName, p_parameters, p_options);
+  public EditContinentCommand(List<String> p_parameters, List<Option> p_options) {
+    super(p_parameters, p_options);
     this.d_mapEditorService = new MapEditorService();
     this.d_gameContext = GameContext.getInstance();
-  }
-
-  /**
-   * Validates the command name to ensure it's "editcontinent".
-   *
-   * @param p_commandName The command name.
-   * @throws IllegalArgumentException If the command name is invalid.
-   */
-  @Override
-  protected void validateCommandName(String p_commandName) throws IllegalArgumentException {
-    if (!COMMAND_NAME.equals(p_commandName)) {
-      throw new IllegalArgumentException(
-          "Invalid command name: '"
-              + p_commandName
-              + "'. Expected command name is '"
-              + COMMAND_NAME
-              + "'.");
-    }
   }
 
   /**

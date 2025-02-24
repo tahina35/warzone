@@ -35,7 +35,6 @@ public class EditMapCommandTest {
   void setup() {
     d_editMapCommand =
         new EditMapCommand(
-            "editmap",
             List.of("world.map"),
             Collections.emptyList(),
             d_mapStorageMock,
@@ -48,21 +47,6 @@ public class EditMapCommandTest {
     assertDoesNotThrow(
         () ->
             new EditMapCommand(
-                "editmap",
-                List.of("world.map"),
-                Collections.emptyList(),
-                d_mapStorageMock,
-                d_mapEditorContextMock,
-                d_gameContextMock));
-  }
-
-  @Test
-  void testConstructor_InvalidCommandName() {
-    assertThrows(
-        IllegalArgumentException.class,
-        () ->
-            new EditMapCommand(
-                "invalid",
                 List.of("world.map"),
                 Collections.emptyList(),
                 d_mapStorageMock,
@@ -76,7 +60,6 @@ public class EditMapCommandTest {
         IllegalArgumentException.class,
         () ->
             new EditMapCommand(
-                "editmap",
                 Collections.emptyList(),
                 Collections.emptyList(),
                 d_mapStorageMock,
@@ -90,7 +73,6 @@ public class EditMapCommandTest {
         IllegalArgumentException.class,
         () ->
             new EditMapCommand(
-                "editmap",
                 List.of("world.map"),
                 List.of(mock(Option.class)),
                 d_mapStorageMock,
