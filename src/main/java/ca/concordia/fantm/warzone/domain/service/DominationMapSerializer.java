@@ -110,8 +110,7 @@ public class DominationMapSerializer implements MapSerializer {
                 l_lineIndex, "Unexpected characters '" + l_unexpectedCharacters + "'");
         }
       } catch (NumberFormatException p_numberFormatException) {
-        throw constructMapSerializationException(
-            l_lineIndex, "Expected a number but found an invalid value");
+        throw constructMapSerializationException(l_lineIndex, "Unexpected characters");
       }
     }
 
@@ -137,16 +136,22 @@ public class DominationMapSerializer implements MapSerializer {
       String[] p_values)
       throws MapSerializationException, NumberFormatException {
 
-    if (p_values.length == 3) {
+    try {
       String l_name = p_values[0];
       int l_value = Integer.parseInt(p_values[1]);
-      String l_color = p_values[2];
+      String l_color = (p_values.length > 2) ? p_values[2] : "";
       Continent l_continent = new Continent(l_name, l_value);
       p_continents.put(p_continentIndex, l_continent);
       p_map.addContinent(l_continent);
-    } else {
+    } catch (ArrayIndexOutOfBoundsException p_arrayIndexOutOfBoundsException) {
+      throw constructMapSerializationException(p_currentLineIndex, "Missing value(s)");
+    }
+
+    if (p_values.length > 3) {
+      String l_unexpectedCharacters =
+          (p_values[3].length() > 10) ? p_values[3].substring(0, 10) + "..." : p_values[3];
       throw constructMapSerializationException(
-          p_currentLineIndex, "Expected 3 values but found " + p_values.length);
+          p_currentLineIndex, "Unexpected value '" + l_unexpectedCharacters + "'");
     }
   }
 
@@ -169,15 +174,15 @@ public class DominationMapSerializer implements MapSerializer {
       String[] p_values)
       throws MapSerializationException, NumberFormatException {
 
-    if (p_values.length == 5) {
+    try {
       int l_id = Integer.parseInt(p_values[0]);
-      if (p_countryIndex != l_id) // country ID is not in order or is not a numerical value
-      throw constructMapSerializationException(p_currentLineIndex, "Unexpected value " + l_id);
+      if (p_countryIndex != l_id) // country ID is not in numerical order
+      throw constructMapSerializationException(p_currentLineIndex, "Invalid country index");
 
       String l_name = p_values[1];
       int l_continentId = Integer.parseInt(p_values[2]);
-      int l_XCoord = Integer.parseInt(p_values[3]);
-      int l_YCoord = Integer.parseInt(p_values[4]);
+      int l_XCoord = (p_values.length > 3) ? Integer.parseInt(p_values[3]) : -1;
+      int l_YCoord = (p_values.length > 4) ? Integer.parseInt(p_values[4]) : -1;
       Country country = new Country(l_name);
       p_countries.put(l_id, country);
       Continent l_continent = p_continents.get(l_continentId);
@@ -188,10 +193,15 @@ public class DominationMapSerializer implements MapSerializer {
       }
       country.setContinent(l_continent);
       l_continent.addCountry(country);
+    } catch (ArrayIndexOutOfBoundsException p_arrayIndexOutOfBoundsException) {
+      throw constructMapSerializationException(p_currentLineIndex, "Missing value(s)");
+    }
 
-    } else {
+    if (p_values.length > 5) {
+      String l_unexpectedCharacters =
+          (p_values[5].length() > 10) ? p_values[5].substring(0, 10) + "..." : p_values[5];
       throw constructMapSerializationException(
-          p_currentLineIndex, "Expected 5 values but found " + p_values.length);
+          p_currentLineIndex, "Unexpected value '" + l_unexpectedCharacters + "'");
     }
   }
 
@@ -218,7 +228,7 @@ public class DominationMapSerializer implements MapSerializer {
         Country l_neighbor = p_countries.get(l_neighborID);
         if (l_neighbor == null) {
           throw constructMapSerializationException(
-              p_currentLineIndex, "Country with ID '" + l_countryId + "' does not exist");
+              p_currentLineIndex, "Country with ID '" + l_neighborID + "' does not exist");
         }
         try {
           l_country.addNeighbor(l_neighbor);

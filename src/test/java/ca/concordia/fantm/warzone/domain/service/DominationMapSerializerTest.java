@@ -116,9 +116,7 @@ class DominationMapSerializerTest {
 
     MapSerializationException thrownException =
         assertThrows(MapSerializationException.class, () -> mapSerializer.deserialize(mapContent));
-    assertThat(
-        thrownException.getMessage(),
-        is("Expected a number but found an invalid value at line 7."));
+    assertThat(thrownException.getMessage(), is("Unexpected characters at line 7."));
   }
 
   @Test
