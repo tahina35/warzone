@@ -10,6 +10,10 @@ import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.infrastructure.DominationFileMapStorage;
 import java.util.List;
 
+/**
+ * SaveMapCommand class. A command class that allows the user to save the map into a file. This
+ * commands saves a GameMap object into a file in a "Domination" map format.
+ */
 public class SaveMapCommand extends AbstractCommand {
   /**
    * The unique name identifier for this command.
