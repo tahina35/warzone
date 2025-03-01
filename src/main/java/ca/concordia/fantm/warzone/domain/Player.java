@@ -71,13 +71,34 @@ public class Player {
    * @param p_country the country to be assigned
    */
   public void addCountry(Country p_country) {
-
+    if (d_countries.contains(p_country)) {
+      return;
+    }
     d_countries.add(p_country);
+    p_country.setOwner(this);
   }
 
   /** Clears the player countries collection */
   public void clearCountries() {
+    Object[] l_arrCont = d_countries.toArray();
+    for (int i = 0; i < l_arrCont.length; i++) {
+      Country l_country = (Country) l_arrCont[i];
+      l_country.setOwner(null);
+    }
     d_countries.clear();
+  }
+
+  /**
+   * Remove a country to a player set
+   *
+   * @param p_country the country to be remove
+   */
+  public void removeCountry(Country p_country) {
+    if (!d_countries.contains(p_country)) {
+      return;
+    }
+    d_countries.remove(p_country);
+    p_country.setOwner(null);
   }
 
   /**

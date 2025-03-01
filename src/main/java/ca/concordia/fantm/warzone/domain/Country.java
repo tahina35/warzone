@@ -10,6 +10,8 @@ public class Country {
   private final String d_name;
   private final Set<Country> d_neighbors = new HashSet<>();
   private Continent d_continent;
+  private int d_units;
+  private Player d_owner;
 
   /**
    * Custom constructor for class Country
@@ -19,6 +21,8 @@ public class Country {
   public Country(String p_name) {
     d_name = p_name;
     this.d_continent = null;
+    this.d_units = 0;
+    this.d_owner = null;
   }
 
   /**
@@ -166,5 +170,50 @@ public class Country {
     }
 
     return "Country{name='" + d_name + "', neighbors=[" + neighborsNames + "]}";
+  }
+
+  /**
+   * returns the number of units in country
+   *
+   * @return # of unit
+   */
+  public int getUnits() {
+    return d_units;
+  }
+
+  /**
+   * Add unit to a country
+   *
+   * @param p_unit the number of unit to be added
+   */
+  public void addUnits(int p_unit) {
+    d_units += p_unit;
+  }
+
+  /**
+   * return country's owner
+   *
+   * @return owner of country
+   */
+  public Player getOwner() {
+    return this.d_owner;
+  }
+
+  /**
+   * Set the country owner
+   *
+   * @param p_player new owner
+   */
+  public void setOwner(Player p_player) {
+    if (d_owner == p_player) {
+      return;
+    }
+    if (d_owner != null) {
+      d_owner.removeCountry(this);
+    }
+    d_owner = p_player;
+    if (p_player != null && !p_player.getCountries().contains(this)) {
+      p_player.addCountry(this);
+    }
   }
 }

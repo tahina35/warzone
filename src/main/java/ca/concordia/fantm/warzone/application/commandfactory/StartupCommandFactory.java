@@ -3,6 +3,7 @@ package ca.concordia.fantm.warzone.application.commandfactory;
 import ca.concordia.fantm.warzone.application.command.AssignCountriesCommand;
 import ca.concordia.fantm.warzone.application.command.GamePlayerCommand;
 import ca.concordia.fantm.warzone.application.command.QuitCommand;
+import ca.concordia.fantm.warzone.application.command.ShowMapCommand;
 import java.util.Set;
 
 /**
@@ -15,6 +16,11 @@ public class StartupCommandFactory extends AbstractCommandFactory {
 
   /** Constructs a new {@code StartupCommandFactory}. */
   public StartupCommandFactory() {
-    super(Set.of(QuitCommand.class, GamePlayerCommand.class, AssignCountriesCommand.class));
+    super(
+        Set.of(
+            QuitCommand.class,
+            GamePlayerCommand.class,
+            AssignCountriesCommand.class,
+            ShowMapCommand.class));
   }
 }

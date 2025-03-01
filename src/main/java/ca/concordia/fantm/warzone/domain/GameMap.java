@@ -127,20 +127,26 @@ public class GameMap {
         l_sortedContinents, Comparator.comparing(Continent -> Continent.getContinentName()));
     for (Continent l_continent : l_sortedContinents) { // go through all continent
       Set<Pair> l_contEdge = new HashSet<>();
+      Set<Country> l_singleCont = new HashSet<>();
       l_builder.append("<" + l_continent.getContinentName() + ">:\n");
       for (Country l_country :
           l_continent.getCountries()) { // go through all country part of continent
-        for (Country l_neighbor :
-            l_country.getNeighbors()) { // for all neighbors, create a pair of country
-          Pair l_currentEdge = new Pair(l_country, l_neighbor);
-          if (!l_country
-              .getContinent()
-              .equals(
-                  l_neighbor.getContinent())) { // if continent is different, add it to set of cross
-            // continent edge
-            l_crossEdge.add(l_currentEdge);
-          } else {
-            l_contEdge.add(l_currentEdge); // else add it to set of continental edge
+        if (l_country.getNeighbors().size() == 0) {
+          l_singleCont.add(l_country);
+        } else {
+          for (Country l_neighbor :
+              l_country.getNeighbors()) { // for all neighbors, create a pair of country
+            Pair l_currentEdge = new Pair(l_country, l_neighbor);
+            if (!l_country
+                .getContinent()
+                .equals(
+                    l_neighbor
+                        .getContinent())) { // if continent is different, add it to set of cross
+              // continent edge
+              l_crossEdge.add(l_currentEdge);
+            } else {
+              l_contEdge.add(l_currentEdge); // else add it to set of continental edge
+            }
           }
         }
       }
@@ -149,6 +155,11 @@ public class GameMap {
       for (Pair l_pair : l_sortedContEdge) {
         l_builder.append(
             l_pair.toString()); // after sorting lexicographically the edges append it to the string
+      }
+      List<Country> l_sortedSingleCont = new ArrayList<>(l_singleCont);
+      Collections.sort(l_sortedSingleCont, Comparator.comparing(Country -> Country.getName()));
+      for (Country l_cont : l_sortedSingleCont) {
+        l_builder.append(l_cont.getName() + "\n");
       }
       l_builder.append("\n");
     }
@@ -172,8 +183,8 @@ public class GameMap {
     return l_builder.toString();
   }
 
-  /** Private class pair representing a pair of country (x,y) */
-  private class Pair {
+  /** class pair representing a pair of country (x,y) */
+  public static class Pair {
     private Country x;
     private Country y;
 
@@ -227,6 +238,47 @@ public class GameMap {
      */
     public String toString() {
       return "[" + x.getName() + "]" + " -- [" + y.getName() + "]\n";
+    }
+
+    /**
+     * String representation of a edge of country
+     *
+     * @return string
+     */
+    public String getEdge() {
+      String l_xOwner = x.getOwner() == null ? "None" : x.getOwner().getName();
+      String l_yOwner = y.getOwner() == null ? "None" : y.getOwner().getName();
+      return "["
+          + x.getName()
+          + "] ("
+          + l_xOwner
+          + ", "
+          + x.getUnits()
+          + ") -- ["
+          + y.getName()
+          + "] ("
+          + l_yOwner
+          + ", "
+          + y.getUnits()
+          + ")\n";
+    }
+
+    /**
+     * return first country in pair
+     *
+     * @return first country
+     */
+    public Country getx() {
+      return this.x;
+    }
+
+    /**
+     * return second country in pair
+     *
+     * @return second country
+     */
+    public Country gety() {
+      return this.y;
     }
   }
 
