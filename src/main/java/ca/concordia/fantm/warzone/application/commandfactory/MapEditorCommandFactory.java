@@ -1,7 +1,6 @@
 package ca.concordia.fantm.warzone.application.commandfactory;
 
 import ca.concordia.fantm.warzone.application.command.*;
-
 import java.util.Set;
 
 /** Factory class responsible for creating command instances related to map editing. */

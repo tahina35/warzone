@@ -11,7 +11,6 @@ import ca.concordia.fantm.warzone.domain.service.MapSerializer;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
-import java.util.List;
 import java.util.Scanner;
 
 /**
@@ -39,7 +38,8 @@ public class DominationFileMapStorage implements MapStorage {
    * @param p_mapSerializer an instance of {@link MapSerializer}
    * @param p_mapEditorContext an instance of {@link MapEditorContext}
    */
-  public DominationFileMapStorage(MapSerializer p_mapSerializer, MapEditorContext p_mapEditorContext) {
+  public DominationFileMapStorage(
+      MapSerializer p_mapSerializer, MapEditorContext p_mapEditorContext) {
     d_mapSerializer = p_mapSerializer;
     d_mapEditorContext = p_mapEditorContext;
   }
@@ -50,7 +50,7 @@ public class DominationFileMapStorage implements MapStorage {
    * @param p_fileName the name of the map to load.
    * @return The loaded {@link GameMap}.
    * @throws MapStorageException If an error occurs while loading the map.
-   * @throws NoSuchMapException If the specified map was not found.
+   * @throws NoSuchMapException If the specified map was not foundz.
    */
   @Override
   public GameMap load(String p_fileName) throws MapStorageException, NoSuchMapException {
@@ -100,12 +100,11 @@ public class DominationFileMapStorage implements MapStorage {
         Scanner scanner = new Scanner(l_filePath);
         while (scanner.hasNextLine()) {
           String l_line = scanner.nextLine().trim();
-          if(l_line.startsWith("[")  && l_line.endsWith("]")) {
+          if (l_line.startsWith("[") && l_line.endsWith("]")) {
             break;
           }
 
-          l_stringBuilder.append(l_line)
-                  .append("\n");
+          l_stringBuilder.append(l_line).append("\n");
         }
         scanner.close();
 
@@ -119,11 +118,11 @@ public class DominationFileMapStorage implements MapStorage {
 
     } catch (IOException l_exception) {
       throw new MapStorageException(
-              "An error occurred while saving the map '"
-                      + p_fileName
-                      + "'. "
-                      + "Error details: "
-                      + l_exception.getMessage());
+          "An error occurred while saving the map '"
+              + p_fileName
+              + "'. "
+              + "Error details: "
+              + l_exception.getMessage());
     }
   }
 }

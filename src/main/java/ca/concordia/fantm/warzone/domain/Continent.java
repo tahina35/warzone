@@ -1,7 +1,6 @@
 package ca.concordia.fantm.warzone.domain;
 
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
