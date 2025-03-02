@@ -81,17 +81,17 @@ public class GameplayService {
    * @return a collection of players
    */
   public Collection<Player> assignCountries() throws GameplayException {
-    var l_players = new ArrayList<>(d_gameplayStorage.getPlayers());
+    ArrayList<Player> l_players = new ArrayList<>(d_gameplayStorage.getPlayers());
     if (l_players.size() < 2)
       throw new GameplayException("We should at least have two players in the game.");
 
-    for (var l_player : l_players) l_player.clearCountries();
+    for (Player l_player : l_players) l_player.clearCountries();
 
     Collections.shuffle(l_players, new Random());
 
     List<Country> l_allCountries = new ArrayList<>();
 
-    var l_continents = d_gameplayStorage.getGameMap().getContinents();
+    Set<Continent> l_continents = d_gameplayStorage.getGameMap().getContinents();
 
     for (Continent l_continent : l_continents) {
       l_allCountries.addAll(l_continent.getCountries());

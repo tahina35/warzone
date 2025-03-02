@@ -1,6 +1,7 @@
 package ca.concordia.fantm.warzone.application.command;
 
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.instanceOf;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,6 +15,7 @@ import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
+import ca.concordia.fantm.warzone.domain.service.ReinforcementsService;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -43,6 +45,9 @@ public class AssignCountriesCommandTest {
 
   /** Base instance of {@link AssignCountriesCommand}. */
   private AssignCountriesCommand d_assignCountriesCommand;
+
+  /** Mocked instance of {@link ReinforcementsService}. */
+  @Mock private ReinforcementsService d_reinforcementsServiceMock;
 
   /** Sets up a valid assign countries command to be used in tests */
   @BeforeEach
@@ -98,7 +103,7 @@ public class AssignCountriesCommandTest {
     try {
       when(d_gameplayServiceMock.assignCountries()).thenReturn(List.of(l_mockPlayer));
       GameState l_newState = d_assignCountriesCommand.execute(mock(GameState.class));
-      assertTrue(l_newState instanceof AssignReinforcementsState);
+      assertThat(l_newState, is(instanceOf(AssignReinforcementsState.class)));
     } catch (GameplayException l_gameplayException) {
       Assertions.fail(
           "Test failed because an unexpected GameplayException was thrown: "

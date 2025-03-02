@@ -3,9 +3,7 @@ package ca.concordia.fantm.warzone.infrastructure;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.engine.GameView;
-import ca.concordia.fantm.warzone.application.state.CommandPromptState;
-import ca.concordia.fantm.warzone.application.state.ShutdownState;
-import ca.concordia.fantm.warzone.application.state.StartupState;
+import ca.concordia.fantm.warzone.application.state.*;
 import java.io.PrintStream;
 
 /** The {@code ConsoleView} class is responsible for rendering the game's output to the console. */
@@ -75,6 +73,13 @@ public class ConsoleView implements GameView {
   }
 
   /**
+   * Renders the AssignReinforcements state
+   *
+   * @param p_state AssignReinforcementsState to render
+   */
+  public void render(AssignReinforcementsState p_state) {}
+
+  /**
    * Render the game view in the command prompt state.
    *
    * @param p_state the state to be rendered.
@@ -101,6 +106,20 @@ public class ConsoleView implements GameView {
     renderErrors();
     renderPlayers();
     renderCommandPrompt();
+  }
+
+  /**
+   * Render the game view in the DisplayAssignedReinforcementsState.
+   *
+   * @param p_state the state to be rendered.
+   */
+  @Override
+  public void render(PromptToContinueState p_state) {
+    clear();
+    renderTitle();
+    renderMessages();
+    renderErrors();
+    d_out.print("Press Enter to continue... ");
   }
 
   /** Displays the command prompt for user input. */

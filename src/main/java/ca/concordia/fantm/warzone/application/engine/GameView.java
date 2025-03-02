@@ -1,8 +1,6 @@
 package ca.concordia.fantm.warzone.application.engine;
 
-import ca.concordia.fantm.warzone.application.state.CommandPromptState;
-import ca.concordia.fantm.warzone.application.state.ShutdownState;
-import ca.concordia.fantm.warzone.application.state.StartupState;
+import ca.concordia.fantm.warzone.application.state.*;
 
 /** Represents a view in the game that can render different game states. */
 public interface GameView {
@@ -27,4 +25,18 @@ public interface GameView {
    * @param p_state state to render
    */
   void render(StartupState p_state);
+
+  /**
+   * Renders the AssignReinforcements state
+   *
+   * @param p_state state to render
+   */
+  void render(AssignReinforcementsState p_state);
+
+  /**
+   * Renders the DisplayAssignedReinforcementsState state
+   *
+   * @param p_state state to render
+   */
+  void render(PromptToContinueState p_state);
 }

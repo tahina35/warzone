@@ -14,6 +14,9 @@ public class Player {
   /** List to store player countries */
   private final Set<Country> d_countries;
 
+  /** The available number of reinforcements */
+  private int d_reinforcements;
+
   /**
    * Creates a player
    *
@@ -89,6 +92,15 @@ public class Player {
   }
 
   /**
+   * Adds to the player reinforcements
+   *
+   * @param p_reinforcements number of reinforcements to add
+   */
+  public void addReinforcements(int p_reinforcements) {
+    d_reinforcements += p_reinforcements;
+  }
+
+  /**
    * Remove a country to a player set
    *
    * @param p_country the country to be remove
@@ -99,6 +111,15 @@ public class Player {
     }
     d_countries.remove(p_country);
     p_country.setOwner(null);
+  }
+
+  /**
+   * Retrieves the number of reinforcements of the player
+   *
+   * @return The number of reinforcements of the player
+   */
+  public int getReinforcements() {
+    return d_reinforcements;
   }
 
   /**
