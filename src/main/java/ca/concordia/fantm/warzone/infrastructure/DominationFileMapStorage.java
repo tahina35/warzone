@@ -50,7 +50,7 @@ public class DominationFileMapStorage implements MapStorage {
    * @param p_fileName the name of the map to load.
    * @return The loaded {@link GameMap}.
    * @throws MapStorageException If an error occurs while loading the map.
-   * @throws NoSuchMapException If the specified map was not foundz.
+   * @throws NoSuchMapException If the specified map was not found.
    */
   @Override
   public GameMap load(String p_fileName) throws MapStorageException, NoSuchMapException {
