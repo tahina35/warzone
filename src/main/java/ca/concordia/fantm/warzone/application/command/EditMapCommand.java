@@ -24,6 +24,13 @@ public class EditMapCommand extends AbstractCommand {
    */
   public static final String COMMAND_NAME = "editmap";
 
+  /**
+   * The syntax description for this command.
+   *
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory}
+   */
+  public static final String SYNTAX_DESCRIPTION = "editmap <filename>";
+
   private final GameContext d_gameContext;
   private final MapEditorContext d_mapEditorContext;
   private final MapStorage d_mapStorage;

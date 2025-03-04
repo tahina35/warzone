@@ -180,6 +180,11 @@ public class GameMap {
                 + ">\n");
       }
     }
+
+    if (!l_builder.isEmpty() && l_builder.charAt(l_builder.length() - 1) == '\n') {
+      l_builder.setLength(l_builder.length() - 1);
+    }
+
     return l_builder.toString();
   }
 
@@ -253,13 +258,13 @@ public class GameMap {
           + "] ("
           + l_xOwner
           + ", "
-          + x.getUnits()
+          + x.getNumArmies()
           + ") -- ["
           + y.getName()
           + "] ("
           + l_yOwner
           + ", "
-          + y.getUnits()
+          + y.getNumArmies()
           + ")\n";
     }
 

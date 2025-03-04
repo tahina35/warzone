@@ -1,5 +1,6 @@
 package ca.concordia.fantm.warzone.domain.service;
 
+import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
@@ -17,6 +18,14 @@ public class GameplayService {
 
   /** The abstraction for managing player storage in a gameplay session */
   private final GameplayStorage d_gameplayStorage;
+
+  /**
+   * Constructs a {@code GameplayService} instance using the singleton instance of {@code
+   * GameplayContext}.
+   */
+  public GameplayService() {
+    this(GameplayContext.getInstance());
+  }
 
   /**
    * Constructs a new GameplayService with the provided gameplay storage.
@@ -168,7 +177,7 @@ public class GameplayService {
                 + ", "
                 + l_xOwner
                 + ", "
-                + l_pair.getx().getUnits()
+                + l_pair.getx().getNumArmies()
                 + "> -- ["
                 + l_pair.gety().getName()
                 + "] <"
@@ -176,10 +185,16 @@ public class GameplayService {
                 + ", "
                 + l_yOwner
                 + ", "
-                + l_pair.gety().getUnits()
+                + l_pair.gety().getNumArmies()
                 + ">\n");
       }
     }
+
+    // Remove the trailing newline if present.
+    if (!l_builder.isEmpty() && l_builder.charAt(l_builder.length() - 1) == '\n') {
+      l_builder.setLength(l_builder.length() - 1);
+    }
+
     return l_builder.toString();
   }
 }

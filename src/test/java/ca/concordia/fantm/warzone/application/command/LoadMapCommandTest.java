@@ -8,7 +8,7 @@ import static org.mockito.Mockito.*;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
-import ca.concordia.fantm.warzone.application.state.StartupState;
+import ca.concordia.fantm.warzone.application.state.LobbyState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.application.storage.MapStorageException;
 import ca.concordia.fantm.warzone.domain.GameMap;
@@ -87,7 +87,7 @@ class LoadMapCommandTest {
     GameState l_newState = d_loadMapCommand.execute(mock(GameState.class));
 
     verify(d_gameplayContextMock).setMap(l_gameMapMock);
-    assertThat(l_newState, instanceOf(StartupState.class));
+    assertThat(l_newState, instanceOf(LobbyState.class));
   }
 
   @Test

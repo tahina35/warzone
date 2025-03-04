@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.application.state;
 
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
+import java.util.Collection;
 
 /**
  * Represents an abstract game state in the Warzone game. This class defines the basic structure for
@@ -37,4 +38,18 @@ public abstract class GameState {
    * @return the next game state based on the input provided.
    */
   public abstract GameState process(GameInput p_input);
+
+  /**
+   * Returns the name of the current phase.
+   *
+   * @return a string representing the current phase.
+   */
+  public abstract String getPhase();
+
+  /**
+   * Returns command syntax descriptions for commands bound to this state.
+   *
+   * @return an empty list
+   */
+  public abstract Collection<String> getCommandSyntaxDescriptions();
 }

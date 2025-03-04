@@ -4,6 +4,8 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
 import ca.concordia.fantm.warzone.domain.service.ReinforcementsService;
+import java.util.Collection;
+import java.util.List;
 
 /**
  * Represent the assign reinforcements state of the game responsible for processing commands related
@@ -64,6 +66,26 @@ public class AssignReinforcementsState extends GameState {
       d_gameContext.addMessage(l_Message);
     }
 
-    return new PromptToContinueState(this); // TODO: Issue orders state next
+    return new PromptToContinueState(this, new IssueOrdersState());
+  }
+
+  /**
+   * Returns the name of the current phase.
+   *
+   * @return a string representing the current phase.
+   */
+  @Override
+  public String getPhase() {
+    return "Assign Reinforcements";
+  }
+
+  /**
+   * Returns command syntax descriptions for commands bound to this state.
+   *
+   * @return an empty list
+   */
+  @Override
+  public Collection<String> getCommandSyntaxDescriptions() {
+    return List.of();
   }
 }

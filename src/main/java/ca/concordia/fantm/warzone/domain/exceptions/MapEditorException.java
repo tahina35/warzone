@@ -1,4 +1,4 @@
-package ca.concordia.fantm.warzone.domain.service;
+package ca.concordia.fantm.warzone.domain.exceptions;
 
 /** Custom exception for errors encountered while editing the game map. */
 public class MapEditorException extends Exception {

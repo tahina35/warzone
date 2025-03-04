@@ -2,7 +2,6 @@ package ca.concordia.fantm.warzone.application.command;
 
 import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
-import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
@@ -23,6 +22,14 @@ public class GamePlayerCommand extends AbstractCommand {
    */
   public static final String COMMAND_NAME = "gameplayer";
 
+  /**
+   * The syntax description for this command.
+   *
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory}
+   */
+  public static final String SYNTAX_DESCRIPTION =
+      "gameplayer (-add <player_name> | -remove <player_name>)...";
+
   /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
 
@@ -38,11 +45,7 @@ public class GamePlayerCommand extends AbstractCommand {
    */
   public GamePlayerCommand(List<String> p_parameters, List<Option> p_options)
       throws IllegalArgumentException {
-    this(
-        p_parameters,
-        p_options,
-        GameContext.getInstance(),
-        new GameplayService(GameplayContext.getInstance()));
+    this(p_parameters, p_options, GameContext.getInstance(), new GameplayService());
   }
 
   /**

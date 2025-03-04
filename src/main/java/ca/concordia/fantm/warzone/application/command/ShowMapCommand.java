@@ -4,10 +4,7 @@ import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFact
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
-import ca.concordia.fantm.warzone.application.state.AssignReinforcementsState;
-import ca.concordia.fantm.warzone.application.state.GameState;
-import ca.concordia.fantm.warzone.application.state.MapEditorState;
-import ca.concordia.fantm.warzone.application.state.StartupState;
+import ca.concordia.fantm.warzone.application.state.*;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import java.util.List;
 
@@ -24,6 +21,13 @@ public class ShowMapCommand extends AbstractCommand {
    * registration.
    */
   public static final String COMMAND_NAME = "showmap";
+
+  /**
+   * The syntax description for this command.
+   *
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory}
+   */
+  public static final String SYNTAX_DESCRIPTION = "showmap";
 
   private final GameContext d_gameContext;
   private final MapEditorContext d_mapEditorContext;
@@ -111,9 +115,9 @@ public class ShowMapCommand extends AbstractCommand {
   public GameState execute(GameState p_currentState) {
     if (p_currentState instanceof MapEditorState) {
       d_gameContext.addMessage(d_mapEditorContext.getMap().getEdgeList());
-    } else if (p_currentState instanceof StartupState) {
+    } else if (p_currentState instanceof LobbyState) {
       d_gameContext.addMessage(d_gameplayService.showMap());
-    } else if (p_currentState instanceof AssignReinforcementsState) {
+    } else if (p_currentState instanceof IssueOrdersState) {
       d_gameContext.addMessage(d_gameplayService.showMap());
     }
     return p_currentState;

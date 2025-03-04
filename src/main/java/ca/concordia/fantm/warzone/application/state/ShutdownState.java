@@ -2,6 +2,8 @@ package ca.concordia.fantm.warzone.application.state;
 
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
+import java.util.Collection;
+import java.util.List;
 
 /**
  * Represents the shutdown state of the game. This state is reached when the game is shutting down
@@ -32,5 +34,25 @@ public class ShutdownState extends GameState {
   @Override
   public GameState process(GameInput p_input) {
     return this;
+  }
+
+  /**
+   * Returns the name of the current phase.
+   *
+   * @return a string representing the current phase.
+   */
+  @Override
+  public String getPhase() {
+    return "Shutdown";
+  }
+
+  /**
+   * Returns command syntax descriptions for commands bound to this state.
+   *
+   * @return an empty list
+   */
+  @Override
+  public Collection<String> getCommandSyntaxDescriptions() {
+    return List.of();
   }
 }

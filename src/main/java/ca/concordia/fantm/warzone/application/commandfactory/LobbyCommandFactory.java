@@ -7,15 +7,15 @@ import ca.concordia.fantm.warzone.application.command.ShowMapCommand;
 import java.util.Set;
 
 /**
- * Factory class for creating startup-related commands.
+ * Factory class for creating lobby-related commands.
  *
- * <p>The {@code StartupCommandFactory} maintains a registry of available commands and provides a
+ * <p>The {@link LobbyCommandFactory} maintains a registry of available commands and provides a
  * method to retrieve the corresponding command class based on the command name.
  */
-public class StartupCommandFactory extends AbstractCommandFactory {
+public class LobbyCommandFactory extends AbstractCommandFactory {
 
-  /** Constructs a new {@code StartupCommandFactory}. */
-  public StartupCommandFactory() {
+  /** Constructs a new {@link LobbyCommandFactory}. */
+  public LobbyCommandFactory() {
     super(
         Set.of(
             QuitCommand.class,

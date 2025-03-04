@@ -10,7 +10,7 @@ public class Country {
   private final String d_name;
   private final Set<Country> d_neighbors = new HashSet<>();
   private Continent d_continent;
-  private int d_units;
+  private int d_numArmies;
   private Player d_owner;
 
   /**
@@ -21,7 +21,7 @@ public class Country {
   public Country(String p_name) {
     d_name = p_name;
     this.d_continent = null;
-    this.d_units = 0;
+    this.d_numArmies = 0;
     this.d_owner = null;
   }
 
@@ -173,27 +173,30 @@ public class Country {
   }
 
   /**
-   * returns the number of units in country
+   * Returns the number of armies in the country
    *
-   * @return # of unit
+   * @return Number or armies
    */
-  public int getUnits() {
-    return d_units;
+  public int getNumArmies() {
+    return d_numArmies;
   }
 
   /**
-   * Add unit to a country
+   * Generates a summary string for the country.
    *
-   * @param p_unit the number of unit to be added
+   * <p>The summary includes the country's name and the number of armies it contains. For example, a
+   * country named "Atlantis" with 3 armies would be summarized as: [Atlantis] (3 armies).
+   *
+   * @return a string summarizing the country's name and army count
    */
-  public void addUnits(int p_unit) {
-    d_units += p_unit;
+  public String getSummary() {
+    return "[" + this.d_name + "]" + " (" + d_numArmies + (d_numArmies == 1 ? " army" : " armies)");
   }
 
   /**
-   * return country's owner
+   * Retrieves the current owner of the country.
    *
-   * @return owner of country
+   * @return the {@code Player} who owns this country, or {@code null} if no owner is set
    */
   public Player getOwner() {
     return this.d_owner;

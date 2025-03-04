@@ -34,8 +34,7 @@ class GameMapTest {
         [Mexico] -- [United_States_of_America]
 
         Cross-Continent:
-        [Greenland] <North_America> -- [Iceland] <Europe>
-        """;
+        [Greenland] <North_America> -- [Iceland] <Europe>""";
 
     assertThat(map.getEdgeList(), is(expected));
   }

@@ -24,19 +24,33 @@ public interface GameView {
    *
    * @param p_state state to render
    */
-  void render(StartupState p_state);
+  void render(LobbyState p_state);
 
   /**
-   * Renders the AssignReinforcements state
+   * Renders the AssignReinforcementsState.
    *
    * @param p_state state to render
    */
   void render(AssignReinforcementsState p_state);
 
   /**
-   * Renders the DisplayAssignedReinforcementsState state
+   * Renders the PromptToContinueState state
    *
    * @param p_state state to render
    */
   void render(PromptToContinueState p_state);
+
+  /**
+   * Renders the IssueOrdersState.
+   *
+   * @param p_state state to render
+   */
+  void render(IssueOrdersState p_state);
+
+  /**
+   * Renders the ExecuteOrdersState.
+   *
+   * @param p_state state to render
+   */
+  void render(ExecuteOrdersState p_state);
 }

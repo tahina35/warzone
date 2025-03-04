@@ -6,6 +6,7 @@ import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFact
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
+import java.util.Collection;
 
 /**
  * Represents a command prompt state in the game, allowing user input to be processed as commands.
@@ -14,7 +15,9 @@ import ca.concordia.fantm.warzone.application.engine.GameView;
  */
 public abstract class CommandPromptState extends GameState {
 
-  private final AbstractCommandFactory d_commandFactory;
+  /** The factory responsible for creating command instances. */
+  protected final AbstractCommandFactory d_commandFactory;
+
   private final GameContext d_gameContext;
 
   /**
@@ -55,5 +58,15 @@ public abstract class CommandPromptState extends GameState {
       return this;
     }
     return l_command.execute(this);
+  }
+
+  /**
+   * Returns command syntax descriptions for commands bound to this state.
+   *
+   * @return an empty list
+   */
+  @Override
+  public Collection<String> getCommandSyntaxDescriptions() {
+    return this.d_commandFactory.getCommandSyntaxDescriptions();
   }
 }
