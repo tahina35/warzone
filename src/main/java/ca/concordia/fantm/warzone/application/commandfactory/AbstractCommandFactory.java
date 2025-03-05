@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 public abstract class AbstractCommandFactory {
 
   /** A map storing command names and their corresponding command classes. */
-  private final Map<String, Class<? extends AbstractCommand>> COMMAND_CLASS_REGISTRY =
+  protected final Map<String, Class<? extends AbstractCommand>> COMMAND_CLASS_REGISTRY =
       new HashMap<>();
 
   /**
@@ -147,5 +147,29 @@ public abstract class AbstractCommandFactory {
     }
 
     return l_options;
+  }
+
+  /**
+   * Returns a lexicographically sorted collection of command syntax descriptions.
+   *
+   * @return sorted command syntax description strings
+   * @throws RuntimeException if any command class lacks a public static final SYNTAX_DESCRIPTION
+   *     field
+   */
+  public Collection<String> getCommandSyntaxDescriptions() {
+    List<String> descriptions = new ArrayList<>();
+    for (Class<? extends AbstractCommand> commandClass : this.COMMAND_CLASS_REGISTRY.values()) {
+      try {
+        descriptions.add((String) commandClass.getField("SYNTAX_DESCRIPTION").get(null));
+      } catch (NoSuchFieldException | IllegalAccessException e) {
+        throw new RuntimeException(
+            "Failed to retrieve syntax description for "
+                + commandClass.getName()
+                + ". Ensure it defines a public static final String SYNTAX_DESCRIPTION.",
+            e);
+      }
+    }
+    Collections.sort(descriptions);
+    return descriptions;
   }
 }

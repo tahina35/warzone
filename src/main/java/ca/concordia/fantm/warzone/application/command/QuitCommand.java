@@ -20,6 +20,13 @@ public class QuitCommand extends AbstractCommand {
   public static final String COMMAND_NAME = "quit";
 
   /**
+   * The syntax description for this command.
+   *
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory}
+   */
+  public static final String SYNTAX_DESCRIPTION = "quit";
+
+  /**
    * Constructs a {@code QuitCommand} instance.
    *
    * @param p_parameters the parameters for the command (should be empty)

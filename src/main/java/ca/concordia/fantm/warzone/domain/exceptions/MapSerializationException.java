@@ -1,4 +1,4 @@
-package ca.concordia.fantm.warzone.domain.service;
+package ca.concordia.fantm.warzone.domain.exceptions;
 
 /** Exception thrown when an error occurs while serializing a map . */
 public class MapSerializationException extends Exception {

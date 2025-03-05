@@ -1,6 +1,7 @@
 package ca.concordia.fantm.warzone.domain.service;
 
 import ca.concordia.fantm.warzone.domain.GameMap;
+import ca.concordia.fantm.warzone.domain.exceptions.MapSerializationException;
 
 /** Interface for serializing and deserializing game maps. */
 public interface MapSerializer {

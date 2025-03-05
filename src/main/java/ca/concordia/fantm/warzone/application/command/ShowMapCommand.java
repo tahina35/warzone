@@ -2,8 +2,10 @@ package ca.concordia.fantm.warzone.application.command;
 
 import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
+import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
-import ca.concordia.fantm.warzone.application.state.GameState;
+import ca.concordia.fantm.warzone.application.state.*;
+import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import java.util.List;
 
 /**
@@ -20,8 +22,16 @@ public class ShowMapCommand extends AbstractCommand {
    */
   public static final String COMMAND_NAME = "showmap";
 
+  /**
+   * The syntax description for this command.
+   *
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory}
+   */
+  public static final String SYNTAX_DESCRIPTION = "showmap";
+
   private final GameContext d_gameContext;
   private final MapEditorContext d_mapEditorContext;
+  private final GameplayService d_gameplayService;
 
   /**
    * Construct a ShowmapCommand
@@ -32,7 +42,12 @@ public class ShowMapCommand extends AbstractCommand {
    */
   public ShowMapCommand(List<String> p_parameters, List<Option> p_option)
       throws IllegalArgumentException {
-    this(p_parameters, p_option, GameContext.getInstance(), MapEditorContext.getInstance());
+    this(
+        p_parameters,
+        p_option,
+        GameContext.getInstance(),
+        MapEditorContext.getInstance(),
+        new GameplayService(GameplayContext.getInstance()));
   }
 
   /**
@@ -42,17 +57,20 @@ public class ShowMapCommand extends AbstractCommand {
    * @param p_option list of options
    * @param p_gameContext game context p_mapEditorContext
    * @param p_mapEditorContext map editor context
+   * @param p_gameplayService gameplay service
    * @throws IllegalArgumentException if the parameters or options are invalid
    */
   public ShowMapCommand(
       List<String> p_parameters,
       List<Option> p_option,
       GameContext p_gameContext,
-      MapEditorContext p_mapEditorContext)
+      MapEditorContext p_mapEditorContext,
+      GameplayService p_gameplayService)
       throws IllegalArgumentException {
     super(p_parameters, p_option);
     this.d_gameContext = p_gameContext;
     this.d_mapEditorContext = p_mapEditorContext;
+    this.d_gameplayService = p_gameplayService;
   }
 
   /**
@@ -95,7 +113,13 @@ public class ShowMapCommand extends AbstractCommand {
    */
   @Override
   public GameState execute(GameState p_currentState) {
-    d_gameContext.addMessage(d_mapEditorContext.getMap().getEdgeList());
+    if (p_currentState instanceof MapEditorState) {
+      d_gameContext.addMessage(d_mapEditorContext.getMap().getEdgeList());
+    } else if (p_currentState instanceof LobbyState) {
+      d_gameContext.addMessage(d_gameplayService.showMap());
+    } else if (p_currentState instanceof IssueOrdersState) {
+      d_gameContext.addMessage(d_gameplayService.showMap());
+    }
     return p_currentState;
   }
 }

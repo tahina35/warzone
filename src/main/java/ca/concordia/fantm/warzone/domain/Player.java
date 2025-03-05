@@ -1,35 +1,39 @@
 package ca.concordia.fantm.warzone.domain;
 
+import ca.concordia.fantm.warzone.domain.order.DeployOrder;
+import ca.concordia.fantm.warzone.domain.order.Order;
 import java.util.*;
 
-/** Class representing a player */
+/** Class representing a player. */
 public class Player {
 
-  /** the name of the player */
+  /** The name of the player. */
   private final String d_name;
 
-  /** Queue to store player orders */
+  /** Queue to store player orders. */
   private final Queue<Order> d_orders;
 
-  /** List to store player countries */
+  /** Set to store player countries. */
   private final Set<Country> d_countries;
 
+  /** The available number of reinforcements */
+  private int d_reinforcements;
+
   /**
-   * Creates a player
+   * Creates a new player.
    *
    * @param p_name the player name
    */
   public Player(String p_name) {
-
     super();
-
     d_name = p_name;
     d_orders = new ArrayDeque<>();
     d_countries = new HashSet<>();
+    d_reinforcements = 0;
   }
 
   /**
-   * Retrieves the player name
+   * Retrieves the player name.
    *
    * @return the name of the player
    */
@@ -38,71 +42,177 @@ public class Player {
   }
 
   /**
-   * Adds an order to the player's list of orders
+   * Adds an order to the player's list of orders.
    *
-   * @param description the name of the order
+   * @param p_order the order to be added
    */
-  public void issueOrder(String description) {
-    d_orders.add(new Order());
+  public void issueOrder(Order p_order) {
+    d_orders.add(p_order);
   }
 
   /**
-   * Retrieves and removes the first order, or null if empty
+   * Retrieves and removes the first order from the player's order queue.
    *
-   * @return the first order, or null if empty
+   * @return the first order, or {@code null} if the queue is empty
    */
   public Order nextOrder() {
     return d_orders.poll();
   }
 
+  /** Clears the player's orders. */
+  public void clearOrders() {
+    d_orders.clear();
+  }
+
   /**
-   * Retrieves the player countries
+   * Retrieves all orders issued by the player.
    *
-   * @return the players countries as an unmodifiable set
+   * @return a list of orders
+   */
+  public List<Order> getOrders() {
+    return d_orders.stream().toList();
+  }
+
+  /**
+   * Retrieves the countries assigned to the player.
+   *
+   * @return an unmodifiable set of the player's countries
    */
   public Set<Country> getCountries() {
-
     return Collections.unmodifiableSet(d_countries);
   }
 
   /**
-   * Assign a country to a player
+   * Assigns a country to the player.
    *
    * @param p_country the country to be assigned
+   * @return {@code true} if the country was successfully added; {@code false} if the player already
+   *     has the country
    */
-  public void addCountry(Country p_country) {
-
+  public boolean addCountry(Country p_country) {
+    if (d_countries.contains(p_country)) {
+      return false;
+    }
     d_countries.add(p_country);
+    p_country.setOwner(this);
+    return true;
   }
 
-  /** Clears the player countries collection */
+  /** Clears all countries assigned to the player. */
   public void clearCountries() {
+    for (Country l_country : new ArrayList<>(d_countries)) {
+      l_country.setOwner(null);
+    }
     d_countries.clear();
   }
 
   /**
-   * Compares two players for equality
+   * Adds to the player reinforcements
    *
-   * @param p_obj Object for equality comparison
-   * @return Returns true if they are the same player
+   * @param p_reinforcements number of reinforcements to add
+   */
+  public void addReinforcements(int p_reinforcements) {
+    d_reinforcements += p_reinforcements;
+  }
+
+  /**
+   * Remove a country to a player set
+   *
+   * @param p_country the country to be remove
+   */
+  public void removeCountry(Country p_country) {
+    if (!d_countries.contains(p_country)) {
+      return;
+    }
+    d_countries.remove(p_country);
+    p_country.setOwner(null);
+  }
+
+  /**
+   * Retrieves the number of reinforcements of the player
+   *
+   * @return The number of reinforcements of the player
+   */
+  public int getReinforcements() {
+    return d_reinforcements;
+  }
+
+  /**
+   * Returns the total number of reinforcements assigned to the player.
+   *
+   * @return the total number of reinforcements
+   */
+  public int getTotalReinforcements() {
+    return this.d_reinforcements;
+  }
+
+  /**
+   * Calculates and returns the number of available reinforcements.
+   *
+   * <p>This method iterates through all orders and sums up the number of reinforcements deployed
+   * via {@link DeployOrder} instances. The available reinforcements are computed by subtracting the
+   * deployed reinforcements from the total reinforcements.
+   *
+   * @return the number of available reinforcements
+   */
+  public int getAvailableReinforcements() {
+    int l_numDeployedReinforcements = 0;
+    for (Order order : d_orders) {
+      if (order instanceof DeployOrder l_deployOrder) {
+        l_numDeployedReinforcements += l_deployOrder.getNumReinforcements();
+      }
+    }
+    return this.d_reinforcements - l_numDeployedReinforcements;
+  }
+
+  /**
+   * Sets the number of reinforcements for the player.
+   *
+   * <p>Validates that the number of reinforcements is not negative before setting it.
+   *
+   * @param p_numReinforcements the new number of reinforcements to set
+   * @throws IllegalArgumentException if {@code p_numReinforcements} is negative
+   */
+  public void setNumReinforcements(int p_numReinforcements) {
+    if (p_numReinforcements < 0) {
+      throw new IllegalArgumentException("The number of reinforcements cannot be negative.");
+    }
+    this.d_reinforcements = p_numReinforcements;
+  }
+
+  /**
+   * Compares this player with the specified object for equality.
+   *
+   * @param p_obj the object to compare with
+   * @return {@code true} if the specified object is a {@code Player} with the same name; {@code
+   *     false} otherwise
    */
   @Override
   public boolean equals(Object p_obj) {
     if (p_obj == null || p_obj.getClass() != this.getClass()) {
       return false;
     }
-
     Player player = (Player) p_obj;
     return player.getName().equals(this.getName());
   }
 
   /**
-   * Retrieves the string representation of the player
+   * Returns a string representation of the player.
    *
-   * @return The string representation of the player
+   * @return a string representation of the player
    */
   @Override
   public String toString() {
     return "Player: " + this.getName();
+  }
+
+  /**
+   * Checks whether the specified country is assigned to the player.
+   *
+   * @param p_country the country to check
+   * @return {@code true} if the country is present; {@code false} otherwise
+   */
+  public boolean hasCountry(Country p_country) {
+    return d_countries.contains(p_country);
   }
 }

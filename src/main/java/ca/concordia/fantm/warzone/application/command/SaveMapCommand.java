@@ -23,6 +23,13 @@ public class SaveMapCommand extends AbstractCommand {
    */
   public static final String COMMAND_NAME = "savemap";
 
+  /**
+   * The syntax description for this command.
+   *
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory}
+   */
+  public static final String SYNTAX_DESCRIPTION = "savemap <filename>";
+
   private final GameContext d_gameContext;
   private final MapStorage d_mapStorage;
 

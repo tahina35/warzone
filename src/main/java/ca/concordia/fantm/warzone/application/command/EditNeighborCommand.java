@@ -3,7 +3,7 @@ package ca.concordia.fantm.warzone.application.command;
 import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
-import ca.concordia.fantm.warzone.domain.service.MapEditorException;
+import ca.concordia.fantm.warzone.domain.exceptions.MapEditorException;
 import ca.concordia.fantm.warzone.domain.service.MapEditorService;
 import java.util.List;
 
@@ -19,6 +19,14 @@ public class EditNeighborCommand extends AbstractCommand {
    * registration.
    */
   public static final String COMMAND_NAME = "editneighbor";
+
+  /**
+   * The syntax description for this command.
+   *
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory}
+   */
+  public static final String SYNTAX_DESCRIPTION =
+      "editneighbor (-add <country_name> <neighbor_name> | -remove <country_name> <neighbor_name>)...";
 
   /** The domain layer service that encapsulates map editing logic . */
   private final MapEditorService d_mapEditorService;

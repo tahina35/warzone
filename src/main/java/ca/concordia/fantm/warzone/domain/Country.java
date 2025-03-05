@@ -7,6 +7,8 @@ public class Country {
   private final String d_name;
   private final Set<Country> d_neighbors = new LinkedHashSet<>();
   private Continent d_continent;
+  private int d_numArmies;
+  private Player d_owner;
 
   /**
    * Custom constructor for class Country
@@ -16,6 +18,8 @@ public class Country {
   public Country(String p_name) {
     d_name = p_name;
     this.d_continent = null;
+    this.d_numArmies = 0;
+    this.d_owner = null;
   }
 
   /**
@@ -163,5 +167,53 @@ public class Country {
     }
 
     return "Country{name='" + d_name + "', neighbors=[" + neighborsNames + "]}";
+  }
+
+  /**
+   * Returns the number of armies in the country
+   *
+   * @return Number or armies
+   */
+  public int getNumArmies() {
+    return d_numArmies;
+  }
+
+  /**
+   * Generates a summary string for the country.
+   *
+   * <p>The summary includes the country's name and the number of armies it contains. For example, a
+   * country named "Atlantis" with 3 armies would be summarized as: [Atlantis] (3 armies).
+   *
+   * @return a string summarizing the country's name and army count
+   */
+  public String getSummary() {
+    return "[" + this.d_name + "]" + " (" + d_numArmies + (d_numArmies == 1 ? " army" : " armies)");
+  }
+
+  /**
+   * Retrieves the current owner of the country.
+   *
+   * @return the {@code Player} who owns this country, or {@code null} if no owner is set
+   */
+  public Player getOwner() {
+    return this.d_owner;
+  }
+
+  /**
+   * Set the country owner
+   *
+   * @param p_player new owner
+   */
+  public void setOwner(Player p_player) {
+    if (d_owner == p_player) {
+      return;
+    }
+    if (d_owner != null) {
+      d_owner.removeCountry(this);
+    }
+    d_owner = p_player;
+    if (p_player != null && !p_player.getCountries().contains(this)) {
+      p_player.addCountry(this);
+    }
   }
 }

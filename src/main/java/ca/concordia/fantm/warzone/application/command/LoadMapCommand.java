@@ -4,8 +4,7 @@ import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFact
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
-import ca.concordia.fantm.warzone.application.state.GameplayState;
-import ca.concordia.fantm.warzone.application.state.StartupState;
+import ca.concordia.fantm.warzone.application.state.LobbyState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.application.storage.MapStorageException;
 import ca.concordia.fantm.warzone.domain.GameMap;
@@ -18,7 +17,7 @@ import java.util.List;
  * <p>The {@code LoadMapCommand} validates input parameters, ensures the correct command name is
  * used, and loads a {@link GameMap} using a {@link MapStorage}. Upon successful execution, it
  * updates the {@link GameplayContext} with the loaded map and transitions the game to a {@link
- * GameplayState}.
+ * LobbyState}.
  */
 public class LoadMapCommand extends AbstractCommand {
   /**
@@ -28,6 +27,13 @@ public class LoadMapCommand extends AbstractCommand {
    * registration.
    */
   public static final String COMMAND_NAME = "loadmap";
+
+  /**
+   * The syntax description for this command.
+   *
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory}
+   */
+  public static final String SYNTAX_DESCRIPTION = "loadmap <filename>";
 
   private final MapStorage d_mapStorage;
   private final GameContext d_gameContext;
@@ -106,7 +112,7 @@ public class LoadMapCommand extends AbstractCommand {
    * Executes the "loadmap" command by loading a game map from the specified file.
    *
    * <p>If the map is successfully loaded, it is set in the {@link GameplayContext}, and a
-   * transition to the {@link GameplayState} occurs. Otherwise, an error message is logged, and the
+   * transition to the {@link LobbyState} occurs. Otherwise, an error message is logged, and the
    * current game state remains unchanged.
    *
    * @param p_currentState The current game state.
@@ -120,7 +126,7 @@ public class LoadMapCommand extends AbstractCommand {
       d_gameplayContext.setMap(l_map);
       d_gameContext.addMessage(
           "Successfully loaded map file '" + l_fileName + "'. Starting the game!");
-      return new StartupState();
+      return new LobbyState();
     } catch (MapStorageException p_exception) {
       d_gameContext.addError(p_exception.getMessage());
       return p_currentState;

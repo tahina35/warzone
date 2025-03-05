@@ -16,4 +16,14 @@ public class MapEditorState extends CommandPromptState {
   public MapEditorState() {
     super(new MapEditorCommandFactory(), GameContext.getInstance());
   }
+
+  /**
+   * Returns the name of the current phase.
+   *
+   * @return a string representing the current phase.
+   */
+  @Override
+  public String getPhase() {
+    return "Map Editor";
+  }
 }

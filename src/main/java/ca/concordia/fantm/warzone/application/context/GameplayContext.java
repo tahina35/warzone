@@ -68,6 +68,7 @@ public class GameplayContext implements GameplayStorage {
    * @param p_playerName the player name to remove
    */
   public void removePlayer(String p_playerName) {
+    d_players.get(p_playerName).clearCountries(); // release ownership of country
     d_players.remove(p_playerName);
   }
 

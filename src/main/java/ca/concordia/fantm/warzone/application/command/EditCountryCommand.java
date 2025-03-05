@@ -3,7 +3,7 @@ package ca.concordia.fantm.warzone.application.command;
 import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
-import ca.concordia.fantm.warzone.domain.service.MapEditorException;
+import ca.concordia.fantm.warzone.domain.exceptions.MapEditorException;
 import ca.concordia.fantm.warzone.domain.service.MapEditorService;
 import java.util.List;
 
@@ -19,6 +19,14 @@ public class EditCountryCommand extends AbstractCommand {
    * registration.
    */
   public static final String COMMAND_NAME = "editcountry";
+
+  /**
+   * The syntax description for this command.
+   *
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory}
+   */
+  public static final String SYNTAX_DESCRIPTION =
+      "editcountry (-add <country_name> <continent_name> | -remove <country_name>)...";
 
   /** The domain layer service that encapsulates map editing logic . */
   private final MapEditorService d_mapEditorService;
