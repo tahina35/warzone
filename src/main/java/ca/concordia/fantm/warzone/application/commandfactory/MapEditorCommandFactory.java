@@ -13,6 +13,7 @@ public class MapEditorCommandFactory extends AbstractCommandFactory {
             QuitCommand.class,
             LoadMapCommand.class,
             EditMapCommand.class,
+            SaveMapCommand.class,
             ShowMapCommand.class,
             EditContinentCommand.class,
             EditCountryCommand.class,

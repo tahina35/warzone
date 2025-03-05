@@ -1,14 +1,11 @@
 package ca.concordia.fantm.warzone.domain;
 
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /** Class representing a country */
 public class Country {
   private final String d_name;
-  private final Set<Country> d_neighbors = new HashSet<>();
+  private final Set<Country> d_neighbors = new LinkedHashSet<>();
   private Continent d_continent;
   private int d_numArmies;
   private Player d_owner;

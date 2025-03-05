@@ -1,7 +1,7 @@
 package ca.concordia.fantm.warzone.domain;
 
 import java.util.Collections;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
 /** Class representing Continent */
@@ -19,7 +19,7 @@ public class Continent {
   public Continent(String p_name, int p_value) {
     d_name = p_name;
     d_reinforcementBonus = p_value;
-    d_countries = new HashSet<>();
+    d_countries = new LinkedHashSet<>();
   }
 
   /**

@@ -1,18 +1,11 @@
 package ca.concordia.fantm.warzone.domain;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 /** Class representing the game map. It contains continents which themselves contain countries. */
 public class GameMap {
 
-  private final Set<Continent> d_continents = new HashSet<>();
+  private final Set<Continent> d_continents = new LinkedHashSet<>();
 
   /** Instantiates a new GameMap */
   public GameMap() {

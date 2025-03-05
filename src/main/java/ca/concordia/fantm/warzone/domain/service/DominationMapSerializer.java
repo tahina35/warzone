@@ -23,7 +23,55 @@ public class DominationMapSerializer implements MapSerializer {
    */
   @Override
   public String serialize(GameMap p_gameMap) {
-    return "";
+    StringBuilder l_mapContent = new StringBuilder();
+    Map<Integer, Continent> l_continents = new LinkedHashMap<>();
+    Map<Integer, Country> l_countries = new LinkedHashMap<>();
+    int l_continentIndex = 1;
+    int l_countryIndex = 1;
+
+    // add continents
+    l_mapContent.append("[continents]");
+    for (Continent l_continent : p_gameMap.getContinents()) {
+      l_continents.put(l_continentIndex, l_continent);
+      l_mapContent
+          .append("\n")
+          .append(l_continent.getName())
+          .append(" ")
+          .append(l_continent.getReinforcementValue());
+      l_continentIndex++;
+    }
+
+    // add countries
+    l_mapContent.append("\n\n").append("[countries]");
+    for (Map.Entry<Integer, Continent> l_continent : l_continents.entrySet()) {
+      for (Country l_country : l_continent.getValue().getCountries()) {
+        l_countries.put(l_countryIndex, l_country);
+        l_mapContent
+            .append("\n")
+            .append(l_countryIndex)
+            .append(" ")
+            .append(l_country.getName())
+            .append(" ")
+            .append(l_continent.getKey());
+        l_countryIndex++;
+      }
+    }
+
+    // add borders
+    l_mapContent.append("\n\n").append("[borders]");
+    for (Map.Entry<Integer, Country> l_country : l_countries.entrySet()) {
+      l_mapContent.append("\n").append(l_country.getKey());
+      for (Country l_neighbor : l_country.getValue().getNeighbors()) {
+        for (Map.Entry<Integer, Country> l_searchCountry : l_countries.entrySet()) {
+          if (l_searchCountry.getValue().equals(l_neighbor)) {
+            l_mapContent.append(" ").append(l_searchCountry.getKey());
+            break;
+          }
+        }
+      }
+    }
+
+    return l_mapContent.toString();
   }
 
   /**
@@ -37,8 +85,8 @@ public class DominationMapSerializer implements MapSerializer {
   public GameMap deserialize(String p_mapContent) throws MapSerializationException {
     GameMap l_map = new GameMap();
     Scanner l_scanner = new Scanner(p_mapContent);
-    Map<Integer, Continent> l_continents = new HashMap<>();
-    Map<Integer, Country> l_countries = new HashMap<>();
+    Map<Integer, Continent> l_continents = new LinkedHashMap<>();
+    Map<Integer, Country> l_countries = new LinkedHashMap<>();
     int l_continentIndex = 1;
     int l_countryIndex = 1;
 
@@ -47,11 +95,6 @@ public class DominationMapSerializer implements MapSerializer {
 
     while (l_scanner.hasNextLine()) {
       String l_line = l_scanner.nextLine().trim();
-
-      if (l_line.startsWith(";")) { // ignoring comments in the file
-        l_lineIndex++;
-        continue;
-      }
 
       if (l_currentSection.isEmpty() && l_line.isBlank()
           || l_currentSection.equals("[metadata]") && l_line.isBlank()) {
@@ -294,7 +337,8 @@ public class DominationMapSerializer implements MapSerializer {
   private void parseMetadata(int p_currentLineIndex, String p_line, String[] p_values)
       throws MapSerializationException, NumberFormatException {
 
-    if (p_line.equals("test")) return;
+    if (p_line.equals("test") || p_line.startsWith(";"))
+      return; // ignoring line 'test' and comments in the file
 
     if (p_values.length == 1) {
       if (p_values[0].equals("name")
