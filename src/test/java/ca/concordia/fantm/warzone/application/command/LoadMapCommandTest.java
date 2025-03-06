@@ -12,6 +12,8 @@ import ca.concordia.fantm.warzone.application.state.LobbyState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.application.storage.MapStorageException;
 import ca.concordia.fantm.warzone.domain.GameMap;
+import ca.concordia.fantm.warzone.domain.exceptions.InvalidMapException;
+import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
 import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,11 +24,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class LoadMapCommandTest {
+
   @Mock private MapStorage d_mapStorageMock;
-
   @Mock private GameContext d_gameContextMock;
-
   @Mock private GameplayContext d_gameplayContextMock;
+  @Mock private ValidateMapService d_validateMapServiceMock;
 
   private LoadMapCommand d_loadMapCommand;
 
@@ -38,7 +40,8 @@ class LoadMapCommandTest {
             Collections.emptyList(),
             d_mapStorageMock,
             d_gameContextMock,
-            d_gameplayContextMock);
+            d_gameplayContextMock,
+            d_validateMapServiceMock);
   }
 
   @Test
@@ -50,7 +53,8 @@ class LoadMapCommandTest {
                 Collections.emptyList(),
                 d_mapStorageMock,
                 d_gameContextMock,
-                d_gameplayContextMock));
+                d_gameplayContextMock,
+                d_validateMapServiceMock));
   }
 
   @Test
@@ -63,7 +67,8 @@ class LoadMapCommandTest {
                 Collections.emptyList(),
                 d_mapStorageMock,
                 d_gameContextMock,
-                d_gameplayContextMock));
+                d_gameplayContextMock,
+                d_validateMapServiceMock));
   }
 
   @Test
@@ -76,13 +81,17 @@ class LoadMapCommandTest {
                 List.of(mock(Option.class)),
                 d_mapStorageMock,
                 d_gameContextMock,
-                d_gameplayContextMock));
+                d_gameplayContextMock,
+                d_validateMapServiceMock));
   }
 
   @Test
-  void testExecute_SuccessfulMapLoad() throws MapStorageException {
+  void testExecute_SuccessfulMapLoad() throws MapStorageException, InvalidMapException {
     GameMap l_gameMapMock = mock(GameMap.class);
     when(d_mapStorageMock.load("world.map")).thenReturn(l_gameMapMock);
+
+    // Ensure validate runs without throwing an exception
+    doNothing().when(d_validateMapServiceMock).validate(l_gameMapMock);
 
     GameState l_newState = d_loadMapCommand.execute(mock(GameState.class));
 

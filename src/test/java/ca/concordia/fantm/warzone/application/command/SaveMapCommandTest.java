@@ -10,6 +10,7 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.application.storage.MapStorageException;
+import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
 import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,13 +26,19 @@ public class SaveMapCommandTest {
 
   @Mock private GameContext d_gameContextMock;
 
+  @Mock private ValidateMapService d_validateMapServiceMock;
+
   private SaveMapCommand d_saveMapCommand;
 
   @BeforeEach
   void setUp() {
     d_saveMapCommand =
         new SaveMapCommand(
-            List.of("world.map"), Collections.emptyList(), d_mapStorageMock, d_gameContextMock);
+            List.of("world.map"),
+            Collections.emptyList(),
+            d_mapStorageMock,
+            d_gameContextMock,
+            d_validateMapServiceMock);
   }
 
   @Test
@@ -42,7 +49,8 @@ public class SaveMapCommandTest {
                 List.of("world.map"),
                 Collections.emptyList(),
                 d_mapStorageMock,
-                d_gameContextMock));
+                d_gameContextMock,
+                d_validateMapServiceMock));
   }
 
   @Test
@@ -54,7 +62,8 @@ public class SaveMapCommandTest {
                 Collections.emptyList(),
                 Collections.emptyList(),
                 d_mapStorageMock,
-                d_gameContextMock));
+                d_gameContextMock,
+                d_validateMapServiceMock));
   }
 
   @Test
@@ -66,7 +75,8 @@ public class SaveMapCommandTest {
                 List.of("world.map"),
                 List.of(mock(Option.class)),
                 d_mapStorageMock,
-                d_gameContextMock));
+                d_gameContextMock,
+                d_validateMapServiceMock));
   }
 
   @Test
@@ -89,7 +99,7 @@ public class SaveMapCommandTest {
     GameState l_nextState = d_saveMapCommand.execute(l_currentState);
 
     verify(d_mapStorageMock).save("world.map");
-    verify(d_gameContextMock).addError("Failed to save map.");
+    verify(d_gameContextMock).addError("Failed to save map: Failed to save map.");
     assertThat(l_nextState, sameInstance(l_currentState));
   }
 }

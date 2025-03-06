@@ -8,6 +8,8 @@ import ca.concordia.fantm.warzone.application.state.LobbyState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.application.storage.MapStorageException;
 import ca.concordia.fantm.warzone.domain.GameMap;
+import ca.concordia.fantm.warzone.domain.exceptions.InvalidMapException;
+import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
 import ca.concordia.fantm.warzone.infrastructure.DominationFileMapStorage;
 import java.util.List;
 
@@ -38,6 +40,7 @@ public class LoadMapCommand extends AbstractCommand {
   private final MapStorage d_mapStorage;
   private final GameContext d_gameContext;
   private final GameplayContext d_gameplayContext;
+  private final ValidateMapService d_validateMapService;
 
   /**
    * Constructs a {@code LoadMapCommand} with the parameters, and options. Uses a default {@link
@@ -54,7 +57,8 @@ public class LoadMapCommand extends AbstractCommand {
         p_options,
         new DominationFileMapStorage(),
         GameContext.getInstance(),
-        GameplayContext.getInstance());
+        GameplayContext.getInstance(),
+        new ValidateMapService());
   }
 
   /**
@@ -65,6 +69,7 @@ public class LoadMapCommand extends AbstractCommand {
    * @param dMapLoader The {@link MapStorage} used to load maps.
    * @param d_gameContext The {@link GameContext} managing game state.
    * @param d_gameplayContext The {@link GameplayContext} managing gameplay state.
+   * @param d_validateMapService The {@link ValidateMapService} used to validate the map.
    * @throws IllegalArgumentException If the parameters or options are invalid.
    */
   public LoadMapCommand(
@@ -72,12 +77,14 @@ public class LoadMapCommand extends AbstractCommand {
       List<Option> p_options,
       MapStorage dMapLoader,
       GameContext d_gameContext,
-      GameplayContext d_gameplayContext)
+      GameplayContext d_gameplayContext,
+      ValidateMapService d_validateMapService)
       throws IllegalArgumentException {
     super(p_parameters, p_options);
     d_mapStorage = dMapLoader;
     this.d_gameContext = d_gameContext;
     this.d_gameplayContext = d_gameplayContext;
+    this.d_validateMapService = d_validateMapService;
   }
 
   /**
@@ -120,15 +127,24 @@ public class LoadMapCommand extends AbstractCommand {
    */
   @Override
   public GameState execute(GameState p_currentState) {
-    String l_fileName = d_parameters.getFirst();
+    String l_fileName = d_parameters.get(0);
     try {
       GameMap l_map = d_mapStorage.load(l_fileName);
+
+      d_validateMapService.validate(l_map);
+
       d_gameplayContext.setMap(l_map);
       d_gameContext.addMessage(
           "Successfully loaded map file '" + l_fileName + "'. Starting the game!");
+
       return new LobbyState();
+
     } catch (MapStorageException p_exception) {
-      d_gameContext.addError(p_exception.getMessage());
+      d_gameContext.addError("Failed to load map: " + p_exception.getMessage());
+      return p_currentState;
+
+    } catch (InvalidMapException p_exception) {
+      d_gameContext.addError("Map validation failed: " + p_exception.getMessage());
       return p_currentState;
     }
   }
