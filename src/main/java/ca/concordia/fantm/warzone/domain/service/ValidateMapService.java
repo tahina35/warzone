@@ -45,6 +45,7 @@ public class ValidateMapService {
     if (!isGraphConnected(p_gameMap)) {
       throw new InvalidMapException("Not all countries are reachable in the map.");
     }
+
     int countryCount = getAllCountries(p_gameMap).size();
     if (countryCount < MIN_COUNTRY_COUNT) {
       throw new InvalidMapException(
@@ -58,6 +59,65 @@ public class ValidateMapService {
     if (!l_emptyContinents.isEmpty()) {
       throw new InvalidMapException("Map contains empty continents: " + l_emptyContinents);
     }
+
+    String l_disconnectedContinents = getDisconnectedContinents(p_gameMap);
+    if (!l_disconnectedContinents.isEmpty()) {
+      throw new InvalidMapException(
+          "Some continents are not internally connected: " + l_disconnectedContinents);
+    }
+  }
+
+  /**
+   * Checks if each continent forms a connected subgraph.
+   *
+   * <p>This method performs a breadth-first traversal (BFS) for each continent and ensures that all
+   * countries within the continent are reachable from any other country in the same continent.
+   *
+   * @param p_gameMap The {@link GameMap} to check.
+   * @return A comma-separated list of disconnected continents, or an empty string if all continents
+   *     are connected.
+   */
+  private String getDisconnectedContinents(GameMap p_gameMap) {
+    return p_gameMap.getContinents().stream()
+        .filter(l_continent -> !isContinentConnected(l_continent))
+        .map(Continent::getName)
+        .collect(Collectors.joining(", "));
+  }
+
+  /**
+   * Checks whether a continent forms a connected subgraph.
+   *
+   * <p>Uses a breadth-first traversal (BFS) starting from any country in the continent. If all
+   * countries in the continent are visited, it is considered connected.
+   *
+   * @param p_continent The {@link Continent} to check.
+   * @return {@code true} if the continent is connected; {@code false} otherwise.
+   */
+  private boolean isContinentConnected(Continent p_continent) {
+    Set<Country> l_countries = new HashSet<>(p_continent.getCountries());
+    if (l_countries.isEmpty()) {
+      return true;
+    }
+
+    Set<Country> l_visited = new HashSet<>();
+    Queue<Country> l_queue = new LinkedList<>();
+
+    Country l_start = l_countries.iterator().next();
+    l_queue.add(l_start);
+
+    while (!l_queue.isEmpty()) {
+      Country l_current = l_queue.poll();
+      if (!l_visited.contains(l_current)) {
+        l_visited.add(l_current);
+
+        l_queue.addAll(
+            l_current.getNeighbors().stream()
+                .filter(l_countries::contains)
+                .collect(Collectors.toList()));
+      }
+    }
+
+    return l_visited.size() == l_countries.size();
   }
 
   /**
