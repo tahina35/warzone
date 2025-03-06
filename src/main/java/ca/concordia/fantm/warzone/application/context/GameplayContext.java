@@ -3,10 +3,7 @@ package ca.concordia.fantm.warzone.application.context;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.LinkedHashMap;
-import java.util.Map;
+import java.util.*;
 
 /** Singleton class representing the gameplay context, which holds the current game map state. */
 public class GameplayContext implements GameplayStorage {
@@ -18,7 +15,7 @@ public class GameplayContext implements GameplayStorage {
   private GameMap d_map;
 
   /** List to store players. */
-  private final Map<String, Player> d_players = new LinkedHashMap<>();
+  private final List<Player> d_players = new ArrayList<>();
 
   /** Private constructor to enforce the singleton pattern. */
   private GameplayContext() {
@@ -59,26 +56,30 @@ public class GameplayContext implements GameplayStorage {
    * @param p_player the player to add
    */
   public void addPlayer(Player p_player) {
-    d_players.put(p_player.getName(), p_player);
+    d_players.add(p_player);
+  }
+
+  /** Shuffles the player list. */
+  public void shufflePlayers() {
+    Collections.shuffle(d_players);
   }
 
   /**
-   * Removes a player from the players list.
+   * Removes a player from the players list by name.
    *
-   * @param p_playerName the player name to remove
+   * @param p_playerName the name of the player to remove
    */
   public void removePlayer(String p_playerName) {
-    d_players.get(p_playerName).clearCountries(); // release ownership of country
-    d_players.remove(p_playerName);
+    d_players.removeIf(player -> player.getName().equals(p_playerName));
   }
 
   /**
-   * Returns an iterator of players
+   * Returns the list of players.
    *
    * @return an iterator of players in the order they were added.
    */
-  public Collection<Player> getPlayers() {
-    return Collections.unmodifiableCollection(d_players.values());
+  public List<Player> getPlayers() {
+    return Collections.unmodifiableList(d_players);
   }
 
   /**
@@ -89,7 +90,7 @@ public class GameplayContext implements GameplayStorage {
    */
   @Override
   public boolean containsPlayer(String p_playerName) {
-    return d_players.containsKey(p_playerName);
+    return d_players.stream().anyMatch(player -> player.getName().equals(p_playerName));
   }
 
   /**

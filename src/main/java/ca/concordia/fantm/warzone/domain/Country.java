@@ -179,6 +179,15 @@ public class Country {
   }
 
   /**
+   * Add a certain number of armies to the country armies
+   *
+   * @param p_armies number of armies
+   */
+  public void addArmies(int p_armies) {
+    d_numArmies += p_armies;
+  }
+
+  /**
    * Generates a summary string for the country.
    *
    * <p>The summary includes the country's name and the number of armies it contains. For example, a
@@ -187,7 +196,12 @@ public class Country {
    * @return a string summarizing the country's name and army count
    */
   public String getSummary() {
-    return "[" + this.d_name + "]" + " (" + d_numArmies + (d_numArmies == 1 ? " army" : " armies)");
+    return "["
+        + this.d_name
+        + "]"
+        + " ("
+        + d_numArmies
+        + (d_numArmies == 1 ? " army)" : " armies)");
   }
 
   /**

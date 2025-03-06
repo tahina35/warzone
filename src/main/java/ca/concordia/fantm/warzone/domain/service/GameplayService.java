@@ -90,13 +90,12 @@ public class GameplayService {
    * @return a collection of players
    */
   public Collection<Player> assignCountries() throws GameplayException {
+    d_gameplayStorage.shufflePlayers();
     ArrayList<Player> l_players = new ArrayList<>(d_gameplayStorage.getPlayers());
     if (l_players.size() < 2)
       throw new GameplayException("We should at least have two players in the game.");
 
     for (Player l_player : l_players) l_player.clearCountries();
-
-    Collections.shuffle(l_players, new Random());
 
     List<Country> l_allCountries = new ArrayList<>();
 

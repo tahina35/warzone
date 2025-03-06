@@ -124,4 +124,13 @@ public class CyclingIterator<T> {
     }
     throw new NoSuchElementException("Element " + p_element + " is not in the iterator.");
   }
+
+  /**
+   * Returns an unmodifiable view of the original list.
+   *
+   * @return an unmodifiable list of the original elements.
+   */
+  public List<T> getOriginalList() {
+    return List.copyOf(original);
+  }
 }

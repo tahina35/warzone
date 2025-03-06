@@ -1,5 +1,7 @@
 package ca.concordia.fantm.warzone.domain.order;
 
+import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
+
 /**
  * Represents a game order.
  *
@@ -13,4 +15,12 @@ public interface Order {
    * @return a string summarizing the details of the order.
    */
   String getSummary();
+
+  /**
+   * Executes the order and returns a message representing the outcome.
+   *
+   * @return a message code indicating the result
+   * @throws OrderException if an error occurs during execution
+   */
+  String execute() throws OrderException;
 }

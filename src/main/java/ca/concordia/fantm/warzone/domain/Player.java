@@ -107,15 +107,6 @@ public class Player {
   }
 
   /**
-   * Adds to the player reinforcements
-   *
-   * @param p_reinforcements number of reinforcements to add
-   */
-  public void addReinforcements(int p_reinforcements) {
-    d_reinforcements += p_reinforcements;
-  }
-
-  /**
    * Remove a country to a player set
    *
    * @param p_country the country to be remove
@@ -166,18 +157,39 @@ public class Player {
   }
 
   /**
-   * Sets the number of reinforcements for the player.
+   * Adds the specified number of reinforcements to the player.
    *
-   * <p>Validates that the number of reinforcements is not negative before setting it.
+   * <p>Validates that the number of reinforcements to add is not negative before adding it.
    *
-   * @param p_numReinforcements the new number of reinforcements to set
-   * @throws IllegalArgumentException if {@code p_numReinforcements} is negative
+   * @param p_numReinforcements the number of reinforcements to add
+   * @throws IllegalArgumentException if {@code pNumReinforcements} is negative
    */
-  public void setNumReinforcements(int p_numReinforcements) {
+  public void addReinforcements(int p_numReinforcements) {
     if (p_numReinforcements < 0) {
-      throw new IllegalArgumentException("The number of reinforcements cannot be negative.");
+      throw new IllegalArgumentException("The number of reinforcements to add cannot be negative.");
     }
-    this.d_reinforcements = p_numReinforcements;
+    this.d_reinforcements += p_numReinforcements;
+  }
+
+  /**
+   * Removes the specified number of reinforcements from the player.
+   *
+   * <p>Validates that the number of reinforcements to remove is not negative and does not exceed
+   * the current number of reinforcements before removing it.
+   *
+   * @param p_numReinforcements the number of reinforcements to remove
+   * @throws IllegalArgumentException if {@code pNumReinforcements} is negative or if removing it
+   *     would result in a negative reinforcement count
+   */
+  public void removeReinforcements(int p_numReinforcements) {
+    if (p_numReinforcements < 0) {
+      throw new IllegalArgumentException(
+          "The number of reinforcements to remove cannot be negative.");
+    }
+    if (p_numReinforcements > this.d_reinforcements) {
+      throw new IllegalArgumentException("Cannot remove more reinforcements than available.");
+    }
+    this.d_reinforcements -= p_numReinforcements;
   }
 
   /**
@@ -214,5 +226,14 @@ public class Player {
    */
   public boolean hasCountry(Country p_country) {
     return d_countries.contains(p_country);
+  }
+
+  /**
+   * Return the number of order
+   *
+   * @return number of order in player list
+   */
+  public int getNumbOrder() {
+    return d_orders.size();
   }
 }

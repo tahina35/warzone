@@ -100,7 +100,7 @@ public class GameplayServiceTest {
   /** Tests that all players are retrieved correctly. */
   @Test
   void getPlayers_ShouldReturnAllPlayers() {
-    Collection<Player> l_players = List.of(new Player("Alice"), new Player("Bob"));
+    List<Player> l_players = List.of(new Player("Alice"), new Player("Bob"));
     Mockito.when(d_gameplayStorage.getPlayers()).thenReturn(l_players);
 
     Collection<Player> l_result = d_gameplayService.getPlayers();
