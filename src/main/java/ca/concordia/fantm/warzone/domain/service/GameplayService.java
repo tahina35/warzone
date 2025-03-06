@@ -173,19 +173,19 @@ public class GameplayService {
                 + l_pair.getx().getName()
                 + "] <"
                 + l_pair.getx().getContinent().getName()
-                + ", "
+                + "> ("
                 + l_xOwner
                 + ", "
                 + l_pair.getx().getNumArmies()
-                + "> -- ["
+                + ") -- ["
                 + l_pair.gety().getName()
                 + "] <"
                 + l_pair.gety().getContinent().getName()
-                + ", "
+                + "> ("
                 + l_yOwner
                 + ", "
                 + l_pair.gety().getNumArmies()
-                + ">\n");
+                + ")\n");
       }
     }
 
