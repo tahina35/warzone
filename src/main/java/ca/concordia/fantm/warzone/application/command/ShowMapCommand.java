@@ -8,10 +8,7 @@ import ca.concordia.fantm.warzone.application.state.*;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import java.util.List;
 
-/**
- * ShowMap command class. This class validates the parameters and options before execution. It shows
- * the game map stored in the game context in text form.
- */
+/** This command class that shows the game map stored in the game context. */
 public class ShowMapCommand extends AbstractCommand {
 
   /**
@@ -29,7 +26,9 @@ public class ShowMapCommand extends AbstractCommand {
    */
   public static final String SYNTAX_DESCRIPTION = "showmap";
 
+  /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
+
   private final MapEditorContext d_mapEditorContext;
   private final GameplayService d_gameplayService;
 

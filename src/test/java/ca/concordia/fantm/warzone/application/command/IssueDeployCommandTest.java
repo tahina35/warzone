@@ -15,6 +15,9 @@ import org.junit.jupiter.api.Test;
  */
 public class IssueDeployCommandTest {
 
+  /** Default constructor for IssueDeployCommandTest. */
+  public IssueDeployCommandTest() {}
+
   /**
    * Tests that constructing an IssueDeployCommand with valid parameters and an empty options list
    * succeeds.

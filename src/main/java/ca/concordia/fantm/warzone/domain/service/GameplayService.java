@@ -90,13 +90,12 @@ public class GameplayService {
    * @return a collection of players
    */
   public Collection<Player> assignCountries() throws GameplayException {
+    d_gameplayStorage.shufflePlayers();
     ArrayList<Player> l_players = new ArrayList<>(d_gameplayStorage.getPlayers());
     if (l_players.size() < 2)
       throw new GameplayException("We should at least have two players in the game.");
 
     for (Player l_player : l_players) l_player.clearCountries();
-
-    Collections.shuffle(l_players, new Random());
 
     List<Country> l_allCountries = new ArrayList<>();
 
@@ -111,6 +110,7 @@ public class GameplayService {
     int l_playerIndex = 0;
     int l_numPlayers = l_players.size();
 
+    // assign countries to players
     for (Country l_country : l_allCountries) {
       Player l_player = l_players.get(l_playerIndex);
       l_player.addCountry(l_country);
@@ -132,7 +132,7 @@ public class GameplayService {
     Set<Pair> l_crossEdge = new HashSet<>();
     List<Continent> l_sortedContinents = new ArrayList<>(l_gamemap.getContinents());
     Collections.sort(
-        l_sortedContinents, Comparator.comparing(Continent -> Continent.getContinentName()));
+        l_sortedContinents, Comparator.comparing(l_continent -> l_continent.getContinentName()));
     for (Continent l_continent : l_sortedContinents) { // go through all continent
       Set<Pair> l_contEdge = new HashSet<>();
       l_builder.append("<" + l_continent.getContinentName() + ">:\n");
@@ -162,7 +162,7 @@ public class GameplayService {
     }
     if (!l_crossEdge.isEmpty()) { // if cross continent edge not empty append it to the string
       List<Pair> l_sortedCrossEdge = new ArrayList<>(l_crossEdge);
-      Collections.sort(l_sortedCrossEdge, Comparator.comparing(Pair -> Pair.toString()));
+      Collections.sort(l_sortedCrossEdge, Comparator.comparing(l_pair -> l_pair.toString()));
       l_builder.append("Cross-Continent:\n");
       for (Pair l_pair : l_sortedCrossEdge) {
         String l_xOwner =
@@ -174,19 +174,19 @@ public class GameplayService {
                 + l_pair.getx().getName()
                 + "] <"
                 + l_pair.getx().getContinent().getName()
-                + ", "
+                + "> ("
                 + l_xOwner
                 + ", "
                 + l_pair.getx().getNumArmies()
-                + "> -- ["
+                + ") -- ["
                 + l_pair.gety().getName()
                 + "] <"
                 + l_pair.gety().getContinent().getName()
-                + ", "
+                + "> ("
                 + l_yOwner
                 + ", "
                 + l_pair.gety().getNumArmies()
-                + ">\n");
+                + ")\n");
       }
     }
 

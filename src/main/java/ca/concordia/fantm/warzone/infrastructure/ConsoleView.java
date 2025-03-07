@@ -10,7 +10,7 @@ import java.io.PrintStream;
 import java.util.Collection;
 import java.util.List;
 
-/** The {@code ConsoleView} class is responsible for rendering the game's output to the console. */
+/** The class responsible for rendering the game's output to the console. */
 public class ConsoleView implements GameView {
 
   /** Output stream for displaying console messages. */
@@ -167,6 +167,15 @@ public class ConsoleView implements GameView {
     }
   }
 
+  /**
+   * Renders a summary of orders issued by players.
+   *
+   * <p>This method formats and displays the current status of players, including their
+   * reinforcements, turn order, orders, and controlled countries. It uses different text colors for
+   * emphasis and provides a structured view for better readability.
+   *
+   * @param p_state the game state representing the issue orders phase
+   */
   private void renderIssueOrdersSummary(IssueOrdersState p_state) {
     Collection<Player> l_players = p_state.getPlayers();
     Player l_currentPlayer = p_state.getCurrentPlayer();
@@ -364,12 +373,14 @@ public class ConsoleView implements GameView {
     d_out.println(border);
   }
 
+  /** Renders the continue prompt message to indicate the player should proceed. */
   private void renderContinuePrompt() {
     final String reset = "\u001B[0m";
     final String textColor = "\u001B[1;37m"; // Bold white for text.
     d_out.print(textColor + "Press Enter to continue... " + reset);
   }
 
+  /** Renders the command prompt message to indicate the player should enter command. */
   private void renderCommandPrompt() {
     final String reset = "\u001B[0m";
     final String textColor = "\u001B[1;37m"; // Bold white for text.

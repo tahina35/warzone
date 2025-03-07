@@ -95,27 +95,27 @@ public class GamePlayerCommand extends AbstractCommand {
           "Expected an option, but none provided. Allowed options are 'add' or 'remove'.");
     }
 
-    for (Option option : p_options) {
-      String optionName = option.getOptionName();
-      List<String> optionParams = option.getParameters();
+    for (Option l_option : p_options) {
+      String l_optionName = l_option.getOptionName();
+      List<String> l_optionParams = l_option.getParameters();
 
-      if (!"add".equals(optionName) && !"remove".equals(optionName)) {
+      if (!"add".equals(l_optionName) && !"remove".equals(l_optionName)) {
         throw new IllegalArgumentException(
-            "Invalid option: '" + optionName + "'. Allowed options are 'add' or 'remove'.");
+            "Invalid option: '" + l_optionName + "'. Allowed options are 'add' or 'remove'.");
       }
 
-      if ("add".equals(optionName) && optionParams.size() != 1) {
+      if ("add".equals(l_optionName) && l_optionParams.size() != 1) {
         throw new IllegalArgumentException(
             "Invalid parameter count for option 'add'. Expected 1 parameter, but received "
-                + optionParams.size()
+                + l_optionParams.size()
                 + ". Provided: "
-                + optionParams);
-      } else if ("remove".equals(optionName) && optionParams.size() != 1) {
+                + l_optionParams);
+      } else if ("remove".equals(l_optionName) && l_optionParams.size() != 1) {
         throw new IllegalArgumentException(
             "Invalid parameter count for option 'remove'. Expected 1 parameters, but received "
-                + optionParams.size()
+                + l_optionParams.size()
                 + ". Provided: "
-                + optionParams);
+                + l_optionParams);
       }
     }
   }

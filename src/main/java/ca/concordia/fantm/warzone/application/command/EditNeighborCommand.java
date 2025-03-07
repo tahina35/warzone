@@ -110,7 +110,6 @@ public class EditNeighborCommand extends AbstractCommand {
    *
    * @param p_currentState The current game state.
    * @return The updated game state after executing the command.
-   * @throws IllegalArgumentException If the state is not an instance of MapEditorState.
    */
   @Override
   public GameState execute(GameState p_currentState) {

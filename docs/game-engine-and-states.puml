@@ -1,0 +1,51 @@
+@startuml
+' Define the GameEngine class which uses GameState
+class GameEngine {
+  - d_input: GameInput
+  - d_view: GameView
+  + run()
+}
+
+note right of GameEngine::run
+  Main game loop that renders and processes game states.
+end note
+
+' Abstract base class for game states
+abstract class GameState {
+  {abstract} + accept(p_view: GameView)
+  {abstract} + process(p_input: GameInput) : GameState
+}
+
+note right of GameState::accept
+  Allows subclasses to pass themselves to the view for rendering.
+end note
+
+note right of GameState::process
+  Processes input and returns the next state.
+end note
+
+abstract class CommandPromptState {
+}
+
+abstract class AbstractCommandFactory {
+
+}
+
+note right of AbstractCommandFactory
+  States can be bound to a specific factory to control command creation.
+end note
+
+CommandPromptState --> AbstractCommandFactory : uses
+IssueOrdersState --> AbstractCommandFactory : uses
+
+' Relationships between classes
+GameState <|-- CommandPromptState
+CommandPromptState <|-- LobbyState
+CommandPromptState <|-- MapEditorState
+GameState <|-- AssignReinforcementsState
+GameState <|-- IssueOrdersState
+GameState <|-- ExecuteOrdersState
+
+' GameEngine uses the GameState abstraction
+GameEngine --> GameState : uses
+@enduml

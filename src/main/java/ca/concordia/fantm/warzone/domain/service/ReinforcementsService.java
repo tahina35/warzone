@@ -104,29 +104,29 @@ public class ReinforcementsService {
   /**
    * Formats a message detailing the reinforcements awarded to a player.
    *
-   * @param l_player The player receiving the reinforcements.
-   * @param l_countriesReinforcements The reinforcements received from owned countries.
-   * @param l_ownedContinents The continents fully owned by the player.
+   * @param p_player The player receiving the reinforcements.
+   * @param p_countriesReinforcements The reinforcements received from owned countries.
+   * @param p_ownedContinents The continents fully owned by the player.
    * @return A formatted string describing the awarded reinforcements.
    */
   private String formatReinforcementMessage(
-      Player l_player, int l_countriesReinforcements, Collection<Continent> l_ownedContinents) {
-    StringBuilder l_playerMessage = new StringBuilder();
+      Player p_player, int p_countriesReinforcements, Collection<Continent> p_ownedContinents) {
+    StringBuilder p_playerMessage = new StringBuilder();
 
-    l_playerMessage.append(
+    p_playerMessage.append(
         String.format(
             "%s was awarded %d reinforcements for owning %d countries",
-            l_player.getName(), l_countriesReinforcements, l_player.getCountries().size()));
+            p_player.getName(), p_countriesReinforcements, p_player.getCountries().size()));
 
-    for (Continent l_ownedContinent : l_ownedContinents) {
+    for (Continent l_ownedContinent : p_ownedContinents) {
       int l_continentBonus = l_ownedContinent.getReinforcementValue();
-      l_playerMessage.append(
+      p_playerMessage.append(
           String.format(
               ", and %d bonus reinforcements for owning %s",
               l_continentBonus, l_ownedContinent.getName()));
     }
 
-    l_playerMessage.append(".");
-    return l_playerMessage.toString();
+    p_playerMessage.append(".");
+    return p_playerMessage.toString();
   }
 }

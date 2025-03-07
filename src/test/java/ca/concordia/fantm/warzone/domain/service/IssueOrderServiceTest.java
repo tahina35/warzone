@@ -22,7 +22,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 /**
- * Unit tests for the {@link OrderService}.
+ * Unit tests for the {@link IssueOrderService}.
  *
  * <p>This test suite verifies that deploy orders are correctly issued and that appropriate
  * exceptions are thrown when:
@@ -35,15 +35,22 @@ import org.mockito.quality.Strictness;
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.STRICT_STUBS)
-public class OrderServiceTest {
+public class IssueOrderServiceTest {
 
+  /** Default constructor for IssueOrderServiceTest. */
+  public IssueOrderServiceTest() {}
+
+  /** Mocked instance of {@link GameplayStorage}. */
   @Mock private GameplayStorage d_gameplayStorage;
 
+  /** Mocked instance of {@link GameMap}. */
   @Mock private GameMap d_gameMap;
 
+  /** Mocked instance of {@link Country}. */
   @Mock private Country d_country;
 
-  private OrderService d_orderService;
+  /** The instance of {@link IssueOrderService}. */
+  private IssueOrderService d_issueOrderService;
 
   /**
    * Sets up the test fixture before each test method.
@@ -54,7 +61,7 @@ public class OrderServiceTest {
   @BeforeEach
   public void setUp() {
     when(d_gameplayStorage.getGameMap()).thenReturn(d_gameMap);
-    d_orderService = new OrderService(d_gameplayStorage);
+    d_issueOrderService = new IssueOrderService(d_gameplayStorage);
   }
 
   /**
@@ -66,12 +73,12 @@ public class OrderServiceTest {
   @Test
   public void testIssueDeploySuccess() throws OrderException {
     Player l_player = new Player("Player1");
-    l_player.setNumReinforcements(10);
+    l_player.addReinforcements(10);
     when(d_gameMap.getCountry("CountryA")).thenReturn(d_country);
     when(d_country.getName()).thenReturn("CountryA");
     when(d_country.getOwner()).thenReturn(l_player);
 
-    d_orderService.issueDeploy(l_player, "CountryA", 5);
+    d_issueOrderService.issueDeploy(l_player, "CountryA", 5);
 
     List<Order> l_playerOrders = l_player.getOrders();
     assertThat(l_playerOrders, hasSize(1));
@@ -84,11 +91,12 @@ public class OrderServiceTest {
   @Test
   public void testIssueDeployNonExistentCountry() {
     Player l_player = new Player("Player1");
-    l_player.setNumReinforcements(10);
+    l_player.addReinforcements(10);
     when(d_gameMap.getCountry("NonExistentCountry")).thenReturn(null);
 
     assertThrows(
-        OrderException.class, () -> d_orderService.issueDeploy(l_player, "NonExistentCountry", 5));
+        OrderException.class,
+        () -> d_issueOrderService.issueDeploy(l_player, "NonExistentCountry", 5));
   }
 
   /**
@@ -98,12 +106,13 @@ public class OrderServiceTest {
   @Test
   public void testIssueDeployCountryNotOwned() {
     Player l_player = new Player("Player1");
-    l_player.setNumReinforcements(10);
+    l_player.addReinforcements(10);
     Player l_owner = new Player("Owner");
     when(d_gameMap.getCountry("CountryA")).thenReturn(d_country);
     when(d_country.getOwner()).thenReturn(l_owner);
 
-    assertThrows(OrderException.class, () -> d_orderService.issueDeploy(l_player, "CountryA", 5));
+    assertThrows(
+        OrderException.class, () -> d_issueOrderService.issueDeploy(l_player, "CountryA", 5));
   }
 
   /**
@@ -115,10 +124,11 @@ public class OrderServiceTest {
     Player l_player = new Player("Player1");
 
     // Set reinforcements to a value lower than required.
-    l_player.setNumReinforcements(3);
+    l_player.addReinforcements(3);
     when(d_gameMap.getCountry("CountryA")).thenReturn(d_country);
     when(d_country.getOwner()).thenReturn(l_player);
 
-    assertThrows(OrderException.class, () -> d_orderService.issueDeploy(l_player, "CountryA", 5));
+    assertThrows(
+        OrderException.class, () -> d_issueOrderService.issueDeploy(l_player, "CountryA", 5));
   }
 }

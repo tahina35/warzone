@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Singleton class representing the game context. This class manages global game state throughout
- * the game session.
+ * Singleton class representing the game context which holds the global game state throughout the
+ * game session.
  */
 public class GameContext {
 
@@ -47,9 +47,9 @@ public class GameContext {
    * @return a list of messages that were stored
    */
   public List<String> consumeMessages() {
-    List<String> messages = new ArrayList<>(this.d_messages);
+    List<String> l_messages = new ArrayList<>(this.d_messages);
     this.d_messages.clear();
-    return messages;
+    return l_messages;
   }
 
   /**
@@ -67,8 +67,8 @@ public class GameContext {
    * @return a list of error messages that were stored
    */
   public List<String> consumeErrors() {
-    List<String> errors = new ArrayList<>(this.d_errors);
+    List<String> l_errors = new ArrayList<>(this.d_errors);
     this.d_errors.clear();
-    return errors;
+    return l_errors;
   }
 }

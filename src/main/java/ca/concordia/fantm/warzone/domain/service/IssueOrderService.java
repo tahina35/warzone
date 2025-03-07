@@ -14,21 +14,24 @@ import ca.concordia.fantm.warzone.domain.order.DeployOrder;
  * gameplay storage to retrieve game map information and ensures that orders are valid before
  * delegating order creation to the domain.
  */
-public class OrderService {
+public class IssueOrderService {
 
+  /** The abstraction for managing player storage in a gameplay session */
   private final GameplayStorage d_gameplayStorage;
 
-  /** Constructs a new OrderService using the default gameplay context. */
-  public OrderService() {
+  /**
+   * Constructs a new OrderService using the default gameplay context and a default random instance.
+   */
+  public IssueOrderService() {
     this(GameplayContext.getInstance());
   }
 
   /**
-   * Constructs a new OrderService with a specified gameplay storage.
+   * Constructs a new OrderService with a specified gameplay storage and a default random instance.
    *
    * @param p_gameplayStorage the gameplay storage to use for retrieving game data
    */
-  public OrderService(GameplayStorage p_gameplayStorage) {
+  public IssueOrderService(GameplayStorage p_gameplayStorage) {
     this.d_gameplayStorage = p_gameplayStorage;
   }
 
@@ -71,9 +74,9 @@ public class OrderService {
               + ".");
     }
 
-    p_player.issueOrder(new DeployOrder(l_country, p_numReinforcements));
+    p_player.issueOrder(new DeployOrder(p_player, l_country, p_numReinforcements));
 
     return l_availableReinforcements
-        == p_numReinforcements; // Temporary. No reinforcements left. Signal done.
+        == p_numReinforcements; // Temporary for build 1. No reinforcements left. Signal done.
   }
 }

@@ -5,6 +5,10 @@ import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
 import ca.concordia.fantm.warzone.domain.Player;
+import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
+import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
+import ca.concordia.fantm.warzone.domain.order.Order;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
@@ -15,20 +19,26 @@ import java.util.List;
  */
 public class ExecuteOrdersState extends GameState {
 
+  /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
 
-  /** Constructs a new instance of the ExecuteOrdersState */
+  private final CyclingIterator<Player> d_playerRoundRobin;
+
+  /** Constructs an ExecuteOrdersState using the default dependencies. */
   public ExecuteOrdersState() {
-    this(GameContext.getInstance());
+    this(GameContext.getInstance(), GameplayContext.getInstance());
   }
 
   /**
-   * Constructs a new instance of {@code ExecuteOrdersState} with the specified game context.
+   * Constructs an IssueOrdersState with a specified dependencies.
    *
-   * @param p_gameContext the game context associated with this state
+   * @param p_gameContext the game context maintaining game state
+   * @param p_gameplayStorage the gameplay storage
    */
-  public ExecuteOrdersState(GameContext p_gameContext) {
+  public ExecuteOrdersState(GameContext p_gameContext, GameplayStorage p_gameplayStorage) {
+    super();
     this.d_gameContext = p_gameContext;
+    this.d_playerRoundRobin = new CyclingIterator<>(p_gameplayStorage.getPlayers());
   }
 
   /**
@@ -54,14 +64,28 @@ public class ExecuteOrdersState extends GameState {
    */
   @Override
   public GameState process(GameInput p_input) {
-    for (Player l_player :
-        GameplayContext.getInstance()
-            .getPlayers()) { // TODO: Execute orders and consume reinforcements
-      l_player.clearOrders();
+    List<Order> l_orders = new ArrayList<>();
+
+    Player l_player;
+    while ((l_player = d_playerRoundRobin.next()) != null) {
+      Order l_order = l_player.nextOrder();
+      if (l_order == null) {
+        d_playerRoundRobin.remove();
+      } else {
+        l_orders.add(l_order);
+      }
     }
 
-    d_gameContext.addMessage(
-        "Execute orders phase is not yet unimplemented. Discarding all player orders...");
+    for (Order l_order : l_orders) {
+      try {
+        String l_outcome = l_order.execute();
+        d_gameContext.addMessage(l_outcome);
+      } catch (OrderException e) {
+        // Wrap the exception message with ANSI codes for bold red text and reset.
+        String l_errorMessage = "\u001B[1;31m" + e.getMessage() + "\u001B[0m";
+        d_gameContext.addMessage(l_errorMessage);
+      }
+    }
 
     return new PromptToContinueState(this, new AssignReinforcementsState());
   }

@@ -7,7 +7,7 @@ import ca.concordia.fantm.warzone.application.command.ShowMapCommand;
 import java.util.Set;
 
 /**
- * Command factory for issuing orders in the game.
+ * Factory class for creating commands to issue orders in the game.
  *
  * <p>This factory is responsible for creating commands related to issuing orders, including
  * deploying orders, ending rounds, and quitting the game.

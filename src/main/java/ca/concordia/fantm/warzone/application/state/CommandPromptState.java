@@ -18,6 +18,7 @@ public abstract class CommandPromptState extends GameState {
   /** The factory responsible for creating command instances. */
   protected final AbstractCommandFactory d_commandFactory;
 
+  /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
 
   /**

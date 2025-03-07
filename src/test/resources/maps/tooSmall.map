@@ -1,0 +1,11 @@
+;<continentName> <reinforcementValue>
+;continentIndex is implied by order
+[continents]
+North-America 3 y
+
+;<countryID> <countryName> <continentIndex>
+[countries]
+1 USA 1 0 0
+
+;<countryID> <neighborCountryID> <neighborCountryID>...
+[borders]

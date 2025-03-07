@@ -26,11 +26,11 @@ import java.util.NoSuchElementException;
  * @param <T> the type of elements returned by this iterator.
  */
 public class CyclingIterator<T> {
-  private final List<T> original;
-  private final boolean[] active;
-  private int currentIndex = 0;
-  private int activeCount;
-  private int lastReturnedIndex = -1;
+  private final List<T> d_original;
+  private final boolean[] d_active;
+  private int d_currentIndex = 0;
+  private int d_activeCount;
+  private int d_lastReturnedIndex = -1;
 
   /**
    * Constructs a CyclingIterator using the provided list of elements.
@@ -38,21 +38,21 @@ public class CyclingIterator<T> {
    * <p>The list is used to maintain a fixed iteration order. Elements are marked as inactive upon
    * removal, ensuring that the original order remains unchanged.
    *
-   * @param elements the list of elements to cycle through.
+   * @param p_elements the list of elements to cycle through.
    * @throws IllegalArgumentException if the provided list is null.
    * @throws NoSuchElementException if the provided list is empty.
    */
-  public CyclingIterator(List<T> elements) {
-    if (elements == null) {
+  public CyclingIterator(List<T> p_elements) {
+    if (p_elements == null) {
       throw new IllegalArgumentException("The provided list must not be null.");
     }
-    if (elements.isEmpty()) {
+    if (p_elements.isEmpty()) {
       throw new NoSuchElementException("The list must have at least one element to cycle.");
     }
-    this.original = elements;
-    this.active = new boolean[original.size()];
-    Arrays.fill(active, true);
-    this.activeCount = original.size();
+    this.d_original = p_elements;
+    this.d_active = new boolean[d_original.size()];
+    Arrays.fill(d_active, true);
+    this.d_activeCount = d_original.size();
   }
 
   /**
@@ -64,20 +64,20 @@ public class CyclingIterator<T> {
    * @return the next active element in the cycle and null if none are left.
    */
   public T next() {
-    if (activeCount == 0) {
+    if (d_activeCount == 0) {
       return null;
     }
-    int start = currentIndex;
+    int start = d_currentIndex;
     // Skip inactive elements. This loop is guaranteed to terminate because activeCount > 0.
-    while (!active[currentIndex]) {
-      currentIndex = (currentIndex + 1) % original.size();
-      if (currentIndex == start) {
+    while (!d_active[d_currentIndex]) {
+      d_currentIndex = (d_currentIndex + 1) % d_original.size();
+      if (d_currentIndex == start) {
         return null;
       }
     }
-    lastReturnedIndex = currentIndex;
-    T element = original.get(currentIndex);
-    currentIndex = (currentIndex + 1) % original.size();
+    d_lastReturnedIndex = d_currentIndex;
+    T element = d_original.get(d_currentIndex);
+    d_currentIndex = (d_currentIndex + 1) % d_original.size();
     return element;
   }
 
@@ -92,16 +92,16 @@ public class CyclingIterator<T> {
    *     already been called after the last call to {@code next()}.
    */
   public void remove() {
-    if (lastReturnedIndex == -1) {
+    if (d_lastReturnedIndex == -1) {
       throw new IllegalStateException(
           "remove() cannot be called before next() or after it has already been called.");
     }
-    if (!active[lastReturnedIndex]) {
+    if (!d_active[d_lastReturnedIndex]) {
       throw new IllegalStateException("Element already removed.");
     }
-    active[lastReturnedIndex] = false;
-    activeCount--;
-    lastReturnedIndex = -1;
+    d_active[d_lastReturnedIndex] = false;
+    d_activeCount--;
+    d_lastReturnedIndex = -1;
   }
 
   /**
@@ -115,13 +115,22 @@ public class CyclingIterator<T> {
    * @throws NoSuchElementException if the element is not found in the iterator.
    */
   public boolean isActive(T p_element) {
-    for (int i = 0; i < original.size(); i++) {
-      T element = original.get(i);
-      if ((p_element == null && element == null)
-          || (p_element != null && p_element.equals(element))) {
-        return active[i];
+    for (int i = 0; i < d_original.size(); i++) {
+      T l_element = d_original.get(i);
+      if ((p_element == null && l_element == null)
+          || (p_element != null && p_element.equals(l_element))) {
+        return d_active[i];
       }
     }
     throw new NoSuchElementException("Element " + p_element + " is not in the iterator.");
+  }
+
+  /**
+   * Returns an unmodifiable view of the original list.
+   *
+   * @return an unmodifiable list of the original elements.
+   */
+  public List<T> getOriginalList() {
+    return List.copyOf(d_original);
   }
 }

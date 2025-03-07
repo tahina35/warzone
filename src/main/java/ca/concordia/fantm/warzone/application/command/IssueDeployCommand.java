@@ -6,7 +6,7 @@ import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.state.IssueOrdersState;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
-import ca.concordia.fantm.warzone.domain.service.OrderService;
+import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
 import java.util.List;
 
 /**
@@ -14,8 +14,8 @@ import java.util.List;
  *
  * <p>This command processes the deployment of reinforcements to a specified country. It validates
  * the command parameters and options, and upon execution, it delegates the deploy order to the
- * {@link OrderService}. After successfully issuing the deploy order, it transitions to the next
- * player if the current state is an instance of {@link IssueOrdersState}.
+ * {@link IssueOrderService}. After successfully issuing the deploy order, it transitions to the
+ * next player if the current state is an instance of {@link IssueOrdersState}.
  */
 public class IssueDeployCommand extends AbstractCommand implements PlayerCommand {
 
@@ -34,8 +34,12 @@ public class IssueDeployCommand extends AbstractCommand implements PlayerCommand
    */
   public static final String SYNTAX_DESCRIPTION = "deploy <country_name> <num_reinforcements>";
 
-  private final OrderService d_orderService;
+  private final IssueOrderService d_issueOrderService;
+
+  /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
+
+  /** The player */
   private Player d_player;
 
   /**
@@ -49,7 +53,7 @@ public class IssueDeployCommand extends AbstractCommand implements PlayerCommand
   public IssueDeployCommand(List<String> p_parameters, List<Option> p_options)
       throws IllegalArgumentException {
     super(p_parameters, p_options);
-    this.d_orderService = new OrderService();
+    this.d_issueOrderService = new IssueOrderService();
     this.d_gameContext = GameContext.getInstance();
     this.d_player = null;
   }
@@ -101,7 +105,7 @@ public class IssueDeployCommand extends AbstractCommand implements PlayerCommand
    * Executes the deploy command.
    *
    * <p>This method parses the command parameters to extract the target country name and the number
-   * of reinforcements. It then uses the {@link OrderService} to issue the deploy order for the
+   * of reinforcements. It then uses the {@link IssueOrderService} to issue the deploy order for the
    * associated player. If the current game state is an instance of {@link IssueOrdersState}, the
    * command advances to the next player. In case of an {@link OrderException}, the error message is
    * added to the {@link GameContext}.
@@ -116,7 +120,7 @@ public class IssueDeployCommand extends AbstractCommand implements PlayerCommand
       String l_countryName = d_parameters.get(0);
       int l_numReinforcements = Integer.parseInt(d_parameters.get(1));
       boolean l_noReinforcementsLeft =
-          d_orderService.issueDeploy(d_player, l_countryName, l_numReinforcements);
+          d_issueOrderService.issueDeploy(d_player, l_countryName, l_numReinforcements);
       if (p_currentState instanceof IssueOrdersState l_state) {
         if (l_noReinforcementsLeft) {
           l_state.removeCurrentPlayer();

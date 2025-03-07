@@ -10,6 +10,7 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.application.storage.MapStorageException;
+import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
 import java.util.Collections;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,22 +19,47 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+/**
+ * Unit test class for {@link SaveMapCommand}. Tests the behavior of the SaveMapCommand, ensuring
+ * that maps are saved correctly, exceptions are handled properly, and interactions with
+ * dependencies like {@link MapStorage} and {@link GameContext} work as expected.
+ */
 @ExtendWith(MockitoExtension.class)
 public class SaveMapCommandTest {
 
+  /** Default constructor for SaveMapCommandTest. */
+  public SaveMapCommandTest() {}
+
+  /** Mocked instance of {@link MapStorage}. */
   @Mock private MapStorage d_mapStorageMock;
 
+  /** Mocked instance of {@link GameContext}. */
   @Mock private GameContext d_gameContextMock;
+
+  /** Mocked instance of {@link ValidateMapService}. */
+  @Mock private ValidateMapService d_validateMapServiceMock;
 
   private SaveMapCommand d_saveMapCommand;
 
+  /**
+   * Sets up the test environment before each test execution. Initializes {@link SaveMapCommand}
+   * with mock dependencies.
+   */
   @BeforeEach
   void setUp() {
     d_saveMapCommand =
         new SaveMapCommand(
-            List.of("world.map"), Collections.emptyList(), d_mapStorageMock, d_gameContextMock);
+            List.of("world.map"),
+            Collections.emptyList(),
+            d_mapStorageMock,
+            d_gameContextMock,
+            d_validateMapServiceMock);
   }
 
+  /**
+   * Tests the constructor of {@link SaveMapCommand} with valid parameters. Ensures that no
+   * exceptions are thrown during initialization.
+   */
   @Test
   void testConstructor_ValidCommand() {
     assertDoesNotThrow(
@@ -42,9 +68,14 @@ public class SaveMapCommandTest {
                 List.of("world.map"),
                 Collections.emptyList(),
                 d_mapStorageMock,
-                d_gameContextMock));
+                d_gameContextMock,
+                d_validateMapServiceMock));
   }
 
+  /**
+   * Tests the constructor of {@link SaveMapCommand} when invalid parameters are provided. Expects
+   * an {@link IllegalArgumentException} to be thrown.
+   */
   @Test
   void testConstructor_InvalidParameters() {
     assertThrows(
@@ -54,9 +85,14 @@ public class SaveMapCommandTest {
                 Collections.emptyList(),
                 Collections.emptyList(),
                 d_mapStorageMock,
-                d_gameContextMock));
+                d_gameContextMock,
+                d_validateMapServiceMock));
   }
 
+  /**
+   * Tests the constructor of {@link SaveMapCommand} when invalid options are provided. Expects an
+   * {@link IllegalArgumentException} to be thrown.
+   */
   @Test
   void testConstructor_InvalidOptions() {
     assertThrows(
@@ -66,9 +102,17 @@ public class SaveMapCommandTest {
                 List.of("world.map"),
                 List.of(mock(Option.class)),
                 d_mapStorageMock,
-                d_gameContextMock));
+                d_gameContextMock,
+                d_validateMapServiceMock));
   }
 
+  /**
+   * Tests the {@link SaveMapCommand#execute(GameState)} method when the map is saved successfully.
+   * Ensures that the map is saved, a success message is added, and the game state remains
+   * unchanged.
+   *
+   * @throws MapStorageException if there is an issue saving the map
+   */
   @Test
   void testExecute_SuccessfulMapSave() throws MapStorageException {
     GameState l_currentState = mock(GameState.class);
@@ -79,6 +123,12 @@ public class SaveMapCommandTest {
     assertThat(l_newState, sameInstance(l_currentState));
   }
 
+  /**
+   * Tests the {@link SaveMapCommand#execute(GameState)} method when a {@link MapStorageException}
+   * occurs. Ensures that an error message is logged and the game state remains unchanged.
+   *
+   * @throws MapStorageException if saving the map fails
+   */
   @Test
   void testExecute_MapStorageException() throws MapStorageException {
     doThrow(new MapStorageException("Failed to save map."))
@@ -89,7 +139,7 @@ public class SaveMapCommandTest {
     GameState l_nextState = d_saveMapCommand.execute(l_currentState);
 
     verify(d_mapStorageMock).save("world.map");
-    verify(d_gameContextMock).addError("Failed to save map.");
+    verify(d_gameContextMock).addError("Failed to save map: Failed to save map.");
     assertThat(l_nextState, sameInstance(l_currentState));
   }
 }

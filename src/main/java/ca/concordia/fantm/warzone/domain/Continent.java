@@ -4,7 +4,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** Class representing Continent */
+/** Class representing a Continent */
 public class Continent {
   private final String d_name;
   private final int d_reinforcementBonus;
@@ -52,43 +52,43 @@ public class Continent {
   /**
    * Adds a country to this continent while maintaining bidirectional consistency.
    *
-   * @param country The country to be added.
+   * @param p_country The country to be added.
    * @return true if the country was successfully added, false if it was already present.
    */
-  public boolean addCountry(Country country) {
-    if (d_countries.contains(country)) {
+  public boolean addCountry(Country p_country) {
+    if (d_countries.contains(p_country)) {
       return false;
     }
 
-    d_countries.add(country);
-    country.setContinent(this);
+    d_countries.add(p_country);
+    p_country.setContinent(this);
     return true;
   }
 
   /**
    * Removes a country from this continent while maintaining bidirectional consistency.
    *
-   * @param country The country to be removed.
+   * @param p_country The country to be removed.
    * @return true if the country was successfully removed, false if it was not present.
    */
-  public boolean removeCountry(Country country) {
-    if (!d_countries.contains(country)) {
+  public boolean removeCountry(Country p_country) {
+    if (!d_countries.contains(p_country)) {
       return false;
     }
 
-    d_countries.remove(country);
-    country.setContinent(null); // Clear reference
+    d_countries.remove(p_country);
+    p_country.setContinent(null); // Clear reference
     return true;
   }
 
   /**
    * Checks if a given country belongs to this continent.
    *
-   * @param country The country to check.
+   * @param p_country The country to check.
    * @return true if the country is part of this continent, false otherwise.
    */
-  public boolean containsCountry(Country country) {
-    return d_countries.contains(country);
+  public boolean containsCountry(Country p_country) {
+    return d_countries.contains(p_country);
   }
 
   /**
@@ -98,14 +98,14 @@ public class Continent {
    */
   @Override
   public String toString() {
-    StringBuilder countryNames = new StringBuilder();
+    StringBuilder l_countryNames = new StringBuilder();
 
     for (Country country : d_countries) {
-      countryNames.append(country.getName()).append(", ");
+      l_countryNames.append(country.getName()).append(", ");
     }
 
     if (!d_countries.isEmpty()) {
-      countryNames.setLength(countryNames.length() - 2); // Remove trailing comma and space
+      l_countryNames.setLength(l_countryNames.length() - 2); // Remove trailing comma and space
     }
 
     return "Continent{name='"
@@ -113,7 +113,7 @@ public class Continent {
         + "', reinforcementBonus="
         + d_reinforcementBonus
         + ", countries=["
-        + countryNames
+        + l_countryNames
         + "]}";
   }
 

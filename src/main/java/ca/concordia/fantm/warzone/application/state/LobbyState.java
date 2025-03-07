@@ -14,6 +14,7 @@ import java.util.Collection;
  */
 public class LobbyState extends CommandPromptState {
 
+  /** The instance of {@link GameplayStorage} for managing player storage in a gameplay session. */
   private final GameplayStorage d_gameplayStorage;
 
   /**

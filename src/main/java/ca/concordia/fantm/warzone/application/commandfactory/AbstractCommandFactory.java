@@ -23,19 +23,19 @@ public abstract class AbstractCommandFactory {
    * Registers the given AbstractCommand subclass by retrieving its COMMAND_NAME field and adding it
    * to the registry.
    *
-   * @param clazz the AbstractCommand subclass to register. The class must define a public static
+   * @param p_clazz the AbstractCommand subclass to register. The class must define a public static
    *     final String field named {@code COMMAND_NAME}.
    * @throws RuntimeException if the {@code COMMAND_NAME} field is missing or cannot be accessed.
    */
-  private void register(Class<? extends AbstractCommand> clazz) {
+  private void register(Class<? extends AbstractCommand> p_clazz) {
     try {
-      Field commandNameField = clazz.getField("COMMAND_NAME");
-      String commandName = (String) commandNameField.get(null);
-      COMMAND_CLASS_REGISTRY.put(commandName, clazz);
+      Field l_commandNameField = p_clazz.getField("COMMAND_NAME");
+      String l_commandName = (String) l_commandNameField.get(null);
+      COMMAND_CLASS_REGISTRY.put(l_commandName, p_clazz);
     } catch (NoSuchFieldException | IllegalAccessException e) {
       throw new RuntimeException(
           "Failed to register "
-              + clazz.getName()
+              + p_clazz.getName()
               + ". Ensure it defines a public static final String COMMAND_NAME.",
           e);
     }
@@ -45,12 +45,12 @@ public abstract class AbstractCommandFactory {
    * Constructs an AbstractCommandFactory by registering each AbstractCommand subclass from the
    * provided collection.
    *
-   * @param classes a collection of AbstractCommand subclasses to be registered.
+   * @param p_classes a collection of AbstractCommand subclasses to be registered.
    */
-  protected AbstractCommandFactory(Collection<Class<? extends AbstractCommand>> classes) {
+  protected AbstractCommandFactory(Collection<Class<? extends AbstractCommand>> p_classes) {
     super();
-    for (Class<? extends AbstractCommand> clazz : classes) {
-      register(clazz);
+    for (Class<? extends AbstractCommand> l_clazz : p_classes) {
+      register(l_clazz);
     }
   }
 
@@ -157,19 +157,19 @@ public abstract class AbstractCommandFactory {
    *     field
    */
   public Collection<String> getCommandSyntaxDescriptions() {
-    List<String> descriptions = new ArrayList<>();
-    for (Class<? extends AbstractCommand> commandClass : this.COMMAND_CLASS_REGISTRY.values()) {
+    List<String> l_descriptions = new ArrayList<>();
+    for (Class<? extends AbstractCommand> l_commandClass : this.COMMAND_CLASS_REGISTRY.values()) {
       try {
-        descriptions.add((String) commandClass.getField("SYNTAX_DESCRIPTION").get(null));
+        l_descriptions.add((String) l_commandClass.getField("SYNTAX_DESCRIPTION").get(null));
       } catch (NoSuchFieldException | IllegalAccessException e) {
         throw new RuntimeException(
             "Failed to retrieve syntax description for "
-                + commandClass.getName()
+                + l_commandClass.getName()
                 + ". Ensure it defines a public static final String SYNTAX_DESCRIPTION.",
             e);
       }
     }
-    Collections.sort(descriptions);
-    return descriptions;
+    Collections.sort(l_descriptions);
+    return l_descriptions;
   }
 }

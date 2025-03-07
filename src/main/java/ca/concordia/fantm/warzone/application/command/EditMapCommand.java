@@ -12,8 +12,8 @@ import ca.concordia.fantm.warzone.infrastructure.DominationFileMapStorage;
 import java.util.List;
 
 /**
- * EditMap command class. A command class that allows the user to edit the map. This commands loads
- * a map from an existing file or creates a new map from scratch if the file does not exist.
+ * A command class that allows the user to edit the map. This commands loads a map from an existing
+ * file or creates a new map from scratch if the file does not exist.
  */
 public class EditMapCommand extends AbstractCommand {
   /**
@@ -31,7 +31,9 @@ public class EditMapCommand extends AbstractCommand {
    */
   public static final String SYNTAX_DESCRIPTION = "editmap <filename>";
 
+  /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
+
   private final MapEditorContext d_mapEditorContext;
   private final MapStorage d_mapStorage;
 

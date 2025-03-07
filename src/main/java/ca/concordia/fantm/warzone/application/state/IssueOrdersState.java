@@ -10,6 +10,7 @@ import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
 import ca.concordia.fantm.warzone.domain.Player;
+import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import java.util.*;
 
 /**
@@ -20,11 +21,16 @@ import java.util.*;
  */
 public class IssueOrdersState extends GameState {
 
+  /** The factory responsible for creating command instances. */
   private final AbstractCommandFactory d_commandFactory;
+
+  /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
-  private final List<Player> d_players;
+
+  /** The cycling iterator of players. */
   private final CyclingIterator<Player> d_playerRoundRobin;
 
+  /** The player */
   private Player d_currentPlayer;
 
   /**
@@ -32,7 +38,7 @@ public class IssueOrdersState extends GameState {
    * context.
    */
   public IssueOrdersState() {
-    this(new IssueOrdersCommandFactory(), GameContext.getInstance());
+    this(new IssueOrdersCommandFactory(), GameContext.getInstance(), GameplayContext.getInstance());
   }
 
   /**
@@ -40,25 +46,17 @@ public class IssueOrdersState extends GameState {
    *
    * @param p_commandFactory the command factory used for processing game commands
    * @param p_gameContext the game context maintaining game state
+   * @param p_gameplayStorage the gameplay storage
    */
-  public IssueOrdersState(AbstractCommandFactory p_commandFactory, GameContext p_gameContext) {
+  public IssueOrdersState(
+      AbstractCommandFactory p_commandFactory,
+      GameContext p_gameContext,
+      GameplayStorage p_gameplayStorage) {
     super();
     this.d_commandFactory = p_commandFactory;
     this.d_gameContext = p_gameContext;
-    this.d_players = getShuffledPlayers();
-    this.d_playerRoundRobin = new CyclingIterator<>(d_players);
+    this.d_playerRoundRobin = new CyclingIterator<>(p_gameplayStorage.getPlayers());
     this.d_currentPlayer = d_playerRoundRobin.next();
-  }
-
-  /**
-   * Returns a shuffled list of players from the gameplay context.
-   *
-   * @return a list of players in random order
-   */
-  private List<Player> getShuffledPlayers() {
-    List<Player> l_players = new ArrayList<>(GameplayContext.getInstance().getPlayers());
-    Collections.shuffle(l_players);
-    return l_players;
   }
 
   /**
@@ -126,12 +124,12 @@ public class IssueOrdersState extends GameState {
   }
 
   /**
-   * Retrieves an unmodifiable collection of players participating in the game.
+   * Retrieves the list of players participating in the game.
    *
-   * @return a collection of players
+   * @return a list of players
    */
-  public Collection<Player> getPlayers() {
-    return Collections.unmodifiableList(d_players);
+  public List<Player> getPlayers() {
+    return d_playerRoundRobin.getOriginalList();
   }
 
   /**

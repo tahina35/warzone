@@ -1,0 +1,75 @@
+@startuml
+' Abstract Factory Pattern with Command Hierarchy
+
+' Abstract Factory and its Concrete Factories
+abstract class AbstractCommandFactory {
+  AbstractCommandFactory(classes: Collection<Class<? extends AbstractCommand>>)
+  + createCommand(p_input: String) : AbstractCommand
+}
+
+class MapEditorCommandFactory
+class LobbyCommandFactory
+class IssueOrdersCommandFactory
+
+AbstractCommandFactory <|-- MapEditorCommandFactory
+AbstractCommandFactory <|-- LobbyCommandFactory
+AbstractCommandFactory <|-- IssueOrdersCommandFactory
+
+note right of AbstractCommandFactory::AbstractCommandFactory
+  Registers the concrete command classes this factory can create.
+end note
+
+note right of AbstractCommandFactory::createCommand
+  Parses input and returns an AbstractCommand instance.
+end note
+
+' Abstract Command and its Concrete Implementation
+abstract class AbstractCommand {
+  AbstractCommand(p_parameters: List<String>, p_options: List<Option>)
+  {abstract} validateParameters(p_parameters: List<String>) : void
+  {abstract} validateOptions(p_options: List<Option>) : void
+  {abstract} + execute(p_currentState: GameState) : GameState
+}
+
+AbstractCommand <|-- GamePlayerCommand
+
+AbstractCommand <|-- EditContinentCommand
+AbstractCommand <|-- EditCountryCommand
+AbstractCommand <|-- EditNeighborCommand
+
+note right of GamePlayerCommand
+  Subclasses implement:
+  - validateParameters() and validateOptions() to enforce command-specific rules.
+  - execute() with tailored behavior.
+end note
+
+class GameplayService {
+  + addPlayer(p_player: Player) : void
+  + removePlayer(p_player: Player) : void
+  + assignCountries() : void
+  + showMap() : void
+}
+
+GamePlayerCommand --> GameplayService
+
+class MapEditorService {
+  + addContinent(p_name: String, p_reinforcementBonus: int) : void
+  + removeContinent(p_name: String) : void <<throws MapEditorException>>
+  + addCountry(p_countryName: String, p_continentName: String) : void
+  + removeCountry(p_name: String) : void
+  + addNeighbor(p_countryName: String, p_neighborName: String) : void
+  + removeNeighbor(p_countryName: String, p_neighborName: String) : void
+}
+
+EditContinentCommand --> MapEditorService
+EditCountryCommand --> MapEditorService
+EditNeighborCommand --> MapEditorService
+
+' Illustrate that the LobbyCommandFactory registers GamePlayerCommand
+LobbyCommandFactory ..> GamePlayerCommand : registers
+
+MapEditorCommandFactory ..> EditContinentCommand : registers
+MapEditorCommandFactory ..> EditCountryCommand : registers
+MapEditorCommandFactory ..> EditNeighborCommand : registers
+
+@enduml

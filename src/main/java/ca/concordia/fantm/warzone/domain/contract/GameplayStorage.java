@@ -2,7 +2,7 @@ package ca.concordia.fantm.warzone.domain.contract;
 
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
-import java.util.Collection;
+import java.util.List;
 
 /**
  * Interface for managing player storage in a gameplay session. This interface provides methods to
@@ -29,7 +29,7 @@ public interface GameplayStorage {
    *
    * @return a collection of players.
    */
-  Collection<Player> getPlayers();
+  List<Player> getPlayers();
 
   /**
    * Checks if a player with the given name has already been added.
@@ -45,4 +45,7 @@ public interface GameplayStorage {
    * @return the active map of the game
    */
   GameMap getGameMap();
+
+  /** Shuffles the player list. */
+  void shufflePlayers();
 }

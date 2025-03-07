@@ -1,6 +1,10 @@
 package ca.concordia.fantm.warzone.domain.order;
 
 import ca.concordia.fantm.warzone.domain.Country;
+import ca.concordia.fantm.warzone.domain.Player;
+import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
+import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
+import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
 
 /**
  * Represents an order to deploy reinforcements to a specific country.
@@ -15,15 +19,39 @@ public class DeployOrder implements Order {
   /** The number of reinforcements to deploy. */
   private final int d_numReinforcements;
 
+  /** owner of Country where reinforcement are to be deployed */
+  private final Player d_player;
+
+  private final ExecuteOrderService d_executeOrderService;
+
   /**
-   * Constructs a new DeployOrder with the specified country and number of reinforcements.
+   * Creates a DeployOrder with a new instance of {@link IssueOrderService}.
    *
-   * @param p_country the country where reinforcements will be deployed.
-   * @param p_numReinforcements the number of reinforcements to deploy.
+   * @param p_player The player issuing the order.
+   * @param p_country The country receiving reinforcements.
+   * @param p_numReinforcements The number of reinforcements to deploy.
    */
-  public DeployOrder(Country p_country, int p_numReinforcements) {
+  public DeployOrder(Player p_player, Country p_country, int p_numReinforcements) {
+    this(p_player, p_country, p_numReinforcements, new ExecuteOrderService());
+  }
+
+  /**
+   * Creates a DeployOrder with a specified {@link IssueOrderService}.
+   *
+   * @param p_player The player issuing the order.
+   * @param p_country The country receiving reinforcements.
+   * @param p_numReinforcements The number of reinforcements to deploy.
+   * @param p_executeOrderService The execute order service handling the deployment.
+   */
+  public DeployOrder(
+      Player p_player,
+      Country p_country,
+      int p_numReinforcements,
+      ExecuteOrderService p_executeOrderService) {
     this.d_country = p_country;
     this.d_numReinforcements = p_numReinforcements;
+    this.d_player = p_player;
+    this.d_executeOrderService = p_executeOrderService;
   }
 
   /**
@@ -49,5 +77,25 @@ public class DeployOrder implements Order {
         + " to ["
         + d_country.getName()
         + "]";
+  }
+
+  /**
+   * Executes the deployment order by calling the {@link IssueOrderService} and returns a formatted
+   * UI message.
+   *
+   * @return A message indicating that the specified player successfully deployed reinforcements.
+   * @throws OrderException If the deployment cannot be executed.
+   */
+  public String execute() throws OrderException {
+    d_executeOrderService.executeDeploy(
+        this.d_player, this.d_country.getName(), this.d_numReinforcements);
+    String l_reinforcementText =
+        (this.d_numReinforcements == 1) ? "reinforcement" : "reinforcements";
+    return String.format(
+        "%s deployed %d %s to [%s].",
+        this.d_player.getName(),
+        this.d_numReinforcements,
+        l_reinforcementText,
+        this.d_country.getName());
   }
 }

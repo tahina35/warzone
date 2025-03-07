@@ -2,12 +2,14 @@ package ca.concordia.fantm.warzone.domain;
 
 import java.util.*;
 
-/** Class representing a country */
+/** Class representing a Country */
 public class Country {
   private final String d_name;
   private final Set<Country> d_neighbors = new LinkedHashSet<>();
   private Continent d_continent;
   private int d_numArmies;
+
+  /** The player */
   private Player d_owner;
 
   /**
@@ -179,6 +181,15 @@ public class Country {
   }
 
   /**
+   * Add a certain number of armies to the country armies
+   *
+   * @param p_armies number of armies
+   */
+  public void addArmies(int p_armies) {
+    d_numArmies += p_armies;
+  }
+
+  /**
    * Generates a summary string for the country.
    *
    * <p>The summary includes the country's name and the number of armies it contains. For example, a
@@ -187,7 +198,12 @@ public class Country {
    * @return a string summarizing the country's name and army count
    */
   public String getSummary() {
-    return "[" + this.d_name + "]" + " (" + d_numArmies + (d_numArmies == 1 ? " army" : " armies)");
+    return "["
+        + this.d_name
+        + "]"
+        + " ("
+        + d_numArmies
+        + (d_numArmies == 1 ? " army)" : " armies)");
   }
 
   /**
