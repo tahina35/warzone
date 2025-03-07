@@ -4,7 +4,7 @@ import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 import ca.concordia.fantm.warzone.domain.order.Order;
 import java.util.*;
 
-/** Class representing a player. */
+/** Class representing a Player. */
 public class Player {
 
   /** The name of the player. */

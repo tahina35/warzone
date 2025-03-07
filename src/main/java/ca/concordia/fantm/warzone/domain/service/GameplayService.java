@@ -110,6 +110,7 @@ public class GameplayService {
     int l_playerIndex = 0;
     int l_numPlayers = l_players.size();
 
+    // assign countries to players
     for (Country l_country : l_allCountries) {
       Player l_player = l_players.get(l_playerIndex);
       l_player.addCountry(l_country);

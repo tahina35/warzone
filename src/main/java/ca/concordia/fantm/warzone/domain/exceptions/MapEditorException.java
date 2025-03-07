@@ -1,6 +1,6 @@
 package ca.concordia.fantm.warzone.domain.exceptions;
 
-/** Custom exception for errors encountered while editing the game map. */
+/** Exception thrown when an error occurs while editing the game map. */
 public class MapEditorException extends Exception {
   /**
    * Constructs a new MapEditorException with the specified detail message.
