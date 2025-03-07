@@ -2,7 +2,7 @@ package ca.concordia.fantm.warzone.domain;
 
 import java.util.*;
 
-/** Class representing a country */
+/** Class representing a Country */
 public class Country {
   private final String d_name;
   private final Set<Country> d_neighbors = new LinkedHashSet<>();

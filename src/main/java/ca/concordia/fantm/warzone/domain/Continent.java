@@ -4,7 +4,7 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
-/** Class representing Continent */
+/** Class representing a Continent */
 public class Continent {
   private final String d_name;
   private final int d_reinforcementBonus;

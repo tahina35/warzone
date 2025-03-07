@@ -10,7 +10,7 @@ import java.io.PrintStream;
 import java.util.Collection;
 import java.util.List;
 
-/** The {@code ConsoleView} class is responsible for rendering the game's output to the console. */
+/** The class responsible for rendering the game's output to the console. */
 public class ConsoleView implements GameView {
 
   /** Output stream for displaying console messages. */
