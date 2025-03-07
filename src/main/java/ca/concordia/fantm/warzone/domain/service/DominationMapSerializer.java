@@ -227,16 +227,16 @@ public class DominationMapSerializer implements MapSerializer {
       int l_continentId = Integer.parseInt(p_values[2]);
       int l_XCoord = (p_values.length > 3) ? Integer.parseInt(p_values[3]) : -1;
       int l_YCoord = (p_values.length > 4) ? Integer.parseInt(p_values[4]) : -1;
-      Country country = new Country(l_name);
-      p_countries.put(l_id, country);
+      Country l_country = new Country(l_name);
+      p_countries.put(l_id, l_country);
       Continent l_continent = p_continents.get(l_continentId);
 
       if (l_continent == null) {
         throw constructMapSerializationException(
             p_currentLineIndex, "Continent with ID " + l_continentId + " does not exist");
       }
-      country.setContinent(l_continent);
-      l_continent.addCountry(country);
+      l_country.setContinent(l_continent);
+      l_continent.addCountry(l_country);
     } catch (ArrayIndexOutOfBoundsException p_arrayIndexOutOfBoundsException) {
       throw constructMapSerializationException(p_currentLineIndex, "Missing value(s)");
     }
@@ -298,7 +298,7 @@ public class DominationMapSerializer implements MapSerializer {
   private void parseFilesEntry(int p_currentLineIndex, String[] p_values)
       throws MapSerializationException {
 
-    String l_picture = "", l_mapImageName = "", card = "", preview = "";
+    String l_picture = "", l_mapImageName = "", l_card = "", l_preview = "";
     if (p_values.length == 2) {
       switch (p_values[0]) {
         case "pic":
@@ -308,10 +308,10 @@ public class DominationMapSerializer implements MapSerializer {
           l_mapImageName = p_values[1];
           break;
         case "crd":
-          card = p_values[1];
+          l_card = p_values[1];
           break;
         case "prv":
-          preview = p_values[1];
+          l_preview = p_values[1];
           break;
         default:
           String l_unexpectedCharacters =

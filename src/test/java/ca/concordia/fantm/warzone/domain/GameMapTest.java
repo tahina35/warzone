@@ -6,15 +6,18 @@ import static org.hamcrest.Matchers.is;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/** Unit tests for the GameMap class. */
 class GameMapTest {
 
   GameMap map;
 
+  /** Initializes an empty GameMap before each test. */
   @BeforeEach
   void setup() {
     map = new GameMap();
   }
 
+  /** Tests whether the getEdgeList method correctly returns the expected map connections. */
   @Test
   void testGetEdgeList() {
     map = createGameMap();
@@ -39,6 +42,7 @@ class GameMapTest {
     assertThat(map.getEdgeList(), is(expected));
   }
 
+  /** Tests whether removing a country updates its neighboring connections correctly. */
   @Test
   void testRemoveCountry_ShouldRemoveCountryAndUpdateNeighbors() {
     map = createGameMap();
@@ -50,6 +54,7 @@ class GameMapTest {
         map.getCountry("Spain").getNeighbors().contains(map.getCountry("France")), is(false));
   }
 
+  /** Tests whether attempting to remove a nonexistent country returns false. */
   @Test
   void testRemoveCountry_ShouldReturnFalseWhenCountryNotFound() {
     map = createGameMap();
@@ -58,6 +63,7 @@ class GameMapTest {
     assertThat(removed, is(false));
   }
 
+  /** Tests whether removing a continent also removes all its associated countries. */
   @Test
   void testRemoveContinent_ShouldRemoveContinentAndAllCountries() {
     map = createGameMap();
@@ -69,6 +75,7 @@ class GameMapTest {
     assertThat(map.getCountry("Spain"), is((Country) null));
   }
 
+  /** Tests whether attempting to remove a nonexistent continent returns false. */
   @Test
   void testRemoveContinent_ShouldReturnFalseWhenContinentNotFound() {
     map = createGameMap();
@@ -77,6 +84,11 @@ class GameMapTest {
     assertThat(removed, is(false));
   }
 
+  /**
+   * Creates a sample GameMap with predefined continents and countries.
+   *
+   * @return A populated GameMap instance.
+   */
   private static GameMap createGameMap() {
     Continent l_northAmerica = new Continent("North_America", 5);
 

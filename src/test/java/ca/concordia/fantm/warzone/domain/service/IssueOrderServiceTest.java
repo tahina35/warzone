@@ -37,12 +37,19 @@ import org.mockito.quality.Strictness;
 @MockitoSettings(strictness = Strictness.STRICT_STUBS)
 public class IssueOrderServiceTest {
 
+  /** Default constructor for IssueOrderServiceTest. */
+  public IssueOrderServiceTest() {}
+
+  /** Mocked instance of {@link GameplayStorage}. */
   @Mock private GameplayStorage d_gameplayStorage;
 
+  /** Mocked instance of {@link GameMap}. */
   @Mock private GameMap d_gameMap;
 
+  /** Mocked instance of {@link Country}. */
   @Mock private Country d_country;
 
+  /** The instance of {@link IssueOrderService}. */
   private IssueOrderService d_issueOrderService;
 
   /**

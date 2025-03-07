@@ -8,6 +8,8 @@ public class Country {
   private final Set<Country> d_neighbors = new LinkedHashSet<>();
   private Continent d_continent;
   private int d_numArmies;
+
+  /** The player */
   private Player d_owner;
 
   /**

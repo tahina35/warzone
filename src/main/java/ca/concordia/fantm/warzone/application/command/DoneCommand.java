@@ -6,8 +6,8 @@ import ca.concordia.fantm.warzone.application.state.IssueOrdersState;
 import java.util.List;
 
 /**
- * Represents the "done" command used to signal the end of the current player's turn and to progress
- * the game state accordingly.
+ * Command class used to signal the end of the current player's turn and to progress the game state
+ * accordingly.
  *
  * <p>This command is identified by the {@link #COMMAND_NAME} field, which is utilized via
  * reflection by the {@link AbstractCommandFactory} during command registration.

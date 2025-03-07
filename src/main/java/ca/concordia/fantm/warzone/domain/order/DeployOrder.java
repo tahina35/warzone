@@ -89,12 +89,13 @@ public class DeployOrder implements Order {
   public String execute() throws OrderException {
     d_executeOrderService.executeDeploy(
         this.d_player, this.d_country.getName(), this.d_numReinforcements);
-    String reinforcementText = (this.d_numReinforcements == 1) ? "reinforcement" : "reinforcements";
+    String l_reinforcementText =
+        (this.d_numReinforcements == 1) ? "reinforcement" : "reinforcements";
     return String.format(
         "%s deployed %d %s to [%s].",
         this.d_player.getName(),
         this.d_numReinforcements,
-        reinforcementText,
+        l_reinforcementText,
         this.d_country.getName());
   }
 }

@@ -21,10 +21,16 @@ import java.util.*;
  */
 public class IssueOrdersState extends GameState {
 
+  /** The factory responsible for creating command instances. */
   private final AbstractCommandFactory d_commandFactory;
+
+  /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
+
+  /** The cycling iterator of players. */
   private final CyclingIterator<Player> d_playerRoundRobin;
 
+  /** The player */
   private Player d_currentPlayer;
 
   /**

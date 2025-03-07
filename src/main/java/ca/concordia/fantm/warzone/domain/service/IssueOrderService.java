@@ -16,6 +16,7 @@ import ca.concordia.fantm.warzone.domain.order.DeployOrder;
  */
 public class IssueOrderService {
 
+  /** The abstraction for managing player storage in a gameplay session */
   private final GameplayStorage d_gameplayStorage;
 
   /**

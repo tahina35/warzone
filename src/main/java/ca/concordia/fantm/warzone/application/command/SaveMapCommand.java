@@ -22,7 +22,9 @@ public class SaveMapCommand extends AbstractCommand {
   /** The syntax description for this command. */
   public static final String SYNTAX_DESCRIPTION = "savemap <filename>";
 
+  /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
+
   private final MapStorage d_mapStorage;
   private final ValidateMapService d_validateMapService;
 

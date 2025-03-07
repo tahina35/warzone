@@ -70,7 +70,7 @@ public class GameplayContext implements GameplayStorage {
    * @param p_playerName the name of the player to remove
    */
   public void removePlayer(String p_playerName) {
-    d_players.removeIf(player -> player.getName().equals(p_playerName));
+    d_players.removeIf(l_player -> l_player.getName().equals(p_playerName));
   }
 
   /**

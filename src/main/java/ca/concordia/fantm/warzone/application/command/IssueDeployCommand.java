@@ -35,7 +35,11 @@ public class IssueDeployCommand extends AbstractCommand implements PlayerCommand
   public static final String SYNTAX_DESCRIPTION = "deploy <country_name> <num_reinforcements>";
 
   private final IssueOrderService d_issueOrderService;
+
+  /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
+
+  /** The player */
   private Player d_player;
 
   /**

@@ -131,7 +131,7 @@ public class GameplayService {
     Set<Pair> l_crossEdge = new HashSet<>();
     List<Continent> l_sortedContinents = new ArrayList<>(l_gamemap.getContinents());
     Collections.sort(
-        l_sortedContinents, Comparator.comparing(Continent -> Continent.getContinentName()));
+        l_sortedContinents, Comparator.comparing(l_continent -> l_continent.getContinentName()));
     for (Continent l_continent : l_sortedContinents) { // go through all continent
       Set<Pair> l_contEdge = new HashSet<>();
       l_builder.append("<" + l_continent.getContinentName() + ">:\n");
@@ -161,7 +161,7 @@ public class GameplayService {
     }
     if (!l_crossEdge.isEmpty()) { // if cross continent edge not empty append it to the string
       List<Pair> l_sortedCrossEdge = new ArrayList<>(l_crossEdge);
-      Collections.sort(l_sortedCrossEdge, Comparator.comparing(Pair -> Pair.toString()));
+      Collections.sort(l_sortedCrossEdge, Comparator.comparing(l_pair -> l_pair.toString()));
       l_builder.append("Cross-Continent:\n");
       for (Pair l_pair : l_sortedCrossEdge) {
         String l_xOwner =

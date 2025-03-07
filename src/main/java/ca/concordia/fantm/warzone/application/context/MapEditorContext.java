@@ -3,8 +3,8 @@ package ca.concordia.fantm.warzone.application.context;
 import ca.concordia.fantm.warzone.domain.GameMap;
 
 /**
- * Singleton class representing the map editor context. This class manages map editor state
- * throughout the game session.
+ * Singleton class representing the map editor context which manages map editor state throughout the
+ * game session.
  */
 public class MapEditorContext {
 

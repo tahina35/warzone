@@ -15,86 +15,86 @@ import org.junit.jupiter.api.Test;
  */
 class ValidateMapServiceTest {
 
-  private ValidateMapService validateMapService;
-  private GameMap gameMap;
+  private ValidateMapService d_validateMapService;
+  private GameMap d_gameMap;
 
   /** Initializes the test setup before each test case. */
   @BeforeEach
   void setUp() {
-    validateMapService = new ValidateMapService();
-    gameMap = new GameMap();
+    d_validateMapService = new ValidateMapService();
+    d_gameMap = new GameMap();
   }
 
   /** Tests that a valid map with properly connected countries does not throw an exception. */
   @Test
   void testValidMap() {
-    Country country1 = new Country("C1");
-    Country country2 = new Country("C2");
-    Country country3 = new Country("C3");
-    Country country4 = new Country("C4");
-    Country country5 = new Country("C5");
+    Country l_country1 = new Country("C1");
+    Country l_country2 = new Country("C2");
+    Country l_country3 = new Country("C3");
+    Country l_country4 = new Country("C4");
+    Country l_country5 = new Country("C5");
 
-    country1.addNeighbor(country2);
-    country2.addNeighbor(country1);
-    country2.addNeighbor(country3);
-    country3.addNeighbor(country2);
-    country3.addNeighbor(country4);
-    country4.addNeighbor(country3);
-    country4.addNeighbor(country5);
-    country5.addNeighbor(country4);
+    l_country1.addNeighbor(l_country2);
+    l_country2.addNeighbor(l_country1);
+    l_country2.addNeighbor(l_country3);
+    l_country3.addNeighbor(l_country2);
+    l_country3.addNeighbor(l_country4);
+    l_country4.addNeighbor(l_country3);
+    l_country4.addNeighbor(l_country5);
+    l_country5.addNeighbor(l_country4);
 
-    Continent continent = new Continent("Continent1", 5);
-    continent.addCountry(country1);
-    continent.addCountry(country2);
-    continent.addCountry(country3);
-    continent.addCountry(country4);
-    continent.addCountry(country5);
+    Continent l_continent = new Continent("Continent1", 5);
+    l_continent.addCountry(l_country1);
+    l_continent.addCountry(l_country2);
+    l_continent.addCountry(l_country3);
+    l_continent.addCountry(l_country4);
+    l_continent.addCountry(l_country5);
 
-    gameMap.addContinent(continent);
+    d_gameMap.addContinent(l_continent);
 
     assertDoesNotThrow(
-        () -> validateMapService.validate(gameMap), "Valid map should not throw an exception.");
+        () -> d_validateMapService.validate(d_gameMap), "Valid map should not throw an exception.");
   }
 
   /** Tests that a map with disconnected countries within the same continent throws an exception. */
   @Test
   void testDisconnectedMap() {
-    Country country1 = new Country("C1");
-    Country country2 = new Country("C2");
+    Country l_country1 = new Country("C1");
+    Country l_country2 = new Country("C2");
 
-    Continent continent = new Continent("Continent1", 5);
-    continent.addCountry(country1);
-    continent.addCountry(country2);
-    gameMap.addContinent(continent);
+    Continent l_continent = new Continent("Continent1", 5);
+    l_continent.addCountry(l_country1);
+    l_continent.addCountry(l_country2);
+    d_gameMap.addContinent(l_continent);
 
-    assertThrows(InvalidMapException.class, () -> validateMapService.validate(gameMap));
+    assertThrows(InvalidMapException.class, () -> d_validateMapService.validate(d_gameMap));
   }
 
   /** Tests that a map with fewer than two countries in a continent throws an exception. */
   @Test
   void testMapWithTooFewCountries() {
-    Country country1 = new Country("C1");
+    Country l_country1 = new Country("C1");
 
-    Continent continent = new Continent("Continent1", 5);
-    continent.addCountry(country1);
-    gameMap.addContinent(continent);
+    Continent l_continent = new Continent("Continent1", 5);
+    l_continent.addCountry(l_country1);
+    d_gameMap.addContinent(l_continent);
 
-    assertThrows(InvalidMapException.class, () -> validateMapService.validate(gameMap));
+    assertThrows(InvalidMapException.class, () -> d_validateMapService.validate(d_gameMap));
   }
 
   /** Tests that a map with an empty continent (no countries) throws an exception. */
   @Test
   void testMapWithEmptyContinent() {
-    Continent emptyContinent = new Continent("EmptyContinent", 5);
-    gameMap.addContinent(emptyContinent);
+    Continent l_emptyContinent = new Continent("EmptyContinent", 5);
+    d_gameMap.addContinent(l_emptyContinent);
 
-    assertThrows(InvalidMapException.class, () -> validateMapService.validate(gameMap));
+    assertThrows(InvalidMapException.class, () -> d_validateMapService.validate(d_gameMap));
   }
 
   /** Tests that a completely empty map with no continents throws an exception. */
   @Test
   void testCompletelyEmptyMap() {
-    assertThrows(InvalidMapException.class, () -> validateMapService.validate(gameMap));
+    assertThrows(InvalidMapException.class, () -> d_validateMapService.validate(d_gameMap));
   }
 
   /**
@@ -103,31 +103,31 @@ class ValidateMapServiceTest {
    */
   @Test
   void testContinentNotInternallyConnected() {
-    Country country1 = new Country("C1");
-    Country country2 = new Country("C2");
-    Country country3 = new Country("C3");
-    Country country4 = new Country("C4");
+    Country l_country1 = new Country("C1");
+    Country l_country2 = new Country("C2");
+    Country l_country3 = new Country("C3");
+    Country l_country4 = new Country("C4");
 
-    country1.addNeighbor(country2);
-    country2.addNeighbor(country1);
-    country2.addNeighbor(country3);
-    country3.addNeighbor(country2);
+    l_country1.addNeighbor(l_country2);
+    l_country2.addNeighbor(l_country1);
+    l_country2.addNeighbor(l_country3);
+    l_country3.addNeighbor(l_country2);
 
-    Continent continent1 = new Continent("Continent1", 5);
-    continent1.addCountry(country1);
-    continent1.addCountry(country2);
-    continent1.addCountry(country3);
-    continent1.addCountry(country4); // country4 is in the same continent but disconnected
+    Continent l_continent1 = new Continent("Continent1", 5);
+    l_continent1.addCountry(l_country1);
+    l_continent1.addCountry(l_country2);
+    l_continent1.addCountry(l_country3);
+    l_continent1.addCountry(l_country4); // country4 is in the same continent but disconnected
 
-    Continent continent2 = new Continent("Continent2", 5);
-    Country country5 = new Country("C5");
-    country5.addNeighbor(country1);
-    country5.addNeighbor(country4);
-    continent2.addCountry(country5);
+    Continent l_continent2 = new Continent("Continent2", 5);
+    Country l_country5 = new Country("C5");
+    l_country5.addNeighbor(l_country1);
+    l_country5.addNeighbor(l_country4);
+    l_continent2.addCountry(l_country5);
 
-    gameMap.addContinent(continent1);
-    gameMap.addContinent(continent2);
+    d_gameMap.addContinent(l_continent1);
+    d_gameMap.addContinent(l_continent2);
 
-    assertThrows(InvalidMapException.class, () -> validateMapService.validate(gameMap));
+    assertThrows(InvalidMapException.class, () -> d_validateMapService.validate(d_gameMap));
   }
 }

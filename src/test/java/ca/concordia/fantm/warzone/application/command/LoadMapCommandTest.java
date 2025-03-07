@@ -22,16 +22,32 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+/**
+ * Unit test class for {@link LoadMapCommand}. It verifies the behavior of the LoadMapCommand,
+ * including validation, exception handling, and interactions with dependencies such as {@link
+ * MapStorage} and {@link ValidateMapService}.
+ */
 @ExtendWith(MockitoExtension.class)
 class LoadMapCommandTest {
-
+  /** Mocked instance of {@link MapStorage}. */
   @Mock private MapStorage d_mapStorageMock;
+
+  /** Mocked instance of {@link GameContext}. */
   @Mock private GameContext d_gameContextMock;
+
+  /** The instance of gameplay context, which holds the current game map state. */
   @Mock private GameplayContext d_gameplayContextMock;
+
+  /** Mocked instance of {@link ValidateMapService}. */
   @Mock private ValidateMapService d_validateMapServiceMock;
 
+  /** An instance of {@link LoadMapCommand}. */
   private LoadMapCommand d_loadMapCommand;
 
+  /**
+   * Sets up the test environment before each test case execution. Initializes {@link
+   * LoadMapCommand} with mock dependencies.
+   */
   @BeforeEach
   void setUp() {
     d_loadMapCommand =
@@ -44,6 +60,10 @@ class LoadMapCommandTest {
             d_validateMapServiceMock);
   }
 
+  /**
+   * Tests the constructor of {@link LoadMapCommand} with valid parameters. Ensures that no
+   * exceptions are thrown.
+   */
   @Test
   void testConstructor_ValidCommand() {
     assertDoesNotThrow(
@@ -57,6 +77,10 @@ class LoadMapCommandTest {
                 d_validateMapServiceMock));
   }
 
+  /**
+   * Tests the constructor of {@link LoadMapCommand} when provided with invalid parameters. Expects
+   * an {@link IllegalArgumentException} to be thrown.
+   */
   @Test
   void testConstructor_InvalidParameters() {
     assertThrows(
@@ -71,6 +95,10 @@ class LoadMapCommandTest {
                 d_validateMapServiceMock));
   }
 
+  /**
+   * Tests the constructor of {@link LoadMapCommand} when invalid options are provided. Expects an
+   * {@link IllegalArgumentException} to be thrown.
+   */
   @Test
   void testConstructor_InvalidOptions() {
     assertThrows(
@@ -85,6 +113,14 @@ class LoadMapCommandTest {
                 d_validateMapServiceMock));
   }
 
+  /**
+   * Tests the {@link LoadMapCommand#execute(GameState)} method with a successful map load. Ensures
+   * that the map is loaded, validated, and assigned correctly, and that the game state transitions
+   * to {@link LobbyState}.
+   *
+   * @throws MapStorageException if there is an issue loading the map
+   * @throws InvalidMapException if the map fails validation
+   */
   @Test
   void testExecute_SuccessfulMapLoad() throws MapStorageException, InvalidMapException {
     GameMap l_gameMapMock = mock(GameMap.class);
@@ -99,6 +135,12 @@ class LoadMapCommandTest {
     assertThat(l_newState, instanceOf(LobbyState.class));
   }
 
+  /**
+   * Tests the {@link LoadMapCommand#execute(GameState)} method when a {@link MapStorageException}
+   * occurs. Ensures that the current game state remains unchanged in case of an error.
+   *
+   * @throws MapStorageException if the map fails to load
+   */
   @Test
   void testExecute_MapStorageException() throws MapStorageException {
     when(d_mapStorageMock.load("world.map"))

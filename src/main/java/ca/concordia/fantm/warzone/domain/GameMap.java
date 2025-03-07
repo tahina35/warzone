@@ -5,6 +5,10 @@ import java.util.*;
 /** Class representing the game map. It contains continents which themselves contain countries. */
 public class GameMap {
 
+  /**
+   * A set containing the continents in the system. Uses a {@link LinkedHashSet} to maintain
+   * insertion order.
+   */
   private final Set<Continent> d_continents = new LinkedHashSet<>();
 
   /** Instantiates a new GameMap */
@@ -29,17 +33,17 @@ public class GameMap {
    */
   @Override
   public String toString() {
-    StringBuilder continentNames = new StringBuilder();
+    StringBuilder l_continentNames = new StringBuilder();
 
     for (Continent l_continent : d_continents) {
-      continentNames.append(l_continent.getName()).append(", ");
+      l_continentNames.append(l_continent.getName()).append(", ");
     }
 
     if (!d_continents.isEmpty()) {
-      continentNames.setLength(continentNames.length() - 2); // Remove trailing comma and space
+      l_continentNames.setLength(l_continentNames.length() - 2); // Remove trailing comma and space
     }
 
-    return "GameMap{continents=[" + continentNames + "]}";
+    return "GameMap{continents=[" + l_continentNames + "]}";
   }
 
   /**
@@ -51,9 +55,9 @@ public class GameMap {
    *     was not found.
    */
   public boolean removeContinent(String p_name) {
-    Iterator<Continent> iterator = d_continents.iterator();
-    while (iterator.hasNext()) {
-      Continent l_continent = iterator.next();
+    Iterator<Continent> l_iterator = d_continents.iterator();
+    while (l_iterator.hasNext()) {
+      Continent l_continent = l_iterator.next();
       if (l_continent.getName().equals(p_name)) {
         // Make a copy of the countries list before iterating
         Set<Country> l_countriesCopy = new HashSet<>(l_continent.getCountries());
@@ -63,7 +67,7 @@ public class GameMap {
           removeCountry(country.getName());
         }
 
-        iterator.remove(); // Now it's safe to remove the continent itself
+        l_iterator.remove(); // Now it's safe to remove the continent itself
         return true;
       }
     }
@@ -163,13 +167,13 @@ public class GameMap {
       for (Pair l_pair : l_sortedCrossEdge) {
         l_builder.append(
             "["
-                + l_pair.x.getName()
+                + l_pair.d_x.getName()
                 + "] <"
-                + l_pair.x.getContinent().getName()
+                + l_pair.d_x.getContinent().getName()
                 + "> -- ["
-                + l_pair.y.getName()
+                + l_pair.d_y.getName()
                 + "] <"
-                + l_pair.y.getContinent().getName()
+                + l_pair.d_y.getContinent().getName()
                 + ">\n");
       }
     }
@@ -183,22 +187,22 @@ public class GameMap {
 
   /** class pair representing a pair of country (x,y) */
   public static class Pair {
-    private Country x;
-    private Country y;
+    private Country d_x;
+    private Country d_y;
 
     /**
      * custom constructor, ensure that the country with the 'smaller' name is first
      *
-     * @param x country
-     * @param y country
+     * @param p_x country
+     * @param p_y country
      */
-    public Pair(Country x, Country y) {
-      if (x.getName().compareTo(y.getName()) < 0) {
-        this.x = x;
-        this.y = y;
+    public Pair(Country p_x, Country p_y) {
+      if (p_x.getName().compareTo(p_y.getName()) < 0) {
+        this.d_x = p_x;
+        this.d_y = p_y;
       } else {
-        this.x = y;
-        this.y = x;
+        this.d_x = p_y;
+        this.d_y = p_x;
       }
     }
 
@@ -216,7 +220,7 @@ public class GameMap {
         return false;
       }
       Pair l_other = (Pair) d_other;
-      return this.x.equals(l_other.x) && this.y.equals(l_other.y);
+      return this.d_x.equals(l_other.d_x) && this.d_y.equals(l_other.d_y);
     }
 
     /**
@@ -226,7 +230,7 @@ public class GameMap {
      */
     @Override
     public int hashCode() {
-      return Objects.hash(x.hashCode() * y.hashCode());
+      return Objects.hash(d_x.hashCode() * d_y.hashCode());
     }
 
     /**
@@ -235,7 +239,7 @@ public class GameMap {
      * @return String
      */
     public String toString() {
-      return "[" + x.getName() + "]" + " -- [" + y.getName() + "]\n";
+      return "[" + d_x.getName() + "]" + " -- [" + d_y.getName() + "]\n";
     }
 
     /**
@@ -244,20 +248,20 @@ public class GameMap {
      * @return string
      */
     public String getEdge() {
-      String l_xOwner = x.getOwner() == null ? "None" : x.getOwner().getName();
-      String l_yOwner = y.getOwner() == null ? "None" : y.getOwner().getName();
+      String l_xOwner = d_x.getOwner() == null ? "None" : d_x.getOwner().getName();
+      String l_yOwner = d_y.getOwner() == null ? "None" : d_y.getOwner().getName();
       return "["
-          + x.getName()
+          + d_x.getName()
           + "] ("
           + l_xOwner
           + ", "
-          + x.getNumArmies()
+          + d_x.getNumArmies()
           + ") -- ["
-          + y.getName()
+          + d_y.getName()
           + "] ("
           + l_yOwner
           + ", "
-          + y.getNumArmies()
+          + d_y.getNumArmies()
           + ")\n";
     }
 
@@ -267,7 +271,7 @@ public class GameMap {
      * @return first country
      */
     public Country getx() {
-      return this.x;
+      return this.d_x;
     }
 
     /**
@@ -276,7 +280,7 @@ public class GameMap {
      * @return second country
      */
     public Country gety() {
-      return this.y;
+      return this.d_y;
     }
   }
 

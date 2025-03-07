@@ -58,20 +58,20 @@ public class ExecuteOrderService {
     Country l_country = d_gameplayStorage.getGameMap().getCountry(p_countryName);
 
     // Determine singular vs. plural.
-    String reinforcementWord = (p_numReinforcements == 1) ? "reinforcement" : "reinforcements";
+    String l_reinforcementWord = (p_numReinforcements == 1) ? "reinforcement" : "reinforcements";
 
     if (l_country == null) {
       throw new OrderException(
           String.format(
               "%s failed to deploy %d %s to [%s]: Country not found.",
-              p_player.getName(), p_numReinforcements, reinforcementWord, p_countryName));
+              p_player.getName(), p_numReinforcements, l_reinforcementWord, p_countryName));
     }
 
     if (!l_country.getOwner().equals(p_player)) {
       throw new OrderException(
           String.format(
               "%s failed to deploy %d %s to [%s]: Player does not own the country.",
-              p_player.getName(), p_numReinforcements, reinforcementWord, p_countryName));
+              p_player.getName(), p_numReinforcements, l_reinforcementWord, p_countryName));
     }
 
     if (p_numReinforcements > p_player.getReinforcements()) {
@@ -80,7 +80,7 @@ public class ExecuteOrderService {
               "%s failed to deploy %d %s to [%s]: Insufficient reinforcements (requested: %d, available: %d).",
               p_player.getName(),
               p_numReinforcements,
-              reinforcementWord,
+              l_reinforcementWord,
               p_countryName,
               p_numReinforcements,
               p_player.getReinforcements()));
@@ -88,7 +88,7 @@ public class ExecuteOrderService {
 
     // Introduce a random failure event with a 20% chance.
     if (d_random.nextDouble() < 0.2) {
-      String[] randomReasons = {
+      String[] l_randomReasons = {
         "A rogue diplomat accidentally spilled tea on the deployment plans",
         "An eccentric envoy got hopelessly lost in the palace corridors",
         "The troops were delayed by an impromptu dance-off at the barracks",
@@ -102,15 +102,15 @@ public class ExecuteOrderService {
         "The enemy's counterintelligence pulled off a hilarious prank",
         "A band of singing bards distracted the troops"
       };
-      int idx = (int) (Math.random() * randomReasons.length);
+      int idx = (int) (Math.random() * l_randomReasons.length);
       throw new OrderException(
           String.format(
               "%s failed to deploy %d %s to [%s]: %s.",
               p_player.getName(),
               p_numReinforcements,
-              reinforcementWord,
+              l_reinforcementWord,
               p_countryName,
-              randomReasons[idx]));
+              l_randomReasons[idx]));
     }
 
     l_country.addArmies(p_numReinforcements);

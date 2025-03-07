@@ -19,17 +19,32 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+/**
+ * Unit test class for {@link SaveMapCommand}. Tests the behavior of the SaveMapCommand, ensuring
+ * that maps are saved correctly, exceptions are handled properly, and interactions with
+ * dependencies like {@link MapStorage} and {@link GameContext} work as expected.
+ */
 @ExtendWith(MockitoExtension.class)
 public class SaveMapCommandTest {
 
+  /** Default constructor for SaveMapCommandTest. */
+  public SaveMapCommandTest() {}
+
+  /** Mocked instance of {@link MapStorage}. */
   @Mock private MapStorage d_mapStorageMock;
 
+  /** Mocked instance of {@link GameContext}. */
   @Mock private GameContext d_gameContextMock;
 
+  /** Mocked instance of {@link ValidateMapService}. */
   @Mock private ValidateMapService d_validateMapServiceMock;
 
   private SaveMapCommand d_saveMapCommand;
 
+  /**
+   * Sets up the test environment before each test execution. Initializes {@link SaveMapCommand}
+   * with mock dependencies.
+   */
   @BeforeEach
   void setUp() {
     d_saveMapCommand =
@@ -41,6 +56,10 @@ public class SaveMapCommandTest {
             d_validateMapServiceMock);
   }
 
+  /**
+   * Tests the constructor of {@link SaveMapCommand} with valid parameters. Ensures that no
+   * exceptions are thrown during initialization.
+   */
   @Test
   void testConstructor_ValidCommand() {
     assertDoesNotThrow(
@@ -53,6 +72,10 @@ public class SaveMapCommandTest {
                 d_validateMapServiceMock));
   }
 
+  /**
+   * Tests the constructor of {@link SaveMapCommand} when invalid parameters are provided. Expects
+   * an {@link IllegalArgumentException} to be thrown.
+   */
   @Test
   void testConstructor_InvalidParameters() {
     assertThrows(
@@ -66,6 +89,10 @@ public class SaveMapCommandTest {
                 d_validateMapServiceMock));
   }
 
+  /**
+   * Tests the constructor of {@link SaveMapCommand} when invalid options are provided. Expects an
+   * {@link IllegalArgumentException} to be thrown.
+   */
   @Test
   void testConstructor_InvalidOptions() {
     assertThrows(
@@ -79,6 +106,13 @@ public class SaveMapCommandTest {
                 d_validateMapServiceMock));
   }
 
+  /**
+   * Tests the {@link SaveMapCommand#execute(GameState)} method when the map is saved successfully.
+   * Ensures that the map is saved, a success message is added, and the game state remains
+   * unchanged.
+   *
+   * @throws MapStorageException if there is an issue saving the map
+   */
   @Test
   void testExecute_SuccessfulMapSave() throws MapStorageException {
     GameState l_currentState = mock(GameState.class);
@@ -89,6 +123,12 @@ public class SaveMapCommandTest {
     assertThat(l_newState, sameInstance(l_currentState));
   }
 
+  /**
+   * Tests the {@link SaveMapCommand#execute(GameState)} method when a {@link MapStorageException}
+   * occurs. Ensures that an error message is logged and the game state remains unchanged.
+   *
+   * @throws MapStorageException if saving the map fails
+   */
   @Test
   void testExecute_MapStorageException() throws MapStorageException {
     doThrow(new MapStorageException("Failed to save map."))

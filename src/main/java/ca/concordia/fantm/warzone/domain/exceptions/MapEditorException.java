@@ -5,9 +5,9 @@ public class MapEditorException extends Exception {
   /**
    * Constructs a new MapEditorException with the specified detail message.
    *
-   * @param message The error message.
+   * @param p_message The error message.
    */
-  public MapEditorException(String message) {
-    super(message);
+  public MapEditorException(String p_message) {
+    super(p_message);
   }
 }

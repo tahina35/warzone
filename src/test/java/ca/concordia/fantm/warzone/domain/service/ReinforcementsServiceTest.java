@@ -18,7 +18,17 @@ import org.junit.jupiter.api.Test;
  * reinforcement assignment, not the exact output messages.
  */
 public class ReinforcementsServiceTest {
+
+  /** Default constructor for ReinforcementsServiceTest. */
+  public ReinforcementsServiceTest() {}
+
+  /** The instance of {@link GameplayStorage} for managing player storage in a gameplay session. */
   private GameplayStorage gameplayStorage;
+
+  /**
+   * The instance of {@link ReinforcementsService} responsible for managing the assignment of
+   * reinforcements to players based on the number of owned countries and continents.
+   */
   private ReinforcementsService reinforcementsService;
 
   /** Sets up the test environment before each test case. */

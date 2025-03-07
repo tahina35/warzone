@@ -38,8 +38,17 @@ public class LoadMapCommand extends AbstractCommand {
   public static final String SYNTAX_DESCRIPTION = "loadmap <filename>";
 
   private final MapStorage d_mapStorage;
+
+  /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
+
+  /** The instance of gameplay context, which holds the current game map state. */
   private final GameplayContext d_gameplayContext;
+
+  /**
+   * Instance of {@link ValidateMapService} that is responsible for validating the integrity of a
+   * {@link GameMap}..
+   */
   private final ValidateMapService d_validateMapService;
 
   /**
@@ -67,24 +76,24 @@ public class LoadMapCommand extends AbstractCommand {
    * @param p_parameters The list of parameters for the command.
    * @param p_options The list of options for the command.
    * @param dMapLoader The {@link MapStorage} used to load maps.
-   * @param d_gameContext The {@link GameContext} managing game state.
-   * @param d_gameplayContext The {@link GameplayContext} managing gameplay state.
-   * @param d_validateMapService The {@link ValidateMapService} used to validate the map.
+   * @param p_gameContext The {@link GameContext} managing game state.
+   * @param p_gameplayContext The {@link GameplayContext} managing gameplay state.
+   * @param p_validateMapService The {@link ValidateMapService} used to validate the map.
    * @throws IllegalArgumentException If the parameters or options are invalid.
    */
   public LoadMapCommand(
       List<String> p_parameters,
       List<Option> p_options,
       MapStorage dMapLoader,
-      GameContext d_gameContext,
-      GameplayContext d_gameplayContext,
-      ValidateMapService d_validateMapService)
+      GameContext p_gameContext,
+      GameplayContext p_gameplayContext,
+      ValidateMapService p_validateMapService)
       throws IllegalArgumentException {
     super(p_parameters, p_options);
     d_mapStorage = dMapLoader;
-    this.d_gameContext = d_gameContext;
-    this.d_gameplayContext = d_gameplayContext;
-    this.d_validateMapService = d_validateMapService;
+    this.d_gameContext = p_gameContext;
+    this.d_gameplayContext = p_gameplayContext;
+    this.d_validateMapService = p_validateMapService;
   }
 
   /**

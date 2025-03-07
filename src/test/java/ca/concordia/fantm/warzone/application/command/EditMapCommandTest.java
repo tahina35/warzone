@@ -21,10 +21,21 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+/**
+ * Unit tests for validating the functionality of the {@link EditMapCommand} class.
+ *
+ * <p>This test suite verifies that the constructor performs proper validation on the input
+ * parameters and options. It ensures that any invalid inputs result in an appropriate {@link
+ * IllegalArgumentException}.
+ */
 @ExtendWith(MockitoExtension.class)
 public class EditMapCommandTest {
+  /** Default constructor for EditMapCommandTest. */
+  public EditMapCommandTest() {}
+
   @Mock private MapStorage d_mapStorageMock;
 
+  /** Mocked instance of {@link GameContext}. */
   @Mock private GameContext d_gameContextMock;
 
   @Mock private MapEditorContext d_mapEditorContextMock;

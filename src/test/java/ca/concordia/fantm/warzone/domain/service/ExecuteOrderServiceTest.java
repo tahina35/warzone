@@ -19,8 +19,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 /** Unit tests for {@link ExecuteOrderService}'s {@code executeDeploy} method. */
 @ExtendWith(MockitoExtension.class)
 public class ExecuteOrderServiceTest {
+  /** Default constructor for ExecuteOrderServiceTest. */
+  public ExecuteOrderServiceTest() {}
 
+  /** Mocked instance of {@link GameplayStorage}. */
   @Mock private GameplayStorage d_gameplayStorage;
+
+  /** Mocked instance of {@link GameMap}. */
   @Mock private GameMap d_gameMap;
 
   private ExecuteOrderService d_executeOrderService;
@@ -39,6 +44,7 @@ public class ExecuteOrderServiceTest {
     }
   }
 
+  /** Sets up test dependencies before each test case. */
   @BeforeEach
   public void setUp() {
     // Use a StubRandom that returns 0.5 to avoid triggering random failure.
@@ -49,6 +55,9 @@ public class ExecuteOrderServiceTest {
   /**
    * Tests a successful deployment where the country exists, is owned by the player, and the player
    * has sufficient reinforcements.
+   *
+   * @throws OrderException if the country doesn't exist, the player doesn't own it, or if
+   *     reinforcements are insufficient
    */
   @Test
   public void testExecuteDeploySuccess() throws OrderException {

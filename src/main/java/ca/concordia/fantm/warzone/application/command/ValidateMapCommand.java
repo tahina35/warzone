@@ -10,7 +10,7 @@ import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
 import java.util.List;
 
 /**
- * Command for validating the current game map.
+ * Command class for validating the current game map.
  *
  * <p>The {@code ValidateMapCommand} checks the integrity of the game map stored in {@link
  * MapEditorContext}. It verifies that the map is connected, has a minimum number of countries, and

@@ -3,7 +3,7 @@ package ca.concordia.fantm.warzone.application.command;
 import ca.concordia.fantm.warzone.domain.Player;
 
 /**
- * Represents a command that is associated with a specific player.
+ * Represents a command interface that is associated with a specific player.
  *
  * <p>Implementations of this interface provide a mechanism to set the player context for commands
  * that require player-specific information.

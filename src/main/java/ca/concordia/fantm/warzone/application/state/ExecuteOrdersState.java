@@ -19,7 +19,9 @@ import java.util.List;
  */
 public class ExecuteOrdersState extends GameState {
 
+  /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
+
   private final CyclingIterator<Player> d_playerRoundRobin;
 
   /** Constructs an ExecuteOrdersState using the default dependencies. */
@@ -76,12 +78,12 @@ public class ExecuteOrdersState extends GameState {
 
     for (Order l_order : l_orders) {
       try {
-        String outcome = l_order.execute();
-        d_gameContext.addMessage(outcome);
+        String l_outcome = l_order.execute();
+        d_gameContext.addMessage(l_outcome);
       } catch (OrderException e) {
         // Wrap the exception message with ANSI codes for bold red text and reset.
-        String errorMessage = "\u001B[1;31m" + e.getMessage() + "\u001B[0m";
-        d_gameContext.addMessage(errorMessage);
+        String l_errorMessage = "\u001B[1;31m" + e.getMessage() + "\u001B[0m";
+        d_gameContext.addMessage(l_errorMessage);
       }
     }
 

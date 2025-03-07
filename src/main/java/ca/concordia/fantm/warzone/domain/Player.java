@@ -204,8 +204,8 @@ public class Player {
     if (p_obj == null || p_obj.getClass() != this.getClass()) {
       return false;
     }
-    Player player = (Player) p_obj;
-    return player.getName().equals(this.getName());
+    Player l_player = (Player) p_obj;
+    return l_player.getName().equals(this.getName());
   }
 
   /**

@@ -9,7 +9,10 @@ import ca.concordia.fantm.warzone.application.state.ShutdownState;
  */
 public class GameEngine {
 
+  /** Represents the input mechanism for the game, providing commands entered by the player. */
   private final GameInput d_input;
+
+  /** Represents a view in the game that can render different game states. */
   private final GameView d_view;
 
   /**
