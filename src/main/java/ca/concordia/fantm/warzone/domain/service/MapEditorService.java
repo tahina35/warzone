@@ -99,8 +99,8 @@ public class MapEditorService {
       }
     }
 
-    Country l_country = new Country(p_countryName);
-    l_targetContinent.addCountry(l_country);
+    Country l_country = new Country(p_countryName); // Create a new country object
+    l_targetContinent.addCountry(l_country); // Add the country to the target continent
   }
 
   /**
@@ -139,7 +139,7 @@ public class MapEditorService {
               + p_countryName
               + "' or '"
               + p_neighborName
-              + ". Please verify the names and try again.");
+              + "'. Please verify the names and try again.");
     }
 
     if (l_country == null) {
@@ -165,7 +165,7 @@ public class MapEditorService {
               + "] are already neighbors.");
     }
 
-    l_country.addNeighbor(l_neighbor);
+    l_country.addNeighbor(l_neighbor); // Establish a neighboring relationship between the countries
   }
 
   /**
@@ -187,7 +187,7 @@ public class MapEditorService {
               + p_countryName
               + "' or '"
               + p_neighborName
-              + ". Please verify the names and try again.");
+              + "'. Please verify the names and try again.");
     }
 
     if (l_country == null) {
@@ -209,6 +209,7 @@ public class MapEditorService {
           "The countries [" + p_countryName + "] and [" + p_neighborName + "] are not neighbors.");
     }
 
-    l_country.removeNeighbor(l_neighbor);
+    l_country.removeNeighbor(
+        l_neighbor); // Remove the neighboring relationship between the countries
   }
 }
