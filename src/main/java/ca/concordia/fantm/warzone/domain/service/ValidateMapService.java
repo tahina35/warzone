@@ -102,22 +102,23 @@ public class ValidateMapService {
     Set<Country> l_visited = new HashSet<>();
     Queue<Country> l_queue = new LinkedList<>();
 
-    Country l_start = l_countries.iterator().next();
-    l_queue.add(l_start);
+    Country l_start = l_countries.iterator().next(); // Select an arbitrary country to start BFS
+    l_queue.add(l_start); // Add the starting country to the queue
 
     while (!l_queue.isEmpty()) {
-      Country l_current = l_queue.poll();
+      Country l_current = l_queue.poll(); // Dequeue the next country to visit
       if (!l_visited.contains(l_current)) {
-        l_visited.add(l_current);
+        l_visited.add(l_current); // Mark the country as visited
 
         l_queue.addAll(
             l_current.getNeighbors().stream()
-                .filter(l_countries::contains)
+                .filter(l_countries::contains) // Only add neighbors within the same continent
                 .collect(Collectors.toList()));
       }
     }
 
-    return l_visited.size() == l_countries.size();
+    return l_visited.size()
+        == l_countries.size(); // Continent is connected if all countries are visited
   }
 
   /**
@@ -138,18 +139,20 @@ public class ValidateMapService {
     Set<Country> l_visited = new HashSet<>();
     Queue<Country> l_queue = new LinkedList<>();
 
-    Country l_start = l_countries.iterator().next();
-    l_queue.add(l_start);
+    Country l_start = l_countries.iterator().next(); // Select an arbitrary country to start BFS
+    l_queue.add(l_start); // Add the starting country to the queue
 
     while (!l_queue.isEmpty()) {
-      Country l_current = l_queue.poll();
+      Country l_current = l_queue.poll(); // Dequeue the next country to visit
       if (!l_visited.contains(l_current)) {
-        l_visited.add(l_current);
-        l_queue.addAll(l_current.getNeighbors());
+        l_visited.add(l_current); // Mark the country as visited
+
+        l_queue.addAll(l_current.getNeighbors()); // Add all neighboring countries to the queue
       }
     }
 
-    return l_visited.size() == l_countries.size();
+    return l_visited.size()
+        == l_countries.size(); // The map is connected if all countries are visited
   }
 
   /**
