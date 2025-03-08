@@ -1,27 +1,26 @@
-ver
-
+;<continentName> <reinforcementValue>
+;continentIndex is implied by order
 [continents]
-North-America 6 yellow
-South-America 6 yellow
-Europe 6 yellow
-Africa 6 yellow
-Asia 6 yellow
-Australia 6 yellow
-Antarctica 6 yellow
+North-America 3 y
+Europe 6 y
 
 [countries]
-1 Alaska 1 3 4
-2 Northwest-Territory 1 3 4
-3 Alberta 1 3 4
-4 Central-America 2 3 4
-5 Venezuela 2 3 4
-6 Argentina 2 3 4
-7 France 3 3 4
-8 Great-Britain 3 3 4
-9 Iceland 3 3 4
-10 Scandinavia 3 3 4
+1 USA 1 0 0
+2 Canada 1 0 0
+3 Greenland 1 0 0
+4 Iceland 2 0 0
+5 UK 2 0 0
+6 France 2 0 0
+7 Spain 2 0 0
+8 Portugal 2 0 0
+9 Germany 2 0 0
 
 [borders]
-1 2 3 10
+1 2
 2 1 3
-3 1 2
+3 2 4
+4 3 5
+5 4 6
+6 5 7 9
+7 6 8
+9 6

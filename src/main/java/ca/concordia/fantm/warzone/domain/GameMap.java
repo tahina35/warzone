@@ -156,7 +156,7 @@ public class GameMap {
       List<Country> l_sortedSingleCont = new ArrayList<>(l_singleCont);
       Collections.sort(l_sortedSingleCont, Comparator.comparing(Country -> Country.getName()));
       for (Country l_cont : l_sortedSingleCont) {
-        l_builder.append(l_cont.getName() + "\n");
+        l_builder.append("[" + l_cont.getName() + "]" + "\n");
       }
       l_builder.append("\n");
     }

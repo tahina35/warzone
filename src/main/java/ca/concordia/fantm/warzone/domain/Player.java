@@ -59,11 +59,6 @@ public class Player {
     return d_orders.poll();
   }
 
-  /** Clears the player's orders. */
-  public void clearOrders() {
-    d_orders.clear();
-  }
-
   /**
    * Retrieves all orders issued by the player.
    *
@@ -216,24 +211,5 @@ public class Player {
   @Override
   public String toString() {
     return "Player: " + this.getName();
-  }
-
-  /**
-   * Checks whether the specified country is assigned to the player.
-   *
-   * @param p_country the country to check
-   * @return {@code true} if the country is present; {@code false} otherwise
-   */
-  public boolean hasCountry(Country p_country) {
-    return d_countries.contains(p_country);
-  }
-
-  /**
-   * Return the number of order
-   *
-   * @return number of order in player list
-   */
-  public int getNumbOrder() {
-    return d_orders.size();
   }
 }

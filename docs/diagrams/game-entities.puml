@@ -1,0 +1,83 @@
+@startuml
+class GameMap {
+    - d_continents: Set<Continent>
+    + addContinent(p_continent: Continent): bool
+    + removeContinent(p_continent: Continent): bool
+    + getEdgeList(): String
+    + getCountry(p_country: String): Country
+    + getContinent(p_continent: String): Continent
+    + getContinents(): Set<Continent>
+}
+
+class Continent {
+    - d_name: String
+    - d_reinforcementBonus: int
+    - d_countries: Set<Country>
+    + getContinentName(): String
+    + getReinforcementValue(): int
+    + getCountries(): Set<Country>
+    + addCountry(p_country: Country): bool
+    + removeCountry(p_country: Country): bool
+    + containsCountry(p_country: Country): bool
+}
+
+class Country {
+    - d_name: String
+    - d_neighbors: Set<Country>
+    - d_continent: Continent
+    - d_numArmies: int
+    - d_owner: Player
+    + getName(): String
+    + getNeighbors(): Set<Country>
+    + addNeighbor(p_country: Country): bool
+    + removeNeighbor(p_country: Country): bool
+    + getContinent(): Continent
+    + getNumArmies(): int
+    + addArmies(p_armies: int): void
+    + getSummary(): String
+    + getOwner(): Player
+    + setOwner(p_player: Player): void
+}
+
+class Player {
+    - d_name: String
+    - d_orders: Queue<Order>
+    - d_countries: Set<Country>
+    - d_reinforcements: int
+    + getName(): String
+    + issueOrder(p_order: Order): void
+    + nextOrder(): Order
+    + getOrders(): List<Order>
+    + getCountries(): Set<Country>
+    + addCountry(p_country: Country): bool
+    + removeCountry(p_country: Country): void
+    + clearCountries(): void
+    + getTotalReinforcements(): int
+    + getAvailableReinforcements(): int
+    + addReinforcements(p_number: int): void
+    + removeReinforcements(p_number: int): void
+}
+
+interface Order {
+    + getSummary(): String
+    + execute(): String throws OrderException
+}
+
+class DeployOrder {
+    - d_country: Country
+    - d_numReinforcements: int
+    - d_player: Player
+    - d_executeOrderService: ExecuteOrderService
+    + getNumReinforcement(): int
+}
+
+' Relationships
+GameMap "1" -- "*" Continent : contains
+Continent "1" -- "*" Country : contains
+Country "*" -- "*" Country : neighbors
+Player "1" -- "*" Country : owns
+Player "1" -- "*" Order : issues
+Order <|.. DeployOrder
+DeployOrder "1" -- "1" Country : targets
+
+@enduml
