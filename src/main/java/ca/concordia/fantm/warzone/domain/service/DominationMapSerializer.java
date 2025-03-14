@@ -4,7 +4,9 @@ import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.exceptions.MapSerializationException;
-import java.util.*;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Scanner;
 
 /**
  * Implementation of {@link MapSerializer} that deserialize a game map from a file in the Domination
@@ -225,8 +227,9 @@ public class DominationMapSerializer implements MapSerializer {
 
     try {
       int l_id = Integer.parseInt(p_values[0]);
-      if (p_countryIndex != l_id) // country ID is not in numerical order
-      throw constructMapSerializationException(p_currentLineIndex, "Invalid country index");
+      if (p_countryIndex != l_id) { // country ID is not in numerical order
+        throw constructMapSerializationException(p_currentLineIndex, "Invalid country index");
+      }
 
       String l_name = p_values[1];
       int l_continentId = Integer.parseInt(p_values[2]);
