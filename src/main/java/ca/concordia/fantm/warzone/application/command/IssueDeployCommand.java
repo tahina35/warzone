@@ -81,7 +81,7 @@ public class IssueDeployCommand extends AbstractCommand implements PlayerCommand
       Integer.parseInt(p_parameters.get(1));
     } catch (NumberFormatException e) {
       throw new IllegalArgumentException(
-          "Invalid '" + COMMAND_NAME + "' command: The reinforcement bonus must be a number.");
+          "Invalid '" + COMMAND_NAME + "' command: The number of reinforcements must be a number.");
     }
   }
 
@@ -119,12 +119,10 @@ public class IssueDeployCommand extends AbstractCommand implements PlayerCommand
     try {
       String l_countryName = d_parameters.get(0);
       int l_numReinforcements = Integer.parseInt(d_parameters.get(1));
-      boolean l_noReinforcementsLeft =
-          d_issueOrderService.issueDeploy(d_player, l_countryName, l_numReinforcements);
+
+      d_issueOrderService.issueDeploy(d_player, l_countryName, l_numReinforcements);
+
       if (p_currentState instanceof IssueOrdersState l_state) {
-        if (l_noReinforcementsLeft) {
-          l_state.removeCurrentPlayer();
-        }
         l_state.nextPlayer();
       }
     } catch (OrderException p_exception) {

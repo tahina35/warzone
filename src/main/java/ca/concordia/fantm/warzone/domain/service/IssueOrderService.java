@@ -2,9 +2,11 @@ package ca.concordia.fantm.warzone.domain.service;
 
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.domain.Country;
+import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
+import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 
 /**
@@ -45,11 +47,10 @@ public class IssueOrderService {
    * @param p_player the player issuing the deploy order
    * @param p_countryName the name of the country where reinforcements are to be deployed
    * @param p_numReinforcements the number of reinforcements to deploy
-   * @return no reinforcements left after deploy
    * @throws OrderException if the country does not exist, the country is not owned by the player,
    *     or if the player has insufficient available reinforcements.
    */
-  public boolean issueDeploy(Player p_player, String p_countryName, int p_numReinforcements)
+  public void issueDeploy(Player p_player, String p_countryName, int p_numReinforcements)
       throws OrderException {
 
     Country l_country = d_gameplayStorage.getGameMap().getCountry(p_countryName);
@@ -75,8 +76,75 @@ public class IssueOrderService {
     }
 
     p_player.issueOrder(new DeployOrder(p_player, l_country, p_numReinforcements));
+  }
 
-    return l_availableReinforcements
-        == p_numReinforcements; // Temporary for build 1. No reinforcements left. Signal done.
+  /**
+   * Issues an advance order for the specified player.
+   *
+   * <p>This method validates that both the source and destination countries exist, that the source
+   * country is owned by the player, and that the source country has a sufficient number of armies
+   * to advance. If any validation fails, an {@link OrderException} is thrown.
+   *
+   * @param p_player the player issuing the advance order
+   * @param p_sourceCountryName the name of the source country from which armies will be advanced
+   * @param p_destinationCountryName the name of the destination country to which armies will be
+   *     advanced
+   * @param p_numArmies the number of armies to advance
+   * @throws OrderException if any validation fails (e.g., country not found, not owned by player,
+   *     or insufficient armies)
+   */
+  public void issueAdvance(
+      Player p_player, String p_sourceCountryName, String p_destinationCountryName, int p_numArmies)
+      throws OrderException {
+    GameMap l_map = d_gameplayStorage.getGameMap();
+
+    Country l_sourceCountry = l_map.getCountry(p_sourceCountryName);
+
+    if (l_sourceCountry == null) {
+      throw new OrderException(
+          "Advancement failed: Country '" + p_sourceCountryName + "' does not exist.");
+    }
+
+    if (!l_sourceCountry.getOwner().equals(p_player)) {
+      throw new OrderException(
+          "Advancement failed: ["
+              + p_sourceCountryName
+              + "] is not owned by "
+              + p_player.getName()
+              + ".");
+    }
+
+    Country l_destinationCountry = l_map.getCountry(p_destinationCountryName);
+
+    if (l_destinationCountry == null) {
+      throw new OrderException(
+          "Advancement failed: Country '" + p_destinationCountryName + "' does not exist.");
+    }
+
+    if (!l_sourceCountry.getNeighbors().contains(l_destinationCountry)) {
+      throw new OrderException(
+          "Advancement failed: ["
+              + p_destinationCountryName
+              + "] is not a neighboring country of ["
+              + l_sourceCountry.getName()
+              + "].");
+    }
+
+    if (p_numArmies <= 0) {
+      throw new OrderException("Advancement failed: Must advance at least 1 army.");
+    }
+
+    int l_availableArmies = l_sourceCountry.getNumArmies();
+    if (p_numArmies > l_availableArmies) {
+      throw new OrderException(
+          "Advancement failed: Insufficient armies. Requested: "
+              + p_numArmies
+              + ", available: "
+              + l_availableArmies
+              + ".");
+    }
+
+    p_player.issueOrder(
+        new AdvanceOrder(p_player, l_sourceCountry, l_destinationCountry, p_numArmies));
   }
 }

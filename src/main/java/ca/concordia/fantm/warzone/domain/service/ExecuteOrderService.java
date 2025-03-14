@@ -1,77 +1,55 @@
 package ca.concordia.fantm.warzone.domain.service;
 
-import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
-import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
-/**
- * Service class for executing orders in the game, such as deploying reinforcements to countries.
- */
+/** Executes game orders such as deploy and advance. */
 public class ExecuteOrderService {
 
-  private final GameplayStorage d_gameplayStorage;
-  private final Random d_random;
+  /** Random generator for attack outcomes. */
+  private final Random d_attackRandom;
 
-  /**
-   * Constructs a new ExecuteOrderService using the default gameplay context and a default random
-   * instance.
-   */
+  /** Random generator for defense outcomes. */
+  private final Random d_defendRandom;
+
+  /** Creates an instance using default random generators. */
   public ExecuteOrderService() {
-    this(GameplayContext.getInstance(), new Random());
+    this(new Random(), new Random());
   }
 
   /**
-   * Constructs a new ExecuteOrderService with a specified gameplay storage and a default random
-   * instance.
+   * Creates an instance with specified random generators.
    *
-   * @param p_gameplayStorage the gameplay storage to use for retrieving game data
+   * @param p_attackRandom random generator for attack outcomes
+   * @param p_defendRandom random generator for defense outcomes
    */
-  public ExecuteOrderService(GameplayStorage p_gameplayStorage) {
-    this(p_gameplayStorage, new Random());
+  public ExecuteOrderService(Random p_attackRandom, Random p_defendRandom) {
+    this.d_attackRandom = p_attackRandom;
+    this.d_defendRandom = p_defendRandom;
   }
 
   /**
-   * Constructs a new OrderService with a specified gameplay storage and a provided random instance.
+   * Executes a deploy order.
    *
-   * @param p_gameplayStorage the gameplay storage to use for retrieving game data
-   * @param p_random the random number generator to use for random events
+   * @param p_player the player issuing the deploy
+   * @param p_country the target country
+   * @param p_numReinforcements number of reinforcements to deploy
+   * @throws OrderException if the player does not own the country or lacks reinforcements
    */
-  public ExecuteOrderService(GameplayStorage p_gameplayStorage, Random p_random) {
-    this.d_gameplayStorage = p_gameplayStorage;
-    this.d_random = p_random;
-  }
-
-  /**
-   * Deploys reinforcements from a player to a specified country.
-   *
-   * @param p_player the player executing the deploy
-   * @param p_countryName the name of the target country
-   * @param p_numReinforcements the number of reinforcements to deploy
-   * @throws OrderException if the country doesn't exist, the player doesn't own it, or if
-   *     reinforcements are insufficient
-   */
-  public void executeDeploy(Player p_player, String p_countryName, int p_numReinforcements)
+  public void executeDeploy(Player p_player, Country p_country, int p_numReinforcements)
       throws OrderException {
-    Country l_country = d_gameplayStorage.getGameMap().getCountry(p_countryName);
 
-    // Determine singular vs. plural.
     String l_reinforcementWord = (p_numReinforcements == 1) ? "reinforcement" : "reinforcements";
 
-    if (l_country == null) {
-      throw new OrderException(
-          String.format(
-              "%s failed to deploy %d %s to [%s]: Country not found.",
-              p_player.getName(), p_numReinforcements, l_reinforcementWord, p_countryName));
-    }
-
-    if (!l_country.getOwner().equals(p_player)) {
+    if (!p_country.getOwner().equals(p_player)) {
       throw new OrderException(
           String.format(
               "%s failed to deploy %d %s to [%s]: Player does not own the country.",
-              p_player.getName(), p_numReinforcements, l_reinforcementWord, p_countryName));
+              p_player.getName(), p_numReinforcements, l_reinforcementWord, p_country));
     }
 
     if (p_numReinforcements > p_player.getReinforcements()) {
@@ -81,39 +59,153 @@ public class ExecuteOrderService {
               p_player.getName(),
               p_numReinforcements,
               l_reinforcementWord,
-              p_countryName,
+              p_country.getName(),
               p_numReinforcements,
               p_player.getReinforcements()));
     }
 
-    // Introduce a random failure event with a 20% chance.
-    if (d_random.nextDouble() < 0.2) {
-      String[] l_randomReasons = {
-        "A rogue diplomat accidentally spilled tea on the deployment plans",
-        "An eccentric envoy got hopelessly lost in the palace corridors",
-        "The troops were delayed by an impromptu dance-off at the barracks",
-        "A mischievous squirrel commandeered the rally point",
-        "An overzealous chef delayed orders with an unexpected feast",
-        "Bureaucratic red tape ensnared the deployment orders",
-        "A confused parrot repeated the wrong orders at the last minute",
-        "A bizarre miscommunication left everyone in stitches",
-        "A quirky messenger delivered the orders in an overly roundabout fashion",
-        "The fair maidens of the realm insisted on a serenade, stalling the deployment",
-        "The enemy's counterintelligence pulled off a hilarious prank",
-        "A band of singing bards distracted the troops"
-      };
-      int idx = (int) (Math.random() * l_randomReasons.length);
+    p_country.modifyArmies(p_numReinforcements);
+    p_player.removeReinforcements(p_numReinforcements);
+  }
+
+  /**
+   * Executes an advance order from a source to a destination country.
+   *
+   * @param p_player the player issuing the order
+   * @param p_sourceCountry the country from which armies advance
+   * @param p_destinationCountry the target country for the advance
+   * @param p_numArmies number of armies to advance
+   * @return a list of outcome messages
+   * @throws OrderException if the player does not own the source country or if armies are
+   *     insufficient
+   */
+  public List<String> executeAdvance(
+      Player p_player, Country p_sourceCountry, Country p_destinationCountry, int p_numArmies)
+      throws OrderException {
+
+    String l_armyWord = (p_numArmies == 1) ? "army" : "armies";
+
+    if (!p_sourceCountry.getOwner().equals(p_player)) {
       throw new OrderException(
           String.format(
-              "%s failed to deploy %d %s to [%s]: %s.",
+              "%s failed to advance %d %s from [%s] to [%s]: Player does not own the source country.",
               p_player.getName(),
-              p_numReinforcements,
-              l_reinforcementWord,
-              p_countryName,
-              l_randomReasons[idx]));
+              p_numArmies,
+              l_armyWord,
+              p_sourceCountry.getName(),
+              p_destinationCountry.getName()));
     }
 
-    l_country.addArmies(p_numReinforcements);
-    p_player.removeReinforcements(p_numReinforcements);
+    int l_availableArmies = p_sourceCountry.getNumArmies();
+
+    if (p_numArmies > l_availableArmies) {
+      throw new OrderException(
+          String.format(
+              "%s failed to advance %d %s from [%s] to [%s]: Insufficient armies (requested: %d, available: %d).",
+              p_player.getName(),
+              p_numArmies,
+              l_armyWord,
+              p_sourceCountry.getName(),
+              p_destinationCountry.getName(),
+              p_numArmies,
+              l_availableArmies));
+    }
+
+    p_sourceCountry.modifyArmies(-p_numArmies);
+
+    List<String> l_outcomes = new ArrayList<>();
+    l_outcomes.add(
+        String.format(
+            "%s advanced %d %s from [%s] to [%s].",
+            p_player.getName(),
+            p_numArmies,
+            l_armyWord,
+            p_sourceCountry.getName(),
+            p_destinationCountry.getName()));
+
+    if (p_destinationCountry.getOwner().equals(p_player)) {
+      p_destinationCountry.modifyArmies(p_numArmies);
+      return l_outcomes;
+    }
+
+    int l_attackingArmies = p_numArmies;
+    int l_defendingArmies = p_destinationCountry.getNumArmies();
+
+    while (l_attackingArmies > 0 && l_defendingArmies > 0) {
+      int l_attackerKills = 0;
+      for (int i = 0; i < l_attackingArmies; i++) {
+        if (l_attackerKills < l_defendingArmies && d_attackRandom.nextDouble() < 0.6) {
+          l_attackerKills++;
+        }
+      }
+
+      int l_defenderKills = 0;
+      for (int i = 0; i < l_defendingArmies; i++) {
+        if (l_defenderKills < l_attackingArmies && d_defendRandom.nextDouble() < 0.7) {
+          l_defenderKills++;
+        }
+      }
+
+      l_defendingArmies -= l_attackerKills;
+      l_attackingArmies -= l_defenderKills;
+
+      String casualtyWord = (l_attackerKills == 1) ? "enemy casualty" : "enemy casualties";
+      String lostArmyWord = (l_defenderKills == 1) ? "army" : "armies";
+      String attackerWord = (l_attackingArmies == 1) ? "attacker" : "attackers";
+      String defenderWord = (l_defendingArmies == 1) ? "defender" : "defenders";
+      String attackerRemainVerb = (l_attackingArmies == 1) ? "remains" : "remain";
+      String defenderRemainVerb = (l_defendingArmies == 1) ? "remains" : "remain";
+
+      l_outcomes.add(
+          String.format(
+              "Skirmish at [%s]: %s's forces inflicted %d %s on %s's defenders while losing %d %s. (%d %s %s, %d %s %s.)",
+              p_destinationCountry.getName(),
+              p_player.getName(),
+              l_attackerKills,
+              casualtyWord,
+              p_destinationCountry.getOwner().getName(),
+              l_defenderKills,
+              lostArmyWord,
+              l_attackingArmies,
+              attackerWord,
+              attackerRemainVerb,
+              l_defendingArmies,
+              defenderWord,
+              defenderRemainVerb));
+    }
+
+    if (l_attackingArmies > 0) {
+      p_destinationCountry.setArmies(l_attackingArmies);
+      p_destinationCountry.setOwner(p_player);
+      String remainingArmyWord = (l_attackingArmies == 1) ? "army" : "armies";
+      l_outcomes.add(
+          String.format(
+              "%s's forces have conquered [%s], with %d %s remaining.",
+              p_player.getName(),
+              p_destinationCountry.getName(),
+              l_attackingArmies,
+              remainingArmyWord));
+    } else if (l_defendingArmies > 0) {
+      p_destinationCountry.setArmies(l_defendingArmies);
+      String remainingArmyWord = (l_defendingArmies == 1) ? "army" : "armies";
+      l_outcomes.add(
+          String.format(
+              "%s's assault was repelled. %s's defenders hold [%s] with %d %s remaining.",
+              p_player.getName(),
+              p_destinationCountry.getOwner().getName(),
+              p_destinationCountry.getName(),
+              l_defendingArmies,
+              remainingArmyWord));
+    } else {
+      p_destinationCountry.setArmies(l_defendingArmies);
+      l_outcomes.add(
+          String.format(
+              "Mutual destruction at [%s]. Both %s's attacking forces and %s's defending forces were annihilated.",
+              p_destinationCountry.getName(),
+              p_player.getName(),
+              p_destinationCountry.getOwner().getName()));
+    }
+
+    return l_outcomes;
   }
 }

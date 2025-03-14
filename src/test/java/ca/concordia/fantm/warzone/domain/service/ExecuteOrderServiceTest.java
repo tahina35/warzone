@@ -1,39 +1,35 @@
 package ca.concordia.fantm.warzone.domain.service;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import ca.concordia.fantm.warzone.domain.Country;
-import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
-import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
+import java.util.List;
 import java.util.Random;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-/** Unit tests for {@link ExecuteOrderService}'s {@code executeDeploy} method. */
+/** Unit tests for {@link ExecuteOrderService}. */
 @ExtendWith(MockitoExtension.class)
 public class ExecuteOrderServiceTest {
-  /** Default constructor for ExecuteOrderServiceTest. */
-  public ExecuteOrderServiceTest() {}
 
-  /** Mocked instance of {@link GameplayStorage}. */
-  @Mock private GameplayStorage d_gameplayStorage;
-
-  /** Mocked instance of {@link GameMap}. */
-  @Mock private GameMap d_gameMap;
-
-  private ExecuteOrderService d_executeOrderService;
-
-  /** A stub Random implementation to return a constant double value. */
+  /** StubRandom returns a constant value on every {@code nextDouble()} call. */
   static class StubRandom extends Random {
     private final double d_value;
 
+    /**
+     * Constructs a StubRandom with the given constant value.
+     *
+     * @param p_value the constant value to return on {@code nextDouble()}
+     */
     public StubRandom(double p_value) {
       this.d_value = p_value;
     }
@@ -44,128 +40,311 @@ public class ExecuteOrderServiceTest {
     }
   }
 
-  /** Sets up test dependencies before each test case. */
+  /**
+   * SequenceStubRandom returns a sequence of values on successive {@code nextDouble()} calls. If
+   * more calls are made than values provided, the sequence cycles.
+   */
+  static class SequenceStubRandom extends Random {
+    private final double[] d_values;
+    private int d_index = 0;
+
+    /**
+     * Constructs a SequenceStubRandom with the given sequence of values.
+     *
+     * @param p_values the sequence of values to cycle through on {@code nextDouble()} calls
+     */
+    public SequenceStubRandom(double... p_values) {
+      this.d_values = p_values;
+    }
+
+    @Override
+    public double nextDouble() {
+      double l_result = d_values[d_index];
+      d_index = (d_index + 1) % d_values.length;
+      return l_result;
+    }
+  }
+
+  private ExecuteOrderService d_executeOrderService;
+
+  /** Sets up the ExecuteOrderService instance before each test. */
   @BeforeEach
   public void setUp() {
-    // Use a StubRandom that returns 0.5 to avoid triggering random failure.
-    d_executeOrderService = new ExecuteOrderService(d_gameplayStorage, new StubRandom(0.5));
-    when(d_gameplayStorage.getGameMap()).thenReturn(d_gameMap);
+    // Using StubRandom for consistent behavior.
+    d_executeOrderService = new ExecuteOrderService(new StubRandom(0.5), new StubRandom(0.5));
   }
 
-  /**
-   * Tests a successful deployment where the country exists, is owned by the player, and the player
-   * has sufficient reinforcements.
-   *
-   * @throws OrderException if the country doesn't exist, the player doesn't own it, or if
-   *     reinforcements are insufficient
-   */
-  @Test
-  public void testExecuteDeploySuccess() throws OrderException {
-    String l_countryName = "CountryA";
-    int l_numReinforcements = 5;
+  /** Tests for the executeDeploy method. */
+  @Nested
+  class ExecuteDeployTests {
 
-    // Create mocks for the player and country.
-    Player l_player = mock(Player.class);
-    Country l_country = mock(Country.class);
+    /**
+     * Tests a successful deployment where the country exists, is owned by the player, and the
+     * player has sufficient reinforcements.
+     *
+     * @throws OrderException if deployment fails unexpectedly
+     */
+    @Test
+    public void testExecuteDeploy_Success() throws OrderException {
+      int l_numReinforcements = 5;
 
-    // Set up expectations.
-    when(l_player.getReinforcements()).thenReturn(10);
-    when(d_gameMap.getCountry(l_countryName)).thenReturn(l_country);
-    when(l_country.getOwner()).thenReturn(l_player);
+      // Create mocks for the player and country.
+      Player l_player = mock(Player.class);
+      Country l_country = mock(Country.class);
 
-    // Execute the deploy order.
-    d_executeOrderService.executeDeploy(l_player, l_countryName, l_numReinforcements);
+      // Set up expectations.
+      when(l_player.getReinforcements()).thenReturn(10);
+      when(l_country.getOwner()).thenReturn(l_player);
 
-    // Verify that the country's armies were incremented and the player's reinforcements reduced.
-    verify(l_country).addArmies(eq(l_numReinforcements));
-    verify(l_player).removeReinforcements(eq(l_numReinforcements));
+      // Execute the deploy order.
+      d_executeOrderService.executeDeploy(l_player, l_country, l_numReinforcements);
+
+      // Verify that the country's armies were incremented and the player's reinforcements reduced.
+      verify(l_country).modifyArmies(eq(l_numReinforcements));
+      verify(l_player).removeReinforcements(eq(l_numReinforcements));
+    }
+
+    /** Tests that an OrderException is thrown when the player does not own the target country. */
+    @Test
+    public void testExecuteDeploy_CountryNotOwned() {
+      int l_numReinforcements = 4;
+
+      Player l_player = mock(Player.class);
+      Player l_otherPlayer = mock(Player.class);
+      when(l_player.getName()).thenReturn("Player1");
+
+      Country l_country = mock(Country.class);
+      when(l_country.getOwner()).thenReturn(l_otherPlayer);
+
+      assertThrows(
+          OrderException.class,
+          () -> d_executeOrderService.executeDeploy(l_player, l_country, l_numReinforcements));
+    }
+
+    /**
+     * Tests that an OrderException is thrown when the player requests more reinforcements than
+     * available.
+     */
+    @Test
+    public void testExecuteDeploy_InsufficientReinforcements() {
+      int l_numReinforcements = 8;
+
+      Player l_player = mock(Player.class);
+      Country l_country = mock(Country.class);
+
+      when(l_player.getName()).thenReturn("Player1");
+      // Set the available reinforcements lower than requested.
+      when(l_player.getReinforcements()).thenReturn(5);
+      when(l_country.getOwner()).thenReturn(l_player);
+
+      assertThrows(
+          OrderException.class,
+          () -> d_executeOrderService.executeDeploy(l_player, l_country, l_numReinforcements));
+    }
   }
 
-  /** Tests that an OrderException is thrown when the specified country is not found. */
-  @Test
-  public void testExecuteDeployCountryNotFound() {
-    String l_countryName = "NonExistentCountry";
-    int l_numReinforcements = 3;
+  /** Tests for the executeAdvance method. */
+  @Nested
+  class ExecuteAdvanceTests {
 
-    Player l_player = mock(Player.class);
-    when(l_player.getName()).thenReturn("Player1");
+    /** Tests that executeAdvance fails when the player does not own the source country. */
+    @Test
+    void testExecuteAdvance_FailsWhenPlayerDoesNotOwnSourceCountry() {
+      Player l_player = mock(Player.class);
+      Country l_sourceCountry = mock(Country.class);
+      Country l_destinationCountry = mock(Country.class);
+      Player l_otherPlayer = mock(Player.class);
 
-    // Configure the gameplay storage to return null for the given country.
-    when(d_gameMap.getCountry(l_countryName)).thenReturn(null);
+      when(l_sourceCountry.getOwner()).thenReturn(l_otherPlayer);
+      when(l_sourceCountry.getName()).thenReturn("SourceCountry");
+      when(l_destinationCountry.getName()).thenReturn("DestinationCountry");
+      when(l_player.getName()).thenReturn("Player1");
 
-    assertThrows(
-        OrderException.class,
-        () -> d_executeOrderService.executeDeploy(l_player, l_countryName, l_numReinforcements));
-  }
+      assertThrows(
+          OrderException.class,
+          () ->
+              d_executeOrderService.executeAdvance(
+                  l_player, l_sourceCountry, l_destinationCountry, 5));
+    }
 
-  /** Tests that an OrderException is thrown when the player does not own the target country. */
-  @Test
-  public void testExecuteDeployCountryNotOwned() {
-    String l_countryName = "CountryB";
-    int l_numReinforcements = 4;
+    /** Tests that executeAdvance fails when there are insufficient armies in the source country. */
+    @Test
+    void testExecuteAdvance_FailsWhenInsufficientArmiesInSource() {
+      Player l_player = mock(Player.class);
+      Country l_sourceCountry = mock(Country.class);
+      Country l_destinationCountry = mock(Country.class);
 
-    Player l_player = mock(Player.class);
-    Player l_otherPlayer = mock(Player.class);
-    when(l_player.getName()).thenReturn("Player1");
+      when(l_sourceCountry.getOwner()).thenReturn(l_player);
+      when(l_sourceCountry.getName()).thenReturn("SourceCountry");
+      when(l_destinationCountry.getName()).thenReturn("DestinationCountry");
+      // Source has fewer armies than requested.
+      when(l_sourceCountry.getNumArmies()).thenReturn(3);
 
-    Country l_country = mock(Country.class);
+      assertThrows(
+          OrderException.class,
+          () ->
+              d_executeOrderService.executeAdvance(
+                  l_player, l_sourceCountry, l_destinationCountry, 5));
+    }
 
-    when(d_gameMap.getCountry(l_countryName)).thenReturn(l_country);
-    when(l_country.getOwner()).thenReturn(l_otherPlayer);
+    /**
+     * Tests that executeAdvance performs no combat when the destination country is owned by the
+     * player.
+     *
+     * @throws OrderException if execution fails unexpectedly
+     */
+    @Test
+    void testExecuteAdvance_NoCombatWhenDestinationOwned() throws OrderException {
+      Player l_player = mock(Player.class);
+      Country l_sourceCountry = mock(Country.class);
+      Country l_destinationCountry = mock(Country.class);
 
-    assertThrows(
-        OrderException.class,
-        () -> d_executeOrderService.executeDeploy(l_player, l_countryName, l_numReinforcements));
-  }
+      when(l_sourceCountry.getOwner()).thenReturn(l_player);
+      when(l_sourceCountry.getName()).thenReturn("SourceCountry");
+      when(l_sourceCountry.getNumArmies()).thenReturn(10);
+      // Destination is owned by the same player.
+      when(l_destinationCountry.getOwner()).thenReturn(l_player);
+      when(l_destinationCountry.getName()).thenReturn("DestinationCountry");
 
-  /**
-   * Tests that an OrderException is thrown when the player requests more reinforcements than
-   * available.
-   */
-  @Test
-  public void testExecuteDeployInsufficientReinforcements() {
-    String p_countryName = "CountryC";
-    int p_numReinforcements = 8;
+      List<String> l_outcomes =
+          d_executeOrderService.executeAdvance(l_player, l_sourceCountry, l_destinationCountry, 5);
 
-    Player p_player = mock(Player.class);
-    Country l_country = mock(Country.class);
+      verify(l_sourceCountry).modifyArmies(-5);
+      verify(l_destinationCountry).modifyArmies(5);
 
-    when(p_player.getName()).thenReturn("Player1");
-    // Set the available reinforcements lower than requested.
-    when(p_player.getReinforcements()).thenReturn(5);
-    when(d_gameMap.getCountry(p_countryName)).thenReturn(l_country);
-    when(l_country.getOwner()).thenReturn(p_player);
+      // Verify that the outcome contains an "advanced" message and only one outcome is returned.
+      assertThat(l_outcomes, hasItem(containsString("advanced")));
+      assertThat(l_outcomes.size(), is(1));
+    }
 
-    assertThrows(
-        OrderException.class,
-        () -> d_executeOrderService.executeDeploy(p_player, p_countryName, p_numReinforcements));
-  }
+    /**
+     * Tests that executeAdvance results in attacker victory in combat.
+     *
+     * @throws OrderException if execution fails unexpectedly
+     */
+    @Test
+    void testExecuteAdvance_CombatAttackerWins() throws OrderException {
+      Player l_player = mock(Player.class);
+      Country l_sourceCountry = mock(Country.class);
+      Country l_destinationCountry = mock(Country.class);
+      Player l_enemyPlayer = mock(Player.class);
 
-  /**
-   * Tests that a random failure event is triggered (i.e. OrderException is thrown) when the random
-   * value is below 0.2.
-   */
-  @Test
-  public void testExecuteDeployRandomFailure() {
-    String l_countryName = "CountryD";
-    int l_numReinforcements = 2;
+      when(l_sourceCountry.getOwner()).thenReturn(l_player);
+      when(l_sourceCountry.getName()).thenReturn("SourceCountry");
+      when(l_sourceCountry.getNumArmies()).thenReturn(10);
+      // Destination is owned by an enemy.
+      when(l_destinationCountry.getOwner()).thenReturn(l_enemyPlayer);
+      when(l_destinationCountry.getName()).thenReturn("DestinationCountry");
+      when(l_player.getName()).thenReturn("Player1");
+      when(l_enemyPlayer.getName()).thenReturn("Enemy");
 
-    Player l_player = mock(Player.class);
-    Country l_country = mock(Country.class);
+      // Let enemy country initially have 2 armies.
+      when(l_destinationCountry.getNumArmies()).thenReturn(2);
 
-    when(l_player.getName()).thenReturn("Player1");
-    when(l_player.getReinforcements()).thenReturn(10);
-    when(d_gameMap.getCountry(l_countryName)).thenReturn(l_country);
-    when(l_country.getOwner()).thenReturn(l_player);
+      // For attacking armies: simulate two successful kills (values below 0.6) and one extra call.
+      Random l_attackRandom = new SequenceStubRandom(0.5, 0.5, 0.5);
+      // For defending armies: simulate failures (values above or equal to 0.7) so no attacker
+      // losses.
+      Random l_defendRandom = new SequenceStubRandom(0.8, 0.8);
 
-    // Use a StubRandom that always returns 0.1 to trigger the random failure event.
-    ExecuteOrderService d_executeOrderServiceRandom =
-        new ExecuteOrderService(d_gameplayStorage, new StubRandom(0.1));
+      d_executeOrderService = new ExecuteOrderService(l_attackRandom, l_defendRandom);
 
-    assertThrows(
-        OrderException.class,
-        () ->
-            d_executeOrderServiceRandom.executeDeploy(
-                l_player, l_countryName, l_numReinforcements));
+      List<String> l_outcomes =
+          d_executeOrderService.executeAdvance(l_player, l_sourceCountry, l_destinationCountry, 3);
+
+      verify(l_sourceCountry).modifyArmies(-3);
+      // Attacker wins: destination country is updated.
+      verify(l_destinationCountry).setArmies(3);
+      verify(l_destinationCountry).setOwner(l_player);
+
+      // Outcome messages: initial advance, skirmish, and conquest.
+      assertThat(l_outcomes.size(), is(3));
+      assertThat(l_outcomes.getLast(), containsString("conquered"));
+    }
+
+    /**
+     * Tests that executeAdvance results in defender victory in combat.
+     *
+     * @throws OrderException if execution fails unexpectedly
+     */
+    @Test
+    void testExecuteAdvance_CombatDefenderWins() throws OrderException {
+      Player l_player = mock(Player.class);
+      Country l_sourceCountry = mock(Country.class);
+      Country l_destinationCountry = mock(Country.class);
+      Player l_enemyPlayer = mock(Player.class);
+
+      when(l_sourceCountry.getOwner()).thenReturn(l_player);
+      when(l_sourceCountry.getName()).thenReturn("SourceCountry");
+      when(l_sourceCountry.getNumArmies()).thenReturn(10);
+      when(l_destinationCountry.getOwner()).thenReturn(l_enemyPlayer);
+      when(l_destinationCountry.getName()).thenReturn("DestinationCountry");
+      when(l_player.getName()).thenReturn("Player1");
+      when(l_enemyPlayer.getName()).thenReturn("Enemy");
+
+      // Let enemy country initially have 5 armies.
+      when(l_destinationCountry.getNumArmies()).thenReturn(5);
+
+      // For attacking armies: simulate failures (values above 0.6) so no defender is killed.
+      Random l_attackRandom = new SequenceStubRandom(0.7, 0.7, 0.7);
+      // For defending armies: simulate three successful kills (values below 0.7) to eliminate all
+      // attackers.
+      Random l_defendRandom = new SequenceStubRandom(0.5, 0.5, 0.5);
+
+      d_executeOrderService = new ExecuteOrderService(l_attackRandom, l_defendRandom);
+
+      List<String> l_outcomes =
+          d_executeOrderService.executeAdvance(l_player, l_sourceCountry, l_destinationCountry, 3);
+
+      verify(l_sourceCountry).modifyArmies(-3);
+      // Defender wins: destination country armies remain.
+      verify(l_destinationCountry).setArmies(5);
+
+      // Outcome messages: initial advance, skirmish, and defender victory.
+      assertThat(l_outcomes.size(), is(3));
+      assertThat(l_outcomes.getLast(), containsString("repelled"));
+    }
+
+    /**
+     * Tests that executeAdvance results in mutual destruction in combat.
+     *
+     * @throws OrderException if execution fails unexpectedly
+     */
+    @Test
+    void testExecuteAdvance_CombatMutualDestruction() throws OrderException {
+      Player l_player = mock(Player.class);
+      Country l_sourceCountry = mock(Country.class);
+      Country l_destinationCountry = mock(Country.class);
+      Player l_enemyPlayer = mock(Player.class);
+
+      when(l_sourceCountry.getOwner()).thenReturn(l_player);
+      when(l_sourceCountry.getName()).thenReturn("SourceCountry");
+      when(l_sourceCountry.getNumArmies()).thenReturn(10);
+      when(l_destinationCountry.getOwner()).thenReturn(l_enemyPlayer);
+      when(l_destinationCountry.getName()).thenReturn("DestinationCountry");
+      when(l_player.getName()).thenReturn("Player1");
+      when(l_enemyPlayer.getName()).thenReturn("Enemy");
+
+      // Let enemy country have 1 army.
+      when(l_destinationCountry.getNumArmies()).thenReturn(1);
+
+      // For attacker: simulate one successful kill (value below 0.6).
+      Random l_attackRandom = new SequenceStubRandom(0.5);
+      // For defender: simulate one successful kill (value below 0.7).
+      Random l_defendRandom = new SequenceStubRandom(0.5);
+
+      d_executeOrderService = new ExecuteOrderService(l_attackRandom, l_defendRandom);
+
+      List<String> l_outcomes =
+          d_executeOrderService.executeAdvance(l_player, l_sourceCountry, l_destinationCountry, 1);
+
+      verify(l_sourceCountry).modifyArmies(-1);
+      // In mutual destruction, destination armies are set to 0.
+      verify(l_destinationCountry).setArmies(0);
+
+      // Outcome messages: initial advance, skirmish, and mutual destruction.
+      assertThat(l_outcomes.size(), is(3));
+      assertThat(l_outcomes.getLast(), containsString("Mutual destruction"));
+    }
   }
 }
