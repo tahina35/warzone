@@ -96,6 +96,11 @@ public class DominationMapSerializer implements MapSerializer {
     while (l_scanner.hasNextLine()) {
       String l_line = l_scanner.nextLine().trim();
 
+      if (l_line.startsWith(";")) {
+        l_lineIndex++;
+        continue; // ignore comments
+      }
+
       if (l_currentSection.isEmpty() && l_line.isBlank()
           || l_currentSection.equals("[metadata]") && l_line.isBlank()) {
         l_lineIndex++;
@@ -337,8 +342,7 @@ public class DominationMapSerializer implements MapSerializer {
   private void parseMetadata(int p_currentLineIndex, String p_line, String[] p_values)
       throws MapSerializationException, NumberFormatException {
 
-    if (p_line.equals("test") || p_line.startsWith(";"))
-      return; // ignoring line 'test' and comments in the file
+    if (p_line.equals("test")) return; // ignoring line 'test'
 
     if (p_values.length == 1) {
       if (p_values[0].equals("name")

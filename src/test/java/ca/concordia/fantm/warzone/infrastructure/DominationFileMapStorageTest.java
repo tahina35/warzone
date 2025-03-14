@@ -12,8 +12,10 @@ import ca.concordia.fantm.warzone.application.storage.NoSuchMapException;
 import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
+import ca.concordia.fantm.warzone.domain.exceptions.InvalidMapException;
 import ca.concordia.fantm.warzone.domain.exceptions.MapSerializationException;
 import ca.concordia.fantm.warzone.domain.service.DominationMapSerializer;
+import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -33,15 +35,20 @@ class DominationFileMapStorageTest {
 
   @Mock private DominationMapSerializer d_dominationMapSerializer;
 
+  @Mock private ValidateMapService d_validateMapServiceMock;
+
   private MapStorage d_mapStorage;
 
   @BeforeEach
   void setUp() {
-    d_mapStorage = new DominationFileMapStorage(d_dominationMapSerializer, d_mapEditorContextMock);
+    d_mapStorage =
+        new DominationFileMapStorage(
+            d_dominationMapSerializer, d_mapEditorContextMock, d_validateMapServiceMock);
   }
 
   @Test
-  void testLoad_Successful() throws MapStorageException, MapSerializationException {
+  void testLoad_Successful()
+      throws MapStorageException, MapSerializationException, InvalidMapException {
     String l_mapContent = "map content";
     try (MockedStatic<Files> l_mockedFiles = Mockito.mockStatic(Files.class)) {
       l_mockedFiles
@@ -50,6 +57,7 @@ class DominationFileMapStorageTest {
 
       GameMap l_map = createGameMap();
       when(d_dominationMapSerializer.deserialize(l_mapContent)).thenReturn(l_map);
+      doNothing().when(d_validateMapServiceMock).validate(l_map);
 
       GameMap l_gameMap = d_mapStorage.load("testvalidmap.map");
       assertThat(l_gameMap, is(l_map));
@@ -81,12 +89,14 @@ class DominationFileMapStorageTest {
   }
 
   @Test
-  void testSave_Successful() throws IOException, MapStorageException {
+  void testSave_Successful() throws IOException, MapStorageException, InvalidMapException {
     String l_fileName = "testsavemap.map";
     String l_mapContent = "map content";
 
-    when(d_mapEditorContextMock.getMap()).thenReturn(mock(GameMap.class));
+    GameMap l_map = mock(GameMap.class);
+    when(d_mapEditorContextMock.getMap()).thenReturn(l_map);
     when(d_dominationMapSerializer.serialize(any(GameMap.class))).thenReturn(l_mapContent);
+    doNothing().when(d_validateMapServiceMock).validate(l_map);
 
     Path l_filePath =
         Paths.get(
