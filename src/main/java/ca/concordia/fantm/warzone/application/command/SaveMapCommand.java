@@ -1,13 +1,10 @@
 package ca.concordia.fantm.warzone.application.command;
 
 import ca.concordia.fantm.warzone.application.context.GameContext;
-import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.application.storage.MapStorageException;
 import ca.concordia.fantm.warzone.domain.GameMap;
-import ca.concordia.fantm.warzone.domain.exceptions.InvalidMapException;
-import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
 import ca.concordia.fantm.warzone.infrastructure.DominationFileMapStorage;
 import java.util.List;
 
@@ -26,7 +23,6 @@ public class SaveMapCommand extends AbstractCommand {
   private final GameContext d_gameContext;
 
   private final MapStorage d_mapStorage;
-  private final ValidateMapService d_validateMapService;
 
   /**
    * Constructs a new command with the specified name, parameters, and options.
@@ -37,12 +33,7 @@ public class SaveMapCommand extends AbstractCommand {
    */
   public SaveMapCommand(List<String> p_parameters, List<Option> p_options)
       throws IllegalArgumentException {
-    this(
-        p_parameters,
-        p_options,
-        new DominationFileMapStorage(),
-        GameContext.getInstance(),
-        new ValidateMapService());
+    this(p_parameters, p_options, new DominationFileMapStorage(), GameContext.getInstance());
   }
 
   /**
@@ -52,21 +43,18 @@ public class SaveMapCommand extends AbstractCommand {
    * @param p_options the list of options
    * @param p_mapStorage The {@link MapStorage} used to save maps.
    * @param p_gameContext The {@link GameContext} managing game state.
-   * @param p_validateMapService The {@link ValidateMapService} used to validate the map.
    * @throws IllegalArgumentException if the command name, parameters, or options are invalid
    */
   public SaveMapCommand(
       List<String> p_parameters,
       List<Option> p_options,
       MapStorage p_mapStorage,
-      GameContext p_gameContext,
-      ValidateMapService p_validateMapService)
+      GameContext p_gameContext)
       throws IllegalArgumentException {
 
     super(p_parameters, p_options);
     d_mapStorage = p_mapStorage;
     d_gameContext = p_gameContext;
-    d_validateMapService = p_validateMapService;
   }
 
   /**
@@ -114,20 +102,11 @@ public class SaveMapCommand extends AbstractCommand {
   @Override
   public GameState execute(GameState p_currentState) {
     String l_fileName = d_parameters.getFirst();
-    GameMap gameMap = MapEditorContext.getInstance().getMap();
     try {
-      d_validateMapService.validate(gameMap);
-
       d_mapStorage.save(l_fileName);
       d_gameContext.addMessage("Successfully saved map file '" + l_fileName + "'.");
-
-    } catch (InvalidMapException p_exception) {
-      d_gameContext.addError("Map validation failed: " + p_exception.getMessage());
-      return p_currentState;
-
     } catch (MapStorageException p_exception) {
       d_gameContext.addError("Failed to save map: " + p_exception.getMessage());
-      return p_currentState;
     }
 
     return p_currentState;

@@ -137,7 +137,7 @@ public class EditMapCommand extends AbstractCommand {
               + l_fileName
               + "' not found. A default empty map has been loaded for editing.");
     } catch (MapStorageException p_exception) {
-      d_gameContext.addError(p_exception.getMessage());
+      d_gameContext.addError("Failed to load map: " + p_exception.getMessage());
     }
 
     return p_currentState;
