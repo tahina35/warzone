@@ -33,6 +33,8 @@ public class FileLogger implements LogObserver {
   /**
    * Constructs an instance of {@link FileLogger} with a given {@link GameContext}. Creates a log
    * file in the user's home directory with the current timestamp.
+   *
+   * @param p_gameContext an instance of {@link GameContext}
    */
   public FileLogger(GameContext p_gameContext) {
     d_gameContext = p_gameContext;

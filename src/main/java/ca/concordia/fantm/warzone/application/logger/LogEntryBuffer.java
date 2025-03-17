@@ -24,24 +24,40 @@ public class LogEntryBuffer {
     return INSTANCE;
   }
 
-  /** Adds an observer to the list of observers. */
+  /**
+   * Adds an observer to the list of observers.
+   *
+   * @param observer the observer to add
+   */
   public void addObserver(LogObserver observer) {
     observers.add(observer);
   }
 
-  /** Removes an observer from the list of observers. */
+  /**
+   * Removes an observer from the list of observers.
+   *
+   * @param observer the observer to remove
+   */
   public void removeObserver(LogObserver observer) {
     observers.remove(observer);
   }
 
-  /** Notifies all observers with a list of messages. */
+  /**
+   * Notifies all observers with a list of messages.
+   *
+   * @param messages the list of messages to notify observers with
+   */
   private void notifyObservers(List<String> messages) {
     for (LogObserver observer : observers) {
       observer.update(messages);
     }
   }
 
-  /** Log messages and notify observers */
+  /**
+   * Log messages and notify observers
+   *
+   * @param messages the list of messages to log
+   */
   public void log(List<String> messages) {
     notifyObservers(messages);
   }
