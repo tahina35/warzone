@@ -7,8 +7,6 @@ import ca.concordia.fantm.warzone.application.state.IssueOrdersState;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
-
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -108,12 +106,15 @@ public class IssueAdvanceCommand extends AbstractCommand implements PlayerComman
       d_issueOrderService.issueAdvance(
           d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies);
 
-      d_logger.log(List.of(String.format("[%s Phase] Player '%s' issued an advance order from [%s] to [%s] with %d armies."
-              , p_currentState.getPhase()
-              , d_player.getName()
-              , l_sourceCountryName
-              , l_destinationCountryName
-              , l_numArmies)));
+      d_logger.log(
+          List.of(
+              String.format(
+                  "[%s Phase] Player '%s' issued an advance order from [%s] to [%s] with %d armies.",
+                  p_currentState.getPhase(),
+                  d_player.getName(),
+                  l_sourceCountryName,
+                  l_destinationCountryName,
+                  l_numArmies)));
 
       if (p_currentState instanceof IssueOrdersState l_state) {
         l_state.nextPlayer();

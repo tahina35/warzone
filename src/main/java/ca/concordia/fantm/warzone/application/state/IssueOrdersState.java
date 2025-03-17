@@ -82,9 +82,7 @@ public class IssueOrdersState extends GameState {
   @Override
   public GameState process(GameInput p_input) {
     if (d_currentPlayer == null) {
-      d_logger.log(
-              List.of(System.lineSeparator())
-      );
+      d_logger.log(List.of(System.lineSeparator()));
       return new ExecuteOrdersState();
     }
 

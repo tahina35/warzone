@@ -3,7 +3,6 @@ package ca.concordia.fantm.warzone.application.state;
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
 import ca.concordia.fantm.warzone.application.logger.LogEntryBuffer;
-
 import java.util.Collection;
 
 /**

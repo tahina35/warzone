@@ -1,8 +1,8 @@
 package ca.concordia.fantm.warzone.application.command;
 
+import ca.concordia.fantm.warzone.application.logger.LogEntryBuffer;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import java.util.List;
-import ca.concordia.fantm.warzone.application.logger.LogEntryBuffer;
 
 /**
  * Represents an abstract command that can be executed in the Warzone game. Each command has a name,

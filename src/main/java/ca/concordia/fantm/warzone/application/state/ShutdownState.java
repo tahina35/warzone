@@ -33,9 +33,7 @@ public class ShutdownState extends GameState {
    */
   @Override
   public GameState process(GameInput p_input) {
-    d_logger.log(
-            List.of(System.lineSeparator(), "====== Game terminated ======")
-    );
+    d_logger.log(List.of(System.lineSeparator(), "====== Game terminated ======"));
     return this;
   }
 

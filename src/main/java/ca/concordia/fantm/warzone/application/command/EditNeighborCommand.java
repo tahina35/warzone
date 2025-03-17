@@ -5,7 +5,6 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.exceptions.MapEditorException;
 import ca.concordia.fantm.warzone.domain.service.MapEditorService;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -122,17 +121,19 @@ public class EditNeighborCommand extends AbstractCommand {
       try {
         if (l_option.getOptionName().equals("add")) {
           d_mapEditorService.addNeighbor(l_params.get(0), l_params.get(1));
-          String l_message = String.format("The country [%s] and the country [%s] are now neighbors."
-                  , l_params.get(0)
-                  , l_params.get(1));
+          String l_message =
+              String.format(
+                  "The country [%s] and the country [%s] are now neighbors.",
+                  l_params.get(0), l_params.get(1));
           d_gameContext.addMessage(l_message);
           l_logMessages.add(String.format("[%s Phase] %s", p_currentState.getPhase(), l_message));
         }
         if (l_option.getOptionName().equals("remove")) {
           d_mapEditorService.removeNeighbor(l_params.get(0), l_params.get(1));
-          String l_message = String.format("The country [%s] and the country [%s] are no longer neighbors."
-                  , l_params.get(0)
-                  , l_params.get(1));
+          String l_message =
+              String.format(
+                  "The country [%s] and the country [%s] are no longer neighbors.",
+                  l_params.get(0), l_params.get(1));
           d_gameContext.addMessage(l_message);
           l_logMessages.add(String.format("[%s Phase] %s", p_currentState.getPhase(), l_message));
         }

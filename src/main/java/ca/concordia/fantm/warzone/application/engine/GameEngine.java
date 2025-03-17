@@ -4,9 +4,6 @@ import ca.concordia.fantm.warzone.application.logger.FileLogger;
 import ca.concordia.fantm.warzone.application.logger.LogEntryBuffer;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.state.ShutdownState;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
 import java.util.List;
 
 /**

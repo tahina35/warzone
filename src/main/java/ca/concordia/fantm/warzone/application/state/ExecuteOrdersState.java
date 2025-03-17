@@ -11,7 +11,6 @@ import ca.concordia.fantm.warzone.domain.order.Order;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Represents the state in which players execute their orders.
@@ -86,10 +85,9 @@ public class ExecuteOrdersState extends GameState {
         }
 
         l_logMessages.addAll(
-                l_outcomes.stream()
+            l_outcomes.stream()
                 .map(l_outcome -> String.format("[%s] %s", getPhase(), l_outcome))
-                .toList()
-        ) ;
+                .toList());
       } catch (OrderException e) {
         // Wrap the exception message with ANSI codes for bold red text and reset.
         String l_errorMessage = "\u001B[1;31m" + e.getMessage() + "\u001B[0m";

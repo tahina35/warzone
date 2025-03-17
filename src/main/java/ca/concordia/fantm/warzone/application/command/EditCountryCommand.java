@@ -5,7 +5,6 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.exceptions.MapEditorException;
 import ca.concordia.fantm.warzone.domain.service.MapEditorService;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -122,7 +121,10 @@ public class EditCountryCommand extends AbstractCommand {
       try {
         if (l_option.getOptionName().equals("add")) {
           d_mapEditorService.addCountry(l_params.get(0), l_params.get(1));
-          String l_message = String.format("Added the country [%s] to the continent <%s>.", l_params.get(0), l_params.get(1));
+          String l_message =
+              String.format(
+                  "Added the country [%s] to the continent <%s>.",
+                  l_params.get(0), l_params.get(1));
           d_gameContext.addMessage(l_message);
           l_logMessages.add(String.format("[%s Phase] %s", p_currentState.getPhase(), l_message));
         }

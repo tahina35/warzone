@@ -8,7 +8,6 @@ import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -126,11 +125,10 @@ public class AssignCountriesCommand extends AbstractCommand {
         d_gameContext.addMessage("Countries: ");
         for (var l_playerCountry : l_player.getCountries()) {
           d_gameContext.addMessage(l_playerCountry.getName());
-          l_logMessages.add(String.format("[%s Phase] The country '%s'  has been assigned to player: %s."
-                  , p_currentState.getPhase()
-                  , l_playerCountry.getName()
-                  , l_player.getName()
-                  ));
+          l_logMessages.add(
+              String.format(
+                  "[%s Phase] The country '%s'  has been assigned to player: %s.",
+                  p_currentState.getPhase(), l_playerCountry.getName(), l_player.getName()));
         }
       }
       l_logMessages.add(System.lineSeparator());
