@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+/** A class that writes log messages to a file. */
 public class FileLogger implements LogObserver {
 
   /**
@@ -24,10 +25,15 @@ public class FileLogger implements LogObserver {
   /** Path to the log file. */
   private final String d_filePath;
 
+  /** Constructs an instance of {@link FileLogger}. */
   public FileLogger() {
     this(GameContext.getInstance());
   }
 
+  /**
+   * Constructs an instance of {@link FileLogger} with a given {@link GameContext}. Creates a log
+   * file in the user's home directory with the current timestamp.
+   */
   public FileLogger(GameContext p_gameContext) {
     d_gameContext = p_gameContext;
     String l_timestamp =
@@ -43,6 +49,7 @@ public class FileLogger implements LogObserver {
     }
   }
 
+  /** Writes the log entries to the log file. */
   @Override
   public void update(List<String> p_entries) {
     try (PrintWriter writer = new PrintWriter(new FileOutputStream(d_filePath, true))) {
