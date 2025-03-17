@@ -49,7 +49,7 @@ public class ExecuteOrderService {
       throw new OrderException(
           String.format(
               "%s failed to deploy %d %s to [%s]: Player does not own the country.",
-              p_player.getName(), p_numReinforcements, l_reinforcementWord, p_country));
+              p_player.getName(), p_numReinforcements, l_reinforcementWord, p_country.getName()));
     }
 
     if (p_numReinforcements > p_player.getReinforcements()) {
