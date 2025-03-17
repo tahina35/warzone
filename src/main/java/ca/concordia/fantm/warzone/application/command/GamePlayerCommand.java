@@ -5,6 +5,8 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -129,22 +131,29 @@ public class GamePlayerCommand extends AbstractCommand {
   @Override
   public GameState execute(GameState p_currentState) {
     try {
+      List<String> l_logMessages = new ArrayList<>();
+
       for (var l_option : d_options) {
         if (l_option.getOptionName().equals("add")) {
           var l_playerName = l_option.getParameters().getFirst();
 
           d_gameplayService.addPlayer(l_playerName);
-          d_gameContext.addMessage("The player '" + l_playerName + "' was added to the game!");
+          String l_message = "Player '" + l_playerName + "' was added to the game.";
+          d_gameContext.addMessage(l_message);
+          l_logMessages.add(String.format("[%s Phase] %s", p_currentState.getPhase(), l_message));
 
         } else if (l_option.getOptionName().equals("remove")) {
 
           var l_playerName = l_option.getParameters().getFirst();
 
           d_gameplayService.removePlayer(l_playerName);
-          d_gameContext.addMessage("The player '" + l_playerName + "' was removed!");
+          String l_message = "Player '" + l_playerName + "' was removed.";
+          d_gameContext.addMessage(l_message);
+          l_logMessages.add(String.format("[%s Phase] %s", p_currentState.getPhase(), l_message));
         }
       }
 
+      d_logger.log(l_logMessages);
       return p_currentState;
     } catch (GameplayException e) {
       d_gameContext.addError(e.getMessage());

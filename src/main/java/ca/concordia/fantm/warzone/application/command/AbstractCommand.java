@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.application.command;
 
 import ca.concordia.fantm.warzone.application.state.GameState;
 import java.util.List;
+import ca.concordia.fantm.warzone.application.logger.LogEntryBuffer;
 
 /**
  * Represents an abstract command that can be executed in the Warzone game. Each command has a name,
@@ -14,6 +15,9 @@ public abstract class AbstractCommand {
 
   /** The list of options associated with the command. */
   protected List<Option> d_options;
+
+  /** The logger for recording game events and actions. */
+  protected final LogEntryBuffer d_logger = LogEntryBuffer.getInstance();
 
   /**
    * Constructs a new command with the specified parameters, and options.

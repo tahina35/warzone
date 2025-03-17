@@ -139,12 +139,18 @@ public class LoadMapCommand extends AbstractCommand {
     String l_fileName = d_parameters.get(0);
     try {
       GameMap l_map = d_mapStorage.load(l_fileName);
-
       d_validateMapService.validate(l_map);
 
       d_gameplayContext.setMap(l_map);
       d_gameContext.addMessage(
           "Successfully loaded map file '" + l_fileName + "'. Starting the game!");
+
+      d_logger.log(
+              List.of(String.format("[%s phase] Loaded map file %s..."
+              , p_currentState.getPhase()
+              , l_fileName)
+                      , System.lineSeparator())
+      );
 
       return new LobbyState();
 

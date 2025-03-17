@@ -122,6 +122,12 @@ public class IssueDeployCommand extends AbstractCommand implements PlayerCommand
 
       d_issueOrderService.issueDeploy(d_player, l_countryName, l_numReinforcements);
 
+      d_logger.log(List.of(String.format("[%s Phase] Player '%s' issued a deploy order: %d reinforcements to [%s]"
+              , p_currentState.getPhase()
+              , d_player.getName()
+              , l_numReinforcements
+              , l_countryName)));
+
       if (p_currentState instanceof IssueOrdersState l_state) {
         l_state.nextPlayer();
       }

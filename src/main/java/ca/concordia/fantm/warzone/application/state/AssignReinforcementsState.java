@@ -6,6 +6,7 @@ import ca.concordia.fantm.warzone.application.engine.GameView;
 import ca.concordia.fantm.warzone.domain.service.ReinforcementsService;
 import java.util.Collection;
 import java.util.List;
+import java.util.ArrayList;
 
 /**
  * Represent the assign reinforcements state of the game responsible for processing commands related
@@ -62,9 +63,13 @@ public class AssignReinforcementsState extends GameState {
   public GameState process(GameInput p_input) {
 
     var l_messages = d_reinforcementsService.assignReinforcements();
+    List<String> l_logMessages = new ArrayList<>();
     for (String l_Message : l_messages) {
       d_gameContext.addMessage(l_Message);
+      l_logMessages.add("[" + getPhase() + " Phase] " + l_Message);
     }
+    l_logMessages.add(System.lineSeparator());
+    d_logger.log(l_logMessages);
 
     return new PromptToContinueState(this, new IssueOrdersState());
   }

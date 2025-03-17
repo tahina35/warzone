@@ -5,6 +5,8 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.exceptions.MapEditorException;
 import ca.concordia.fantm.warzone.domain.service.MapEditorService;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -113,22 +115,25 @@ public class EditCountryCommand extends AbstractCommand {
    */
   @Override
   public GameState execute(GameState p_currentState) {
+    List<String> l_logMessages = new ArrayList<>();
+
     for (Option l_option : d_options) {
       List<String> l_params = l_option.getParameters();
       try {
         if (l_option.getOptionName().equals("add")) {
           d_mapEditorService.addCountry(l_params.get(0), l_params.get(1));
-          d_gameContext.addMessage(
-              "Added the country ["
-                  + l_params.get(0)
-                  + "] to the continent <"
-                  + l_params.get(1)
-                  + ">.");
+          String l_message = String.format("Added the country [%s] to the continent <%s>.", l_params.get(0), l_params.get(1));
+          d_gameContext.addMessage(l_message);
+          l_logMessages.add(String.format("[%s Phase] %s", p_currentState.getPhase(), l_message));
         }
         if (l_option.getOptionName().equals("remove")) {
           d_mapEditorService.removeCountry(l_params.getFirst());
-          d_gameContext.addMessage("Removed the country [" + l_params.getFirst() + "].");
+          String l_message = String.format("Removed the country [%s].", l_params.getFirst());
+          d_gameContext.addMessage(l_message);
+          l_logMessages.add(String.format("[%s Phase] %s", p_currentState.getPhase(), l_message));
         }
+
+        d_logger.log(l_logMessages);
       } catch (MapEditorException p_exception) {
         d_gameContext.addError(p_exception.getMessage());
       }

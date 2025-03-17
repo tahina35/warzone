@@ -9,7 +9,11 @@ import ca.concordia.fantm.warzone.application.storage.MapStorageException;
 import ca.concordia.fantm.warzone.application.storage.NoSuchMapException;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.infrastructure.DominationFileMapStorage;
+
+import java.util.Arrays;
 import java.util.List;
+
+import static java.lang.String.*;
 
 /**
  * A command class that allows the user to edit the map. This commands loads a map from an existing
@@ -130,12 +134,17 @@ public class EditMapCommand extends AbstractCommand {
       GameMap l_map = d_mapStorage.load(l_fileName);
       d_mapEditorContext.setMap(l_map);
       d_gameContext.addMessage("Successfully loaded map file '" + l_fileName + "' for editing.");
+      d_logger.log(List.of(format("[%s Phase] Loaded map '%s' for editing."
+              , p_currentState.getPhase()
+              , l_fileName)));
     } catch (NoSuchMapException p_exception) {
       d_mapEditorContext.setMap(new GameMap());
       d_gameContext.addMessage(
           "Map file '"
               + l_fileName
               + "' not found. A default empty map has been loaded for editing.");
+      d_logger.log(List.of(format("[%s Phase] Loaded a default empty map for editing."
+              , p_currentState.getPhase())));
     } catch (MapStorageException p_exception) {
       d_gameContext.addError(p_exception.getMessage());
     }
