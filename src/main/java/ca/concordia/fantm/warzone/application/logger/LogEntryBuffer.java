@@ -15,7 +15,7 @@ public class LogEntryBuffer {
   private final List<LogObserver> observers = new ArrayList<>();
 
   /** The maximum number of log entries to store. */
-  private final int d_bufferCapacity = 5;
+  private final int d_bufferCapacity = 15;
 
   /** The buffer of log entries. */
   private final List<String> d_buffer = new ArrayList<>();
