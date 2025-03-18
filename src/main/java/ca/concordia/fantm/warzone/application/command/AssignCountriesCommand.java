@@ -130,7 +130,6 @@ public class AssignCountriesCommand extends AbstractCommand {
               p_currentState.getPhase());
         }
       }
-      d_logger.log(System.lineSeparator());
 
       return new AssignReinforcementsState();
 

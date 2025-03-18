@@ -15,10 +15,13 @@ public class LogEntryBuffer {
   private final List<LogObserver> observers = new ArrayList<>();
 
   /** The maximum number of log entries to store. */
-  private final int d_bufferCapacity = 15;
+  private final int d_bufferCapacity = 5;
 
   /** The buffer of log entries. */
   private final List<String> d_buffer = new ArrayList<>();
+
+  /** String pattern for formatting the date. */
+  private final String DATETIME_PATTERN = "yyyy-MM-dd'T'HH:mm:ss";
 
   static {
     // Register JVM shutdown hook
@@ -26,7 +29,6 @@ public class LogEntryBuffer {
         .addShutdownHook(
             new Thread(
                 () -> {
-                  getInstance().log(System.lineSeparator());
                   getInstance().log("====== Game terminated ======");
                   getInstance().flush();
                 }));
@@ -79,16 +81,11 @@ public class LogEntryBuffer {
    * @param p_message the list of messages to log
    */
   public void log(String p_message) {
-    String l_timestamp =
-        LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
+    String l_timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern(DATETIME_PATTERN));
 
-    if (p_message.equals(System.lineSeparator())) {
-      d_buffer.add(""); // line break
-    } else {
-      d_buffer.add(String.format("[%s] %s", l_timestamp, p_message));
-    }
+    d_buffer.add(String.format("[%s] %s", l_timestamp, p_message));
 
-    if (d_buffer.size() == d_bufferCapacity) {
+    if (d_buffer.size() >= d_bufferCapacity) {
       flush();
     }
   }
@@ -100,8 +97,7 @@ public class LogEntryBuffer {
    * @param p_currentPhase the current phase of the game
    */
   public void log(String p_message, String p_currentPhase) {
-    String l_timestamp =
-        LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
+    String l_timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern(DATETIME_PATTERN));
 
     d_buffer.add(String.format("[%s] [%s Phase] %s", l_timestamp, p_currentPhase, p_message));
 

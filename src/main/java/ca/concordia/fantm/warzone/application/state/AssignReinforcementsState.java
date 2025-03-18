@@ -66,7 +66,6 @@ public class AssignReinforcementsState extends GameState {
       d_gameContext.addMessage(l_Message);
       d_logger.log(l_Message, getPhase());
     }
-    d_logger.log(System.lineSeparator());
 
     return new PromptToContinueState(this, new IssueOrdersState());
   }

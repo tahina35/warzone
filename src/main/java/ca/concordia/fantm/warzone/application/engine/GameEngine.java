@@ -32,7 +32,6 @@ public class GameEngine {
     this.d_view = p_view;
     d_logger.addObserver(new FileLogger());
     d_logger.log("====== Game started ======");
-    d_logger.log(System.lineSeparator());
   }
 
   /**

@@ -90,7 +90,6 @@ public class ExecuteOrdersState extends GameState {
         d_logger.log(e.getMessage(), getPhase());
       }
     }
-    d_logger.log(System.lineSeparator());
 
     return new PromptToContinueState(this, new AssignReinforcementsState());
   }
