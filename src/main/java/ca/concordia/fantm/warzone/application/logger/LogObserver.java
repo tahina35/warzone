@@ -1,14 +1,12 @@
 package ca.concordia.fantm.warzone.application.logger;
 
-import java.util.List;
-
 /** Interface for log observers. */
 public interface LogObserver {
 
   /**
-   * Updates the observer with new log messages.
+   * Notifies the observer with a message
    *
-   * @param p_messages The list of log messages.
+   * @param p_message the message to notify the observer with
    */
-  void update(List<String> p_messages);
+  void update(String p_message);
 }

@@ -145,11 +145,8 @@ public class LoadMapCommand extends AbstractCommand {
       d_gameContext.addMessage(
           "Successfully loaded map file '" + l_fileName + "'. Starting the game!");
 
-      d_logger.log(
-          List.of(
-              String.format(
-                  "[%s phase] Loaded map file %s...", p_currentState.getPhase(), l_fileName),
-              System.lineSeparator()));
+      d_logger.log("Loaded map file " + l_fileName + "...", p_currentState.getPhase());
+      d_logger.log(System.lineSeparator());
 
       return new LobbyState();
 

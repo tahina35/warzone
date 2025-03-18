@@ -90,12 +90,7 @@ public class DoneCommand extends AbstractCommand {
           "DoneCommand can only be executed in the IssueOrdersState.");
     }
     d_logger.log(
-        List.of(
-            "["
-                + p_currentState.getPhase()
-                + " Phase] "
-                + l_state.getCurrentPlayer().getName()
-                + " ended their turn."));
+        l_state.getCurrentPlayer().getName() + " ended their turn.", p_currentState.getPhase());
     l_state.removeCurrentPlayer();
     l_state.nextPlayer();
     return l_state;

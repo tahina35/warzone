@@ -120,7 +120,7 @@ public class ShowMapCommand extends AbstractCommand {
       d_gameContext.addMessage(d_gameplayService.showMap());
     }
 
-    d_logger.log(List.of("[" + p_currentState.getPhase() + " Phase] Map displayed."));
+    d_logger.log("Map displayed.", p_currentState.getPhase());
     return p_currentState;
   }
 }

@@ -1,6 +1,7 @@
-package ca.concordia.fantm.warzone.application.logger;
+package ca.concordia.fantm.warzone.infrastructure;
 
 import ca.concordia.fantm.warzone.application.context.GameContext;
+import ca.concordia.fantm.warzone.application.logger.LogObserver;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
@@ -8,7 +9,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
 
 /** A class that writes log messages to a file. */
 public class FileLogger implements LogObserver {
@@ -40,7 +40,7 @@ public class FileLogger implements LogObserver {
     d_gameContext = p_gameContext;
     String l_timestamp =
         LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH-mm-ss"));
-    String l_fileName = "session-" + l_timestamp + ".log";
+    String l_fileName = "FANTM-warzone-" + l_timestamp + ".log";
     d_filePath = String.join("/", System.getProperty("user.home"), BASE_FOLDER, l_fileName);
 
     try {
@@ -53,18 +53,10 @@ public class FileLogger implements LogObserver {
 
   /** Writes the log entries to the log file. */
   @Override
-  public void update(List<String> p_entries) {
+  public void update(String p_entry) {
     try (PrintWriter writer = new PrintWriter(new FileOutputStream(d_filePath, true))) {
-      String l_timestamp =
-          LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"));
 
-      for (String p_entry : p_entries) {
-        if (p_entry.equals(System.lineSeparator())) {
-          writer.println();
-        } else {
-          writer.println(String.format("[%s] %s", l_timestamp, p_entry));
-        }
-      }
+      writer.println(p_entry);
 
     } catch (IOException l_exception) {
       d_gameContext.addMessage("Failed to write to log file.");

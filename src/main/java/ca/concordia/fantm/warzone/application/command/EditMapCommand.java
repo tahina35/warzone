@@ -132,22 +132,14 @@ public class EditMapCommand extends AbstractCommand {
       GameMap l_map = d_mapStorage.load(l_fileName);
       d_mapEditorContext.setMap(l_map);
       d_gameContext.addMessage("Successfully loaded map file '" + l_fileName + "' for editing.");
-      d_logger.log(
-          List.of(
-              format(
-                  "[%s Phase] Loaded map '%s' for editing.",
-                  p_currentState.getPhase(), l_fileName)));
+      d_logger.log("Loaded map '" + l_fileName + "' for editing.", p_currentState.getPhase());
     } catch (NoSuchMapException p_exception) {
       d_mapEditorContext.setMap(new GameMap());
       d_gameContext.addMessage(
           "Map file '"
               + l_fileName
               + "' not found. A default empty map has been loaded for editing.");
-      d_logger.log(
-          List.of(
-              format(
-                  "[%s Phase] Loaded a default empty map for editing.",
-                  p_currentState.getPhase())));
+      d_logger.log("Loaded a default empty map for editing.", p_currentState.getPhase());
     } catch (MapStorageException p_exception) {
       d_gameContext.addError(p_exception.getMessage());
     }

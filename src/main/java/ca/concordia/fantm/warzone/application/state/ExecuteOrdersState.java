@@ -76,27 +76,21 @@ public class ExecuteOrdersState extends GameState {
       }
     }
 
-    List<String> l_logMessages = new ArrayList<>();
     for (Order l_order : l_orders) {
       try {
         List<String> l_outcomes = l_order.execute();
         for (String l_outcome : l_outcomes) {
           d_gameContext.addMessage(l_outcome);
+          d_logger.log(l_outcome, getPhase());
         }
-
-        l_logMessages.addAll(
-            l_outcomes.stream()
-                .map(l_outcome -> String.format("[%s] %s", getPhase(), l_outcome))
-                .toList());
       } catch (OrderException e) {
         // Wrap the exception message with ANSI codes for bold red text and reset.
         String l_errorMessage = "\u001B[1;31m" + e.getMessage() + "\u001B[0m";
         d_gameContext.addMessage(l_errorMessage);
-        l_logMessages.add(String.format("[%s Phase] %s", getPhase(), e.getMessage()));
+        d_logger.log(e.getMessage(), getPhase());
       }
     }
-    l_logMessages.add(System.lineSeparator());
-    d_logger.log(l_logMessages);
+    d_logger.log(System.lineSeparator());
 
     return new PromptToContinueState(this, new AssignReinforcementsState());
   }

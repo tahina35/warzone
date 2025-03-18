@@ -136,15 +136,14 @@ public class EditContinentCommand extends AbstractCommand {
                   "Added the continent <%s> with a reinforcement bonus of %s.",
                   l_params.get(0), l_params.get(1));
           d_gameContext.addMessage(l_message);
-          l_logMessages.add(String.format("[%s Phase] %s", p_currentState.getPhase(), l_message));
+          d_logger.log(l_message, p_currentState.getPhase());
         } else if (l_option.getOptionName().equals("remove")) {
           d_mapEditorService.removeContinent(l_params.getFirst());
           String l_message = String.format("Removed the continent <%s>.", l_params.getFirst());
           d_gameContext.addMessage(l_message);
-          l_logMessages.add(String.format("[%s Phase] %s", p_currentState.getPhase(), l_message));
+          d_logger.log(l_message, p_currentState.getPhase());
         }
 
-        d_logger.log(l_logMessages);
       } catch (MapEditorException p_exception) {
         d_gameContext.addError(p_exception.getMessage());
       }

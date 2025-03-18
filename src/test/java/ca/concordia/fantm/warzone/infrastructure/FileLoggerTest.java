@@ -1,4 +1,4 @@
-package ca.concordia.fantm.warzone.application.logger;
+package ca.concordia.fantm.warzone.infrastructure;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.verify;
@@ -8,7 +8,6 @@ import java.io.IOException;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,8 +52,7 @@ class FileLoggerTest {
    */
   @Test
   void TestUpdateSuccessful() throws IOException {
-    List<String> l_entries = List.of("Test log entry");
-    d_fileLogger.update(l_entries);
+    d_fileLogger.update("Test log entry");
 
     Path l_logDir = tempDir.resolve(FileLogger.BASE_FOLDER);
     Path l_createdLogFile =
@@ -83,10 +81,8 @@ class FileLoggerTest {
     filePathField.setAccessible(true);
     filePathField.set(d_fileLogger, "/nonexistent/directory/file.log");
 
-    // Create test log entries
-    List<String> entries = List.of("Test log entry");
-
-    d_fileLogger.update(entries);
+    // Call the update method
+    d_fileLogger.update("Test log entry");
 
     // Verify error message was added to game context
     verify(d_gameContextMock).addMessage("Failed to write to log file.");

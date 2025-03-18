@@ -120,10 +120,7 @@ public class SaveMapCommand extends AbstractCommand {
 
       d_mapStorage.save(l_fileName);
       d_gameContext.addMessage("Successfully saved map file '" + l_fileName + "'.");
-      d_logger.log(
-          List.of(
-              String.format(
-                  "[%s phase] Saved map file %s.", p_currentState.getPhase(), l_fileName)));
+      d_logger.log("Saved map file " + l_fileName + ".", p_currentState.getPhase());
 
     } catch (InvalidMapException p_exception) {
       d_gameContext.addError("Map validation failed: " + p_exception.getMessage());
