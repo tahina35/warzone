@@ -119,6 +119,8 @@ public class ShowMapCommand extends AbstractCommand {
     } else if (p_currentState instanceof IssueOrdersState) {
       d_gameContext.addMessage(d_gameplayService.showMap());
     }
+
+    d_logger.log("Map displayed.", p_currentState.getPhase());
     return p_currentState;
   }
 }

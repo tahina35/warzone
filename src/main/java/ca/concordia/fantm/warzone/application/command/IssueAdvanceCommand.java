@@ -106,6 +106,12 @@ public class IssueAdvanceCommand extends AbstractCommand implements PlayerComman
       d_issueOrderService.issueAdvance(
           d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies);
 
+      d_logger.log(
+          String.format(
+              "Player '%s' issued an advance order from [%s] to [%s] with %d armies.",
+              d_player.getName(), l_sourceCountryName, l_destinationCountryName, l_numArmies),
+          p_currentState.getPhase());
+
       if (p_currentState instanceof IssueOrdersState l_state) {
         l_state.nextPlayer();
       }

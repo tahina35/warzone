@@ -118,16 +118,18 @@ public class EditCountryCommand extends AbstractCommand {
       try {
         if (l_option.getOptionName().equals("add")) {
           d_mapEditorService.addCountry(l_params.get(0), l_params.get(1));
-          d_gameContext.addMessage(
-              "Added the country ["
-                  + l_params.get(0)
-                  + "] to the continent <"
-                  + l_params.get(1)
-                  + ">.");
+          String l_message =
+              String.format(
+                  "Added the country [%s] to the continent <%s>.",
+                  l_params.get(0), l_params.get(1));
+          d_gameContext.addMessage(l_message);
+          d_logger.log(l_message, p_currentState.getPhase());
         }
         if (l_option.getOptionName().equals("remove")) {
           d_mapEditorService.removeCountry(l_params.getFirst());
-          d_gameContext.addMessage("Removed the country [" + l_params.getFirst() + "].");
+          String l_message = String.format("Removed the country [%s].", l_params.getFirst());
+          d_gameContext.addMessage(l_message);
+          d_logger.log(l_message, p_currentState.getPhase());
         }
       } catch (MapEditorException p_exception) {
         d_gameContext.addError(p_exception.getMessage());

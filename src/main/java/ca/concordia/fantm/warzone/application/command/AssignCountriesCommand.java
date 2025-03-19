@@ -123,6 +123,11 @@ public class AssignCountriesCommand extends AbstractCommand {
         d_gameContext.addMessage("Countries: ");
         for (var l_playerCountry : l_player.getCountries()) {
           d_gameContext.addMessage(l_playerCountry.getName());
+          d_logger.log(
+              String.format(
+                  "The country '%s'  has been assigned to player: %s.",
+                  l_playerCountry.getName(), l_player.getName()),
+              p_currentState.getPhase());
         }
       }
 

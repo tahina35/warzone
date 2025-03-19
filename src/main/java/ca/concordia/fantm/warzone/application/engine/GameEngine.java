@@ -1,7 +1,9 @@
 package ca.concordia.fantm.warzone.application.engine;
 
+import ca.concordia.fantm.warzone.application.logger.LogEntryBuffer;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.state.ShutdownState;
+import ca.concordia.fantm.warzone.infrastructure.FileLogger;
 
 /**
  * The {@code GameEngine} class is responsible for managing the execution flow of the game. It
@@ -15,6 +17,9 @@ public class GameEngine {
   /** Represents a view in the game that can render different game states. */
   private final GameView d_view;
 
+  /** The logger for recording game events and actions. */
+  private final LogEntryBuffer d_logger = LogEntryBuffer.getInstance();
+
   /**
    * Constructs a {@code GameEngine} with the specified input handler, view renderer, and command
    * service.
@@ -25,6 +30,8 @@ public class GameEngine {
   public GameEngine(GameInput p_input, GameView p_view) {
     this.d_input = p_input;
     this.d_view = p_view;
+    d_logger.addObserver(new FileLogger());
+    d_logger.log("====== Game started ======");
   }
 
   /**

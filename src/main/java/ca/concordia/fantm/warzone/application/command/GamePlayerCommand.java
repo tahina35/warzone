@@ -134,14 +134,17 @@ public class GamePlayerCommand extends AbstractCommand {
           var l_playerName = l_option.getParameters().getFirst();
 
           d_gameplayService.addPlayer(l_playerName);
-          d_gameContext.addMessage("The player '" + l_playerName + "' was added to the game!");
-
+          String l_message = "Player '" + l_playerName + "' was added to the game.";
+          d_gameContext.addMessage(l_message);
+          d_logger.log(l_message, p_currentState.getPhase());
         } else if (l_option.getOptionName().equals("remove")) {
 
           var l_playerName = l_option.getParameters().getFirst();
 
           d_gameplayService.removePlayer(l_playerName);
-          d_gameContext.addMessage("The player '" + l_playerName + "' was removed!");
+          String l_message = "Player '" + l_playerName + "' was removed.";
+          d_gameContext.addMessage(l_message);
+          d_logger.log(l_message, p_currentState.getPhase());
         }
       }
 
