@@ -19,7 +19,7 @@ import java.util.*;
  * <p>This state is responsible for handling user input, processing commands, and managing the order
  * in which players take their turns.
  */
-public class IssueOrdersState extends GameState {
+public class IssueOrdersState extends GameState implements MapDisplayable {
 
   /** The factory responsible for creating command instances. */
   private final AbstractCommandFactory d_commandFactory;
@@ -32,6 +32,9 @@ public class IssueOrdersState extends GameState {
 
   /** The player */
   private Player d_currentPlayer;
+
+  /** Flag indicating whether map should be displayed */
+  private boolean d_mapDisplayFlag;
 
   /**
    * Constructs an IssueOrdersState using the default command factory and the singleton game
@@ -57,6 +60,7 @@ public class IssueOrdersState extends GameState {
     this.d_gameContext = p_gameContext;
     this.d_playerRoundRobin = new CyclingIterator<>(p_gameplayStorage.getPlayers());
     this.d_currentPlayer = d_playerRoundRobin.next();
+    this.d_mapDisplayFlag = false;
   }
 
   /**
@@ -163,5 +167,21 @@ public class IssueOrdersState extends GameState {
   @Override
   public Collection<String> getCommandSyntaxDescriptions() {
     return this.d_commandFactory.getCommandSyntaxDescriptions();
+  }
+
+  /** Enables the map display flag. */
+  public void setMapDisplayFlag() {
+    d_mapDisplayFlag = true;
+  }
+
+  /**
+   * Retrieves and resets the map display flag.
+   *
+   * @return the previous flag state.
+   */
+  public boolean consumeMapDisplayFlag() {
+    boolean l_temp = d_mapDisplayFlag;
+    d_mapDisplayFlag = false;
+    return l_temp;
   }
 }

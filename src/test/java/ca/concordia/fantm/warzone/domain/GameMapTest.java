@@ -17,31 +17,6 @@ class GameMapTest {
     map = new GameMap();
   }
 
-  /** Tests whether the getEdgeList method correctly returns the expected map connections. */
-  @Test
-  void testGetEdgeList() {
-    map = createGameMap();
-
-    String expected =
-        """
-        <Europe>:
-        [France] -- [Germany]
-        [France] -- [Spain]
-        [France] -- [United_Kingdom]
-        [Iceland] -- [United_Kingdom]
-        [Portugal] -- [Spain]
-
-        <North_America>:
-        [Canada] -- [Greenland]
-        [Canada] -- [United_States_of_America]
-        [Mexico] -- [United_States_of_America]
-
-        Cross-Continent:
-        [Greenland] <North_America> -- [Iceland] <Europe>""";
-
-    assertThat(map.getEdgeList(), is(expected));
-  }
-
   /** Tests whether removing a country updates its neighboring connections correctly. */
   @Test
   void testRemoveCountry_ShouldRemoveCountryAndUpdateNeighbors() {

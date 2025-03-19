@@ -3,8 +3,6 @@ package ca.concordia.fantm.warzone.domain.service;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
-import ca.concordia.fantm.warzone.domain.GameMap;
-import ca.concordia.fantm.warzone.domain.GameMap.Pair;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
@@ -119,82 +117,5 @@ public class GameplayService {
     }
 
     return Collections.unmodifiableCollection(l_players);
-  }
-
-  /**
-   * String representation of the gameMap
-   *
-   * @return string
-   */
-  public String showMap() {
-    GameMap l_gamemap = d_gameplayStorage.getGameMap();
-    StringBuilder l_builder = new StringBuilder();
-    Set<Pair> l_crossEdge = new HashSet<>();
-    List<Continent> l_sortedContinents = new ArrayList<>(l_gamemap.getContinents());
-    Collections.sort(
-        l_sortedContinents, Comparator.comparing(l_continent -> l_continent.getContinentName()));
-    for (Continent l_continent : l_sortedContinents) { // go through all continent
-      Set<Pair> l_contEdge = new HashSet<>();
-      l_builder.append("<" + l_continent.getContinentName() + ">:\n");
-      for (Country l_country :
-          l_continent.getCountries()) { // go through all country part of continent
-        for (Country l_neighbor :
-            l_country.getNeighbors()) { // for all neighbors, create a pair of country
-          Pair l_currentEdge = new Pair(l_country, l_neighbor);
-          if (!l_country
-              .getContinent()
-              .equals(
-                  l_neighbor.getContinent())) { // if continent is different, add it to set of cross
-            // continent edge
-            l_crossEdge.add(l_currentEdge);
-          } else {
-            l_contEdge.add(l_currentEdge); // else add it to set of continental edge
-          }
-        }
-      }
-      List<Pair> l_sortedContEdge = new ArrayList<>(l_contEdge);
-      Collections.sort(l_sortedContEdge, Comparator.comparing(Pair -> Pair.toString()));
-      for (Pair l_pair : l_sortedContEdge) {
-        l_builder.append(
-            l_pair.getEdge()); // after sorting lexicographically the edges append it to the string
-      }
-      l_builder.append("\n");
-    }
-    if (!l_crossEdge.isEmpty()) { // if cross continent edge not empty append it to the string
-      List<Pair> l_sortedCrossEdge = new ArrayList<>(l_crossEdge);
-      Collections.sort(l_sortedCrossEdge, Comparator.comparing(l_pair -> l_pair.toString()));
-      l_builder.append("Cross-Continent:\n");
-      for (Pair l_pair : l_sortedCrossEdge) {
-        String l_xOwner =
-            l_pair.getx().getOwner() == null ? "None" : l_pair.getx().getOwner().getName();
-        String l_yOwner =
-            l_pair.gety().getOwner() == null ? "None" : l_pair.gety().getOwner().getName();
-        l_builder.append(
-            "["
-                + l_pair.getx().getName()
-                + "] <"
-                + l_pair.getx().getContinent().getName()
-                + "> ("
-                + l_xOwner
-                + ", "
-                + l_pair.getx().getNumArmies()
-                + ") -- ["
-                + l_pair.gety().getName()
-                + "] <"
-                + l_pair.gety().getContinent().getName()
-                + "> ("
-                + l_yOwner
-                + ", "
-                + l_pair.gety().getNumArmies()
-                + ")\n");
-      }
-    }
-
-    // Remove the trailing newline if present.
-    if (!l_builder.isEmpty() && l_builder.charAt(l_builder.length() - 1) == '\n') {
-      l_builder.setLength(l_builder.length() - 1);
-    }
-
-    return l_builder.toString();
   }
 }
