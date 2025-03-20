@@ -143,7 +143,7 @@ public class ValidateMapCommand extends AbstractCommand {
       d_validateMapService.validate(l_gameMap);
       d_gameContext.addMessage("Map validation passed: No issues found.");
     } catch (InvalidMapException e) {
-      d_gameContext.addMessage("Validation failed: " + e.getMessage());
+      d_gameContext.addError("Validation failed: " + e.getMessage());
     }
 
     return p_currentState;
