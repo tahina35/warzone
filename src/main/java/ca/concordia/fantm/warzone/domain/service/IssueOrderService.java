@@ -7,6 +7,7 @@ import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
+import ca.concordia.fantm.warzone.domain.order.AirliftOrder;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 
 /**
@@ -146,5 +147,64 @@ public class IssueOrderService {
 
     p_player.issueOrder(
         new AdvanceOrder(p_player, l_sourceCountry, l_destinationCountry, p_numArmies));
+  }
+
+  /**
+   * Issues an airlift order for the specified player.
+   *
+   * <p>This method validates that both the source and destination countries exist, that the source
+   * country is owned by the player, and that the source country has a sufficient number of armies
+   * to airlift. If any validation fails, an {@link OrderException} is thrown.
+   *
+   * @param p_player the player issuing the airlift order
+   * @param p_sourceCountryName the name of the source country from which armies will be airlifted
+   * @param p_destinationCountryName the name of the destination country to which armies will be
+   *     airlifted
+   * @param p_numArmies the number of armies to airlift
+   * @throws OrderException if any validation fails (e.g., country not found, not owned by player,
+   *     or insufficient armies)
+   */
+  public void issueAirlift(
+      Player p_player, String p_sourceCountryName, String p_destinationCountryName, int p_numArmies)
+      throws OrderException {
+    GameMap l_map = d_gameplayStorage.getGameMap();
+
+    Country l_sourceCountry = l_map.getCountry(p_sourceCountryName);
+    if (l_sourceCountry == null) {
+      throw new OrderException(
+          "Airlift failed: Source country '" + p_sourceCountryName + "' does not exist.");
+    }
+
+    if (!l_sourceCountry.getOwner().equals(p_player)) {
+      throw new OrderException(
+          "Airlift failed: Source country '"
+              + p_sourceCountryName
+              + "' is not owned by "
+              + p_player.getName()
+              + ".");
+    }
+
+    Country l_destinationCountry = l_map.getCountry(p_destinationCountryName);
+    if (l_destinationCountry == null) {
+      throw new OrderException(
+          "Airlift failed: Destination country '" + p_destinationCountryName + "' does not exist.");
+    }
+
+    if (p_numArmies <= 0) {
+      throw new OrderException("Airlift failed: Must airlift at least 1 army.");
+    }
+
+    int l_availableArmies = l_sourceCountry.getNumArmies();
+    if (p_numArmies > l_availableArmies) {
+      throw new OrderException(
+          "Airlift failed: Insufficient armies. Requested: "
+              + p_numArmies
+              + ", available: "
+              + l_availableArmies
+              + ".");
+    }
+
+    p_player.issueOrder(
+        new AirliftOrder(p_player, l_sourceCountry, l_destinationCountry, p_numArmies));
   }
 }
