@@ -15,7 +15,7 @@ import java.util.List;
  * <p>This command processes an "airlift" order to move armies from one country to another, ignoring
  * adjacency constraints. The player must have an airlift card to perform this action.
  */
-public class AirliftCommand extends AbstractCommand implements PlayerCommand {
+public class IssueAirliftCommand extends AbstractCommand implements PlayerCommand {
 
   /** The unique name identifier for this command. */
   public static final String COMMAND_NAME = "airlift";
@@ -35,7 +35,7 @@ public class AirliftCommand extends AbstractCommand implements PlayerCommand {
    * @param p_options the options for the command
    * @throws IllegalArgumentException if the parameters or options are invalid
    */
-  public AirliftCommand(List<String> p_parameters, List<Option> p_options)
+  public IssueAirliftCommand(List<String> p_parameters, List<Option> p_options)
       throws IllegalArgumentException {
     super(p_parameters, p_options);
     this.d_issueOrderService = new IssueOrderService();
