@@ -23,19 +23,19 @@ public class ReinforcementsServiceTest {
   public ReinforcementsServiceTest() {}
 
   /** The instance of {@link GameplayStorage} for managing player storage in a gameplay session. */
-  private GameplayStorage gameplayStorage;
+  private GameplayStorage d_gameplayStorage;
 
   /**
    * The instance of {@link ReinforcementsService} responsible for managing the assignment of
    * reinforcements to players based on the number of owned countries and continents.
    */
-  private ReinforcementsService reinforcementsService;
+  private ReinforcementsService d_reinforcementsService;
 
   /** Sets up the test environment before each test case. */
   @BeforeEach
   void setUp() {
-    gameplayStorage = mock(GameplayStorage.class);
-    reinforcementsService = new ReinforcementsService(gameplayStorage);
+    d_gameplayStorage = mock(GameplayStorage.class);
+    d_reinforcementsService = new ReinforcementsService(d_gameplayStorage);
   }
 
   /**
@@ -44,17 +44,17 @@ public class ReinforcementsServiceTest {
    */
   @Test
   void assignReinforcements_ShouldAssignReinforcementsBasedOnCountries_WhenPlayerHasNoContinents() {
-    Player player = new Player("Player1");
+    Player l_player = new Player("Player1");
 
-    Country country = mock(Country.class);
-    when(country.getContinent()).thenReturn(mock(Continent.class)); // No continent
-    player.addCountry(country);
+    Country l_country = mock(Country.class);
+    when(l_country.getContinent()).thenReturn(mock(Continent.class)); // No continent
+    l_player.addCountry(l_country);
 
-    when(gameplayStorage.getPlayers()).thenReturn(Collections.singletonList(player));
+    when(d_gameplayStorage.getPlayers()).thenReturn(Collections.singletonList(l_player));
 
-    reinforcementsService.assignReinforcements();
+    d_reinforcementsService.assignReinforcements();
 
-    assertEquals(3, player.getReinforcements());
+    assertEquals(3, l_player.getReinforcements());
   }
 
   /**
@@ -70,28 +70,28 @@ public class ReinforcementsServiceTest {
   void
       assignReinforcements_ShouldAssignReinforcementsBasedOnCountriesAndContinents_WhenPlayerOwnsContinents() {
 
-    Player player = new Player("Player1");
+    Player l_player = new Player("Player1");
 
-    Country country = new Country("Country1");
+    Country l_country = new Country("Country1");
 
-    Continent continent = new Continent("Continent1", 2);
+    Continent l_continent = new Continent("Continent1", 2);
 
-    continent.addCountry(country);
+    l_continent.addCountry(l_country);
 
-    country.setContinent(continent);
+    l_country.setContinent(l_continent);
 
-    player.addCountry(country);
+    l_player.addCountry(l_country);
 
-    // Mock the storage to return this player.
-    when(gameplayStorage.getPlayers()).thenReturn(Collections.singletonList(player));
+    // Mock the storage to return this l_player.
+    when(d_gameplayStorage.getPlayers()).thenReturn(Collections.singletonList(l_player));
 
     // Run the method under test.
-    reinforcementsService.assignReinforcements();
+    d_reinforcementsService.assignReinforcements();
 
-    // Assert the total reinforcements for the player (3 for countries + 2 for continent).
+    // Assert the total reinforcements for the l_player (3 for countries + 2 for continent).
     // Here, we assume the method assigns 3 reinforcements based on countries and 2 based on the
     // continent.
-    assertEquals(5, player.getReinforcements());
+    assertEquals(5, l_player.getReinforcements());
   }
 
   /**
@@ -108,38 +108,38 @@ public class ReinforcementsServiceTest {
   void
       assignReinforcements_ShouldAssignReinforcementsToMultiplePlayers_WhenPlayersHaveDifferentTerritories() {
     // Setup player 1 with countries and a continent.
-    Player player1 = spy(new Player("Player1")); // Use spy to partially mock
+    Player l_player1 = spy(new Player("Player1")); // Use spy to partially mock
 
-    Set<Country> countries1 = new HashSet<>();
-    Country country1 = mock(Country.class);
-    Continent continent1 = mock(Continent.class);
-    when(country1.getContinent()).thenReturn(continent1); // Assign continent to country
-    countries1.add(country1);
-    when(player1.getCountries()).thenReturn(countries1);
+    Set<Country> l_countries1 = new HashSet<>();
+    Country l_country1 = mock(Country.class);
+    Continent l_continent1 = mock(Continent.class);
+    when(l_country1.getContinent()).thenReturn(l_continent1); // Assign continent to country
+    l_countries1.add(l_country1);
+    when(l_player1.getCountries()).thenReturn(l_countries1);
 
-    // Setup continent reinforcements for player1.
-    when(continent1.getReinforcementValue()).thenReturn(2);
-    when(continent1.getCountries()).thenReturn(Collections.singleton(country1));
+    // Setup continent reinforcements for l_player1.
+    when(l_continent1.getReinforcementValue()).thenReturn(2);
+    when(l_continent1.getCountries()).thenReturn(Collections.singleton(l_country1));
 
     // Setup player 2 with countries but no continents.
-    Player player2 = spy(new Player("Player2"));
-    Set<Country> countries2 = new HashSet<>();
-    Country country2 = mock(Country.class);
-    when(country2.getContinent()).thenReturn(mock(Continent.class)); // No continent
-    countries2.add(country2);
-    when(player2.getCountries()).thenReturn(countries2);
+    Player l_player2 = spy(new Player("Player2"));
+    Set<Country> l_countries2 = new HashSet<>();
+    Country l_country2 = mock(Country.class);
+    when(l_country2.getContinent()).thenReturn(mock(Continent.class)); // No continent
+    l_countries2.add(l_country2);
+    when(l_player2.getCountries()).thenReturn(l_countries2);
 
     // Mock the storage to return these players.
-    when(gameplayStorage.getPlayers()).thenReturn(Arrays.asList(player1, player2));
+    when(d_gameplayStorage.getPlayers()).thenReturn(Arrays.asList(l_player1, l_player2));
 
     // Run the method under test.
-    reinforcementsService.assignReinforcements();
+    d_reinforcementsService.assignReinforcements();
 
     // Assert player 1 gets 5 reinforcements (3 from countries + 2 from continent).
-    assertEquals(5, player1.getReinforcements());
+    assertEquals(5, l_player1.getReinforcements());
 
     // Assert player 2 gets 3 reinforcements from their countries (no continents).
-    assertEquals(3, player2.getReinforcements());
+    assertEquals(3, l_player2.getReinforcements());
   }
 
   /**
@@ -156,16 +156,16 @@ public class ReinforcementsServiceTest {
     l_allCountries.add(l_missingCountry);
     Continent l_continent = mock(Continent.class);
     for (int i = 0; i < 17; i++) {
-      Country country = mock(Country.class);
-      when(country.getContinent()).thenReturn(l_continent);
-      l_allCountries.add(country);
-      l_player.addCountry(country);
+      Country l_country = mock(Country.class);
+      when(l_country.getContinent()).thenReturn(l_continent);
+      l_allCountries.add(l_country);
+      l_player.addCountry(l_country);
     }
     when(l_continent.getCountries()).thenReturn(l_allCountries);
 
-    when(gameplayStorage.getPlayers()).thenReturn(Collections.singletonList(l_player));
+    when(d_gameplayStorage.getPlayers()).thenReturn(Collections.singletonList(l_player));
 
-    reinforcementsService.assignReinforcements();
+    d_reinforcementsService.assignReinforcements();
 
     assertThat(l_player.getReinforcements(), is(5));
   }

@@ -91,7 +91,7 @@ public class ExecuteOrdersState extends GameState {
       }
     }
 
-    return new PromptToContinueState(this, new AssignReinforcementsState());
+    return new PromptToContinueState(this, new AwardCardsState());
   }
 
   /**

@@ -124,7 +124,8 @@ public class ConsoleView implements GameView {
     renderTitleBanner(p_state);
     renderCommandSyntaxDescriptions(p_state);
     renderMessageSection();
-    renderCommandPrompt();
+    // renderCommandPrompt();
+    // renderContinuePrompt();
   }
 
   /**
@@ -534,5 +535,20 @@ public class ConsoleView implements GameView {
     }
 
     d_out.println();
+  }
+
+  /**
+   * Renders the UI for the Award Cards state.
+   *
+   * <p>This method clears the screen, renders the title, and then displays any messages and errors.
+   *
+   * @param p_state the state object representing the award cards phase
+   */
+  @Override
+  public void render(AwardCardsState p_state) {
+    clear();
+    renderMessageSection();
+    renderTitleBanner(p_state);
+    // renderContinuePrompt();
   }
 }

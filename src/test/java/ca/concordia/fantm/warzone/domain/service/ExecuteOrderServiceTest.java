@@ -256,6 +256,8 @@ public class ExecuteOrderServiceTest {
       // Attacker wins: destination country is updated.
       verify(l_destinationCountry).setArmies(3);
       verify(l_destinationCountry).setOwner(l_player);
+      verify(l_player).setAsRoundConqueror();
+      verify(l_enemyPlayer, never()).setAsRoundConqueror();
 
       // Outcome messages: initial advance, skirmish, and conquest.
       assertThat(l_outcomes.size(), is(3));
@@ -299,6 +301,8 @@ public class ExecuteOrderServiceTest {
       verify(l_sourceCountry).modifyArmies(-3);
       // Defender wins: destination country armies remain.
       verify(l_destinationCountry).setArmies(5);
+      verify(l_player, never()).setAsRoundConqueror();
+      verify(l_enemyPlayer, never()).setAsRoundConqueror();
 
       // Outcome messages: initial advance, skirmish, and defender victory.
       assertThat(l_outcomes.size(), is(3));

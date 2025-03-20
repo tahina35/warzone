@@ -177,6 +177,8 @@ public class ExecuteOrderService {
     if (l_attackingArmies > 0) {
       p_destinationCountry.setArmies(l_attackingArmies);
       p_destinationCountry.setOwner(p_player);
+      p_player.setAsRoundConqueror();
+
       String remainingArmyWord = (l_attackingArmies == 1) ? "army" : "armies";
       l_outcomes.add(
           String.format(

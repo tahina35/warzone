@@ -1,5 +1,6 @@
 package ca.concordia.fantm.warzone.domain;
 
+import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 import ca.concordia.fantm.warzone.domain.order.Order;
 import java.util.*;
@@ -19,6 +20,12 @@ public class Player {
   /** The available number of reinforcements */
   private int d_reinforcements;
 
+  /** List to store player cards. */
+  private final List<Card> d_cards = new ArrayList<>();
+
+  /** The flag to show if the player has conquered any country on this turn. */
+  private boolean d_conqueredThisRound;
+
   /**
    * Creates a new player.
    *
@@ -30,6 +37,7 @@ public class Player {
     d_orders = new ArrayDeque<>();
     d_countries = new HashSet<>();
     d_reinforcements = 0;
+    d_conqueredThisRound = false;
   }
 
   /**
@@ -201,6 +209,81 @@ public class Player {
     }
     Player l_player = (Player) p_obj;
     return l_player.getName().equals(this.getName());
+  }
+
+  /**
+   * Checks if the player has at least one card of the given type.
+   *
+   * @param p_cardType The type of card to check for.
+   * @return {@code true} if the player has the card, {@code false} otherwise.
+   */
+  public boolean hasCard(CardType p_cardType) {
+    for (Card l_card : d_cards) {
+      if (l_card.getType() == p_cardType) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Retrieves the player cards.
+   *
+   * @return an unmodifiable set of the player's cards
+   */
+  public List<Card> getCards() {
+    return Collections.unmodifiableList(d_cards);
+  }
+
+  /**
+   * Removes one instance of the specified card type from the player's hand.
+   *
+   * @param p_cardType The type of card to remove.
+   * @return {@code true} if a card was removed, {@code false} if the player didn't have the card.
+   */
+  public boolean consumeCard(CardType p_cardType) {
+    Iterator<Card> l_iterator = d_cards.iterator();
+    while (l_iterator.hasNext()) {
+      if (l_iterator.next().getType() == p_cardType) {
+        l_iterator.remove();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Awards a random card to the player if they have conquered this round. After awarding the card,
+   * the conquered status is reset.
+   *
+   * @return A randomly awarded {@code Card}, or {@code null} if no territory was conquered this
+   *     round.
+   */
+  public Card grantCardIfConquered() {
+
+    if (!d_conqueredThisRound) return null;
+
+    Card randomCard = Card.random();
+    d_cards.add(randomCard);
+    d_conqueredThisRound = false;
+
+    return randomCard;
+  }
+
+  /**
+   * Marks the player as a conqueror for this round, allowing them to receive a card if eligible.
+   */
+  public void setAsRoundConqueror() {
+    d_conqueredThisRound = true;
+  }
+
+  /**
+   * Checks if the player has conquered at least one territory during this round.
+   *
+   * @return {@code true} if the player has conquered this round, {@code false} otherwise.
+   */
+  public boolean isRoundConqueror() {
+    return d_conqueredThisRound;
   }
 
   /**
