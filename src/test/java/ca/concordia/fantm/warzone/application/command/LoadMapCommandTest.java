@@ -38,6 +38,9 @@ class LoadMapCommandTest {
   /** The instance of gameplay context, which holds the current game map state. */
   @Mock private GameplayContext d_gameplayContextMock;
 
+  /** Mocked instance of {@link ValidateMapService}. */
+  @Mock private ValidateMapService d_validateMapServiceMock;
+
   /** An instance of {@link LoadMapCommand}. */
   private LoadMapCommand d_loadMapCommand;
 
@@ -53,7 +56,8 @@ class LoadMapCommandTest {
             Collections.emptyList(),
             d_mapStorageMock,
             d_gameContextMock,
-            d_gameplayContextMock);
+            d_gameplayContextMock,
+            d_validateMapServiceMock);
   }
 
   /**
@@ -69,7 +73,8 @@ class LoadMapCommandTest {
                 Collections.emptyList(),
                 d_mapStorageMock,
                 d_gameContextMock,
-                d_gameplayContextMock));
+                d_gameplayContextMock,
+                d_validateMapServiceMock));
   }
 
   /**
@@ -86,7 +91,8 @@ class LoadMapCommandTest {
                 Collections.emptyList(),
                 d_mapStorageMock,
                 d_gameContextMock,
-                d_gameplayContextMock));
+                d_gameplayContextMock,
+                d_validateMapServiceMock));
   }
 
   /**
@@ -103,7 +109,8 @@ class LoadMapCommandTest {
                 List.of(mock(Option.class)),
                 d_mapStorageMock,
                 d_gameContextMock,
-                d_gameplayContextMock));
+                d_gameplayContextMock,
+                d_validateMapServiceMock));
   }
 
   /**
@@ -118,6 +125,9 @@ class LoadMapCommandTest {
   void testExecute_SuccessfulMapLoad() throws MapStorageException, InvalidMapException {
     GameMap l_gameMapMock = mock(GameMap.class);
     when(d_mapStorageMock.load("world.map")).thenReturn(l_gameMapMock);
+
+    // Ensure validate runs without throwing an exception
+    doNothing().when(d_validateMapServiceMock).validate(l_gameMapMock);
 
     GameState l_newState = d_loadMapCommand.execute(mock(GameState.class));
 

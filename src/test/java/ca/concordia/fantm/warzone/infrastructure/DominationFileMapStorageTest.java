@@ -15,7 +15,6 @@ import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.exceptions.InvalidMapException;
 import ca.concordia.fantm.warzone.domain.exceptions.MapSerializationException;
 import ca.concordia.fantm.warzone.domain.service.DominationMapSerializer;
-import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -35,15 +34,11 @@ class DominationFileMapStorageTest {
 
   @Mock private DominationMapSerializer d_dominationMapSerializer;
 
-  @Mock private ValidateMapService d_validateMapServiceMock;
-
   private MapStorage d_mapStorage;
 
   @BeforeEach
   void setUp() {
-    d_mapStorage =
-        new DominationFileMapStorage(
-            d_dominationMapSerializer, d_mapEditorContextMock, d_validateMapServiceMock);
+    d_mapStorage = new DominationFileMapStorage(d_dominationMapSerializer, d_mapEditorContextMock);
   }
 
   @Test
@@ -57,7 +52,6 @@ class DominationFileMapStorageTest {
 
       GameMap l_map = createGameMap();
       when(d_dominationMapSerializer.deserialize(l_mapContent)).thenReturn(l_map);
-      doNothing().when(d_validateMapServiceMock).validate(l_map);
 
       GameMap l_gameMap = d_mapStorage.load("testvalidmap.map");
       assertThat(l_gameMap, is(l_map));
@@ -96,7 +90,6 @@ class DominationFileMapStorageTest {
     GameMap l_map = mock(GameMap.class);
     when(d_mapEditorContextMock.getMap()).thenReturn(l_map);
     when(d_dominationMapSerializer.serialize(any(GameMap.class))).thenReturn(l_mapContent);
-    doNothing().when(d_validateMapServiceMock).validate(l_map);
 
     Path l_filePath =
         Paths.get(

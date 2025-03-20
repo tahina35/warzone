@@ -5,11 +5,9 @@ import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.application.storage.MapStorageException;
 import ca.concordia.fantm.warzone.application.storage.NoSuchMapException;
 import ca.concordia.fantm.warzone.domain.GameMap;
-import ca.concordia.fantm.warzone.domain.exceptions.InvalidMapException;
 import ca.concordia.fantm.warzone.domain.exceptions.MapSerializationException;
 import ca.concordia.fantm.warzone.domain.service.DominationMapSerializer;
 import ca.concordia.fantm.warzone.domain.service.MapSerializer;
-import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -35,11 +33,10 @@ public class DominationFileMapStorage implements MapStorage {
 
   private final MapSerializer d_mapSerializer;
   private final MapEditorContext d_mapEditorContext;
-  private final ValidateMapService d_validateMapService;
 
   /** Constructs an instance of {@link DominationFileMapStorage} */
   public DominationFileMapStorage() {
-    this(new DominationMapSerializer(), MapEditorContext.getInstance(), new ValidateMapService());
+    this(new DominationMapSerializer(), MapEditorContext.getInstance());
   }
 
   /**
@@ -47,15 +44,11 @@ public class DominationFileMapStorage implements MapStorage {
    *
    * @param p_mapSerializer an instance of {@link MapSerializer}
    * @param p_mapEditorContext an instance of {@link MapEditorContext}
-   * @param p_validateMapService an instance of {@link ValidateMapService}
    */
   public DominationFileMapStorage(
-      MapSerializer p_mapSerializer,
-      MapEditorContext p_mapEditorContext,
-      ValidateMapService p_validateMapService) {
+      MapSerializer p_mapSerializer, MapEditorContext p_mapEditorContext) {
     d_mapSerializer = p_mapSerializer;
     d_mapEditorContext = p_mapEditorContext;
-    d_validateMapService = p_validateMapService;
   }
 
   /**
@@ -72,12 +65,9 @@ public class DominationFileMapStorage implements MapStorage {
       Path l_filePath = Paths.get(System.getProperty("user.home"), MAPS_BASE_FOLDER, p_fileName);
       // Ensure the directory exists before attempting to read the file.
       Files.createDirectories(l_filePath.getParent());
-
       String l_mapContent = Files.readString(l_filePath, StandardCharsets.UTF_8);
-      GameMap l_map = d_mapSerializer.deserialize(l_mapContent);
-      d_validateMapService.validate(l_map);
 
-      return l_map;
+      return d_mapSerializer.deserialize(l_mapContent);
     } catch (MapSerializationException l_exception) {
       throw new MapStorageException(
           "Map file '"
@@ -87,8 +77,6 @@ public class DominationFileMapStorage implements MapStorage {
               + l_exception.getMessage());
     } catch (NoSuchFileException l_exception) {
       throw new NoSuchMapException("Map file '" + p_fileName + "' not found.");
-    } catch (InvalidMapException l_exception) {
-      throw new MapStorageException(l_exception.getMessage());
     } catch (IOException l_exception) {
       throw new MapStorageException(
           "An error occurred while loading the map '"
@@ -109,7 +97,6 @@ public class DominationFileMapStorage implements MapStorage {
   public void save(String p_fileName) throws MapStorageException {
     try {
       GameMap l_map = d_mapEditorContext.getMap();
-      d_validateMapService.validate(l_map);
       String l_mapContent = "";
 
       Path l_filePath = Paths.get(System.getProperty("user.home"), MAPS_BASE_FOLDER, p_fileName);
@@ -127,8 +114,6 @@ public class DominationFileMapStorage implements MapStorage {
 
       Files.writeString(l_filePath, l_mapContent, StandardCharsets.UTF_8);
 
-    } catch (InvalidMapException l_exception) {
-      throw new MapStorageException(l_exception.getMessage());
     } catch (IOException l_exception) {
       throw new MapStorageException(
           "An error occurred while saving the map '"
