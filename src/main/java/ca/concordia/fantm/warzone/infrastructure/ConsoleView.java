@@ -548,7 +548,7 @@ public class ConsoleView implements GameView {
   public void render(AwardCardsState p_state) {
     clear();
     renderMessageSection();
-    renderTitleBanner(p_state);
+    // renderTitleBanner(p_state);
     // renderContinuePrompt();
   }
 }

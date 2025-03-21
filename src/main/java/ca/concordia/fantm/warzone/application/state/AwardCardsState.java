@@ -3,6 +3,7 @@ package ca.concordia.fantm.warzone.application.state;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
+import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.application.logger.LogEntryBuffer;
 import ca.concordia.fantm.warzone.domain.service.CardsService;
 import java.util.Collection;
@@ -28,7 +29,10 @@ public class AwardCardsState extends GameState {
    * {@code CardsService}.
    */
   public AwardCardsState() {
-    this(GameContext.getInstance(), new CardsService(), LogEntryBuffer.getInstance());
+    this(
+        GameContext.getInstance(),
+        ServiceFactory.createCardsService(),
+        LogEntryBuffer.getInstance());
   }
 
   /**

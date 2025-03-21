@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.application.command;
 
 import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
+import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.exceptions.MapEditorException;
 import ca.concordia.fantm.warzone.domain.service.MapEditorService;
@@ -42,7 +43,7 @@ public class EditCountryCommand extends AbstractCommand {
    */
   public EditCountryCommand(List<String> p_parameters, List<Option> p_options) {
     super(p_parameters, p_options);
-    this.d_mapEditorService = new MapEditorService();
+    this.d_mapEditorService = ServiceFactory.createMapEditorService();
     this.d_gameContext = GameContext.getInstance();
   }
 

@@ -1,6 +1,5 @@
 package ca.concordia.fantm.warzone.domain.service;
 
-import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
@@ -20,13 +19,6 @@ public class IssueOrderService {
 
   /** The abstraction for managing player storage in a gameplay session */
   private final GameplayStorage d_gameplayStorage;
-
-  /**
-   * Constructs a new OrderService using the default gameplay context and a default random instance.
-   */
-  public IssueOrderService() {
-    this(GameplayContext.getInstance());
-  }
 
   /**
    * Constructs a new OrderService with a specified gameplay storage and a default random instance.

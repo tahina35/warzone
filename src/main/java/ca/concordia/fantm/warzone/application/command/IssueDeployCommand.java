@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.application.command;
 
 import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
+import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.state.IssueOrdersState;
 import ca.concordia.fantm.warzone.domain.Player;
@@ -53,7 +54,7 @@ public class IssueDeployCommand extends AbstractCommand implements PlayerCommand
   public IssueDeployCommand(List<String> p_parameters, List<Option> p_options)
       throws IllegalArgumentException {
     super(p_parameters, p_options);
-    this.d_issueOrderService = new IssueOrderService();
+    this.d_issueOrderService = ServiceFactory.createIssueOrderService();
     this.d_gameContext = GameContext.getInstance();
     this.d_player = null;
   }

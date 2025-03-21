@@ -1,6 +1,5 @@
 package ca.concordia.fantm.warzone.domain.service;
 
-import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
@@ -16,14 +15,6 @@ public class GameplayService {
 
   /** The abstraction for managing player storage in a gameplay session */
   private final GameplayStorage d_gameplayStorage;
-
-  /**
-   * Constructs a {@code GameplayService} instance using the singleton instance of {@code
-   * GameplayContext}.
-   */
-  public GameplayService() {
-    this(GameplayContext.getInstance());
-  }
 
   /**
    * Constructs a new GameplayService with the provided gameplay storage.
