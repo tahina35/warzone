@@ -5,6 +5,7 @@ import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
+import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
 import ca.concordia.fantm.warzone.domain.order.AirliftOrder;
@@ -167,6 +168,7 @@ public class IssueOrderService {
   public void issueAirlift(
       Player p_player, String p_sourceCountryName, String p_destinationCountryName, int p_numArmies)
       throws OrderException {
+
     GameMap l_map = d_gameplayStorage.getGameMap();
 
     Country l_sourceCountry = l_map.getCountry(p_sourceCountryName);
@@ -202,6 +204,19 @@ public class IssueOrderService {
               + ", available: "
               + l_availableArmies
               + ".");
+    }
+
+    // Check Airlift card usage
+    long l_airliftOrdersCount =
+        p_player.getOrders().stream().filter(order -> order instanceof AirliftOrder).count();
+    long l_airliftCardsCount =
+        p_player.getCards().stream().filter(card -> card.getType() == CardType.AIRLIFT).count();
+
+    if (l_airliftOrdersCount >= l_airliftCardsCount) {
+      throw new OrderException(
+          "Airlift failed: Player "
+              + p_player.getName()
+              + " has exceeded available Airlift cards.");
     }
 
     p_player.issueOrder(

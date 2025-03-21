@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.domain.service;
 
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
+import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import java.util.ArrayList;
 import java.util.List;
@@ -259,6 +260,8 @@ public class ExecuteOrderService {
 
     // Add armies to the destination country
     p_destinationCountry.modifyArmies(p_numArmies);
+
+    p_player.consumeCard(CardType.AIRLIFT);
 
     List<String> l_outcomes = new ArrayList<>();
     l_outcomes.add(

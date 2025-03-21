@@ -90,9 +90,7 @@ public class IssueAirliftCommand extends AbstractCommand implements PlayerComman
   @Override
   public GameState execute(GameState p_currentState) {
     try {
-      if (d_player == null) {
-        throw new OrderException("No player assigned to the command.");
-      }
+
       if (!d_player.hasCard(CardType.AIRLIFT)) {
         throw new OrderException(
             "Player '" + d_player.getName() + "' does not have an airlift card.");
@@ -103,7 +101,6 @@ public class IssueAirliftCommand extends AbstractCommand implements PlayerComman
 
       d_issueOrderService.issueAirlift(
           d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies);
-      d_player.consumeCard(CardType.AIRLIFT);
 
       d_logger.log(
           String.format(
