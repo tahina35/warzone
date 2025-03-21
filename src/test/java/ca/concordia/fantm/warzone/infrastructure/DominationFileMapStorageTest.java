@@ -12,6 +12,7 @@ import ca.concordia.fantm.warzone.application.storage.NoSuchMapException;
 import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
+import ca.concordia.fantm.warzone.domain.exceptions.InvalidMapException;
 import ca.concordia.fantm.warzone.domain.exceptions.MapSerializationException;
 import ca.concordia.fantm.warzone.domain.service.DominationMapSerializer;
 import java.io.IOException;
@@ -41,7 +42,8 @@ class DominationFileMapStorageTest {
   }
 
   @Test
-  void testLoad_Successful() throws MapStorageException, MapSerializationException {
+  void testLoad_Successful()
+      throws MapStorageException, MapSerializationException, InvalidMapException {
     String l_mapContent = "map content";
     try (MockedStatic<Files> l_mockedFiles = Mockito.mockStatic(Files.class)) {
       l_mockedFiles
@@ -81,11 +83,12 @@ class DominationFileMapStorageTest {
   }
 
   @Test
-  void testSave_Successful() throws IOException, MapStorageException {
+  void testSave_Successful() throws IOException, MapStorageException, InvalidMapException {
     String l_fileName = "testsavemap.map";
     String l_mapContent = "map content";
 
-    when(d_mapEditorContextMock.getMap()).thenReturn(mock(GameMap.class));
+    GameMap l_map = mock(GameMap.class);
+    when(d_mapEditorContextMock.getMap()).thenReturn(l_map);
     when(d_dominationMapSerializer.serialize(any(GameMap.class))).thenReturn(l_mapContent);
 
     Path l_filePath =

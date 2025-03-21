@@ -144,7 +144,7 @@ public class ValidateMapCommand extends AbstractCommand {
       d_gameContext.addMessage("Map validation passed: No issues found.");
       d_logger.log("Passed map validation.", p_currentState.getPhase());
     } catch (InvalidMapException e) {
-      d_gameContext.addMessage("Validation failed: " + e.getMessage());
+      d_gameContext.addError("Validation failed: " + e.getMessage());
       d_logger.log("Failed map validation.", p_currentState.getPhase());
     }
 

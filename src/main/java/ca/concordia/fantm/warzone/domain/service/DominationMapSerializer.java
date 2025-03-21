@@ -4,7 +4,10 @@ import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.exceptions.MapSerializationException;
-import java.util.*;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Scanner;
 
 /**
  * Implementation of {@link MapSerializer} that deserialize a game map from a file in the Domination
@@ -95,6 +98,11 @@ public class DominationMapSerializer implements MapSerializer {
 
     while (l_scanner.hasNextLine()) {
       String l_line = l_scanner.nextLine().trim();
+
+      if (l_line.startsWith(";")) {
+        l_lineIndex++;
+        continue; // ignore comments
+      }
 
       if (l_currentSection.isEmpty() && l_line.isBlank()
           || l_currentSection.equals("[metadata]") && l_line.isBlank()) {
@@ -323,8 +331,7 @@ public class DominationMapSerializer implements MapSerializer {
   private void parseMetadata(int p_currentLineIndex, String p_line, String[] p_values)
       throws MapSerializationException, NumberFormatException {
 
-    if (p_line.equals("test") || p_line.startsWith(";"))
-      return; // ignoring line 'test' and comments in the file
+    if (p_line.equals("test")) return; // ignoring line 'test'
 
     if (p_values.length == 1 || p_values.length == 2) {
       List<String> l_validMetadataAttributes = List.of("name", "ver", "circle");
