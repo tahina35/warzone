@@ -5,15 +5,18 @@ import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
+import ca.concordia.fantm.warzone.domain.Card;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
+import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
 import ca.concordia.fantm.warzone.domain.order.AirliftOrder;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 import ca.concordia.fantm.warzone.domain.order.Order;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -295,6 +298,10 @@ public class IssueOrderServiceTest {
       when(d_gameMap.getCountry(l_destinationCountryName)).thenReturn(d_destinationCountry);
       when(d_sourceCountry.getOwner()).thenReturn(d_player);
       when(d_sourceCountry.getNumArmies()).thenReturn(10);
+
+      // Mock player's orders and cards
+      when(d_player.getOrders()).thenReturn(new ArrayList<>()); // No existing Airlift orders
+      when(d_player.getCards()).thenReturn(List.of(new Card(CardType.AIRLIFT))); // One Airlift card
 
       d_issueOrderService.issueAirlift(
           d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies);
