@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.application.command;
 
 import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
+import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.state.IssueOrdersState;
 import ca.concordia.fantm.warzone.domain.Player;
@@ -53,7 +54,7 @@ public class IssueDeployCommand extends AbstractCommand implements PlayerCommand
   public IssueDeployCommand(List<String> p_parameters, List<Option> p_options)
       throws IllegalArgumentException {
     super(p_parameters, p_options);
-    this.d_issueOrderService = new IssueOrderService();
+    this.d_issueOrderService = ServiceFactory.createIssueOrderService();
     this.d_gameContext = GameContext.getInstance();
     this.d_player = null;
   }
@@ -81,7 +82,7 @@ public class IssueDeployCommand extends AbstractCommand implements PlayerCommand
       Integer.parseInt(p_parameters.get(1));
     } catch (NumberFormatException e) {
       throw new IllegalArgumentException(
-          "Invalid '" + COMMAND_NAME + "' command: The reinforcement bonus must be a number.");
+          "Invalid '" + COMMAND_NAME + "' command: The number of reinforcements must be a number.");
     }
   }
 
@@ -119,12 +120,16 @@ public class IssueDeployCommand extends AbstractCommand implements PlayerCommand
     try {
       String l_countryName = d_parameters.get(0);
       int l_numReinforcements = Integer.parseInt(d_parameters.get(1));
-      boolean l_noReinforcementsLeft =
-          d_issueOrderService.issueDeploy(d_player, l_countryName, l_numReinforcements);
+
+      d_issueOrderService.issueDeploy(d_player, l_countryName, l_numReinforcements);
+
+      d_logger.log(
+          String.format(
+              "Player '%s' issued a deploy order: %d reinforcements to [%s]",
+              d_player.getName(), l_numReinforcements, l_countryName),
+          p_currentState.getPhase());
+
       if (p_currentState instanceof IssueOrdersState l_state) {
-        if (l_noReinforcementsLeft) {
-          l_state.removeCurrentPlayer();
-        }
         l_state.nextPlayer();
       }
     } catch (OrderException p_exception) {

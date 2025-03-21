@@ -2,9 +2,11 @@ package ca.concordia.fantm.warzone.application.command;
 
 import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
+import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.exceptions.MapEditorException;
 import ca.concordia.fantm.warzone.domain.service.MapEditorService;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -42,7 +44,7 @@ public class EditContinentCommand extends AbstractCommand {
    */
   public EditContinentCommand(List<String> p_parameters, List<Option> p_options) {
     super(p_parameters, p_options);
-    this.d_mapEditorService = new MapEditorService();
+    this.d_mapEditorService = ServiceFactory.createMapEditorService();
     this.d_gameContext = GameContext.getInstance();
   }
 
@@ -123,21 +125,24 @@ public class EditContinentCommand extends AbstractCommand {
    */
   @Override
   public GameState execute(GameState p_currentState) {
+    List<String> l_logMessages = new ArrayList<>();
     for (Option l_option : d_options) {
       List<String> l_params = l_option.getParameters();
 
       try {
         if (l_option.getOptionName().equals("add")) {
           d_mapEditorService.addContinent(l_params.get(0), Integer.parseInt(l_params.get(1)));
-          d_gameContext.addMessage(
-              "Added the continent <"
-                  + l_params.get(0)
-                  + "> with a reinforcement bonus of "
-                  + l_params.get(1)
-                  + ".");
+          String l_message =
+              String.format(
+                  "Added the continent <%s> with a reinforcement bonus of %s.",
+                  l_params.get(0), l_params.get(1));
+          d_gameContext.addMessage(l_message);
+          d_logger.log(l_message, p_currentState.getPhase());
         } else if (l_option.getOptionName().equals("remove")) {
           d_mapEditorService.removeContinent(l_params.getFirst());
-          d_gameContext.addMessage("Removed the continent <" + l_params.getFirst() + ">.");
+          String l_message = String.format("Removed the continent <%s>.", l_params.getFirst());
+          d_gameContext.addMessage(l_message);
+          d_logger.log(l_message, p_currentState.getPhase());
         }
 
       } catch (MapEditorException p_exception) {

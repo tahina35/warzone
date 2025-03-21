@@ -181,12 +181,29 @@ public class Country {
   }
 
   /**
-   * Add a certain number of armies to the country armies
+   * Modify the number of armies in the country.
    *
-   * @param p_armies number of armies
+   * @param p_armies number of armies to add (can be negative to subtract)
+   * @throws IllegalArgumentException if the operation results in negative armies
    */
-  public void addArmies(int p_armies) {
+  public void modifyArmies(int p_armies) {
+    if (d_numArmies + p_armies < 0) {
+      throw new IllegalArgumentException("Cannot have negative armies.");
+    }
     d_numArmies += p_armies;
+  }
+
+  /**
+   * Sets the number of armies in the country.
+   *
+   * @param p_armies the new total number of armies; must be non-negative
+   * @throws IllegalArgumentException if p_armies is negative
+   */
+  public void setArmies(int p_armies) {
+    if (p_armies < 0) {
+      throw new IllegalArgumentException("Cannot have negative armies.");
+    }
+    d_numArmies = p_armies;
   }
 
   /**

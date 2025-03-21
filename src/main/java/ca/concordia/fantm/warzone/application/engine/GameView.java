@@ -13,13 +13,6 @@ public interface GameView {
   void render(ShutdownState p_state);
 
   /**
-   * Renders the CommandPromptState.
-   *
-   * @param p_state state to render
-   */
-  void render(CommandPromptState p_state);
-
-  /**
    * Renders the StartupState.
    *
    * @param p_state state to render
@@ -53,4 +46,18 @@ public interface GameView {
    * @param p_state state to render
    */
   void render(ExecuteOrdersState p_state);
+
+  /**
+   * Renders the AwardCardsState.
+   *
+   * @param p_state state to render
+   */
+  void render(AwardCardsState p_state);
+
+  /**
+   * Renders the MapEditorState.
+   *
+   * @param p_state state to render
+   */
+  void render(MapEditorState p_state);
 }

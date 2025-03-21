@@ -1,6 +1,8 @@
 package ca.concordia.fantm.warzone.infrastructure;
 
 import ca.concordia.fantm.warzone.application.context.GameContext;
+import ca.concordia.fantm.warzone.application.context.GameplayContext;
+import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.application.engine.GameView;
 import ca.concordia.fantm.warzone.application.state.*;
 import ca.concordia.fantm.warzone.domain.Country;
@@ -19,25 +21,50 @@ public class ConsoleView implements GameView {
   /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
 
+  /** Map editor context with state. */
+  private final MapEditorContext d_mapEditorContext;
+
+  /** Gameplay context with state. */
+  private final GameplayContext d_gameplayContext;
+
+  /** Console map renderer. */
+  private final ConsoleMapRenderer d_mapRenderer;
+
   /**
-   * Constructs a {@code ConsoleView} with the specified output stream.
+   * Creates a ConsoleView with the given output stream. Uses default contexts and renderer.
    *
-   * @param p_out The {@code PrintStream} to which output is written.
+   * @param p_out output stream.
    */
   public ConsoleView(PrintStream p_out) {
-    this(p_out, GameContext.getInstance());
+    this(
+        p_out,
+        GameContext.getInstance(),
+        new ConsoleMapRenderer(),
+        MapEditorContext.getInstance(),
+        GameplayContext.getInstance());
   }
 
   /**
-   * Constructs a {@code ConsoleView} with the specified output stream and game context.
+   * Creates a ConsoleView with specified output stream and contexts.
    *
-   * @param p_out The {@code PrintStream} to which output is written.
-   * @param p_gameContext The {@code GameContext} instance managing the game state.
+   * @param p_out output stream.
+   * @param p_gameContext game context.
+   * @param p_mapRenderer console map renderer.
+   * @param p_mapEditorContext map editor context.
+   * @param p_gameplayContext gameplay context.
    */
-  public ConsoleView(PrintStream p_out, GameContext p_gameContext) {
+  public ConsoleView(
+      PrintStream p_out,
+      GameContext p_gameContext,
+      ConsoleMapRenderer p_mapRenderer,
+      MapEditorContext p_mapEditorContext,
+      GameplayContext p_gameplayContext) {
     super();
     this.d_out = p_out;
     this.d_gameContext = p_gameContext;
+    this.d_mapRenderer = p_mapRenderer;
+    this.d_mapEditorContext = p_mapEditorContext;
+    this.d_gameplayContext = p_gameplayContext;
   }
 
   /**
@@ -53,20 +80,6 @@ public class ConsoleView implements GameView {
   }
 
   /**
-   * Render the game view in the command prompt state.
-   *
-   * @param p_state the state to be rendered.
-   */
-  @Override
-  public void render(CommandPromptState p_state) {
-    clear();
-    renderTitleBanner(p_state);
-    renderCommandSyntaxDescriptions(p_state);
-    renderMessageSection();
-    renderCommandPrompt();
-  }
-
-  /**
    * Render the game view in the startup state.
    *
    * @param p_state the state to be rendered.
@@ -76,6 +89,9 @@ public class ConsoleView implements GameView {
     clear();
     renderTitleBanner(p_state);
     renderLobbySummary(p_state);
+    if (p_state.consumeMapDisplayFlag()) {
+      renderMapSection(d_mapRenderer.renderPreGameMap(d_gameplayContext.getMap()));
+    }
     renderCommandSyntaxDescriptions(p_state);
     renderMessageSection();
     renderCommandPrompt();
@@ -108,7 +124,8 @@ public class ConsoleView implements GameView {
     renderTitleBanner(p_state);
     renderCommandSyntaxDescriptions(p_state);
     renderMessageSection();
-    renderCommandPrompt();
+    // renderCommandPrompt();
+    // renderContinuePrompt();
   }
 
   /**
@@ -124,6 +141,36 @@ public class ConsoleView implements GameView {
     clear();
     renderTitleBanner(p_state);
     renderIssueOrdersSummary(p_state);
+    if (p_state.consumeMapDisplayFlag()) {
+      renderMapSection(d_mapRenderer.renderInGameMap(d_gameplayContext.getMap()));
+    }
+    renderCommandSyntaxDescriptions(p_state);
+    renderMessageSection();
+    renderCommandPrompt();
+  }
+
+  /**
+   * Renders the UI for the Execute Orders state.
+   *
+   * <p>This method clears the screen, renders the title, and then displays any messages and errors.
+   *
+   * @param p_state the state object representing the execute orders phase
+   */
+  @Override
+  public void render(ExecuteOrdersState p_state) {
+    clear();
+    renderTitleBanner(p_state);
+    renderMessageSection();
+    renderCommandPrompt();
+  }
+
+  @Override
+  public void render(MapEditorState p_state) {
+    clear();
+    renderTitleBanner(p_state);
+    if (p_state.consumeMapDisplayFlag()) {
+      renderMapSection(d_mapRenderer.renderPreGameMap(d_mapEditorContext.getMap()));
+    }
     renderCommandSyntaxDescriptions(p_state);
     renderMessageSection();
     renderCommandPrompt();
@@ -301,18 +348,17 @@ public class ConsoleView implements GameView {
   }
 
   /**
-   * Renders the UI for the Execute Orders state.
+   * Renders the map section.
    *
-   * <p>This method clears the screen, renders the title, and then displays any messages and errors.
-   *
-   * @param p_state the state object representing the execute orders phase
+   * @param p_mapRendering the string representation of the map.
    */
-  @Override
-  public void render(ExecuteOrdersState p_state) {
-    clear();
-    renderTitleBanner(p_state);
-    renderMessageSection();
-    renderCommandPrompt();
+  private void renderMapSection(String p_mapRendering) {
+    final int width = 80; // Border width.
+    final String reset = "\u001B[0m";
+    final String borderColor = "\u001B[1;34m"; // Bold blue for borders.
+    String border = borderColor + "-".repeat(width) + reset;
+    d_out.println(border);
+    d_out.println(p_mapRendering);
   }
 
   /**
@@ -489,5 +535,20 @@ public class ConsoleView implements GameView {
     }
 
     d_out.println();
+  }
+
+  /**
+   * Renders the UI for the Award Cards state.
+   *
+   * <p>This method clears the screen, renders the title, and then displays any messages and errors.
+   *
+   * @param p_state the state object representing the award cards phase
+   */
+  @Override
+  public void render(AwardCardsState p_state) {
+    clear();
+    renderMessageSection();
+    // renderTitleBanner(p_state);
+    // renderContinuePrompt();
   }
 }

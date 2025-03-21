@@ -3,132 +3,275 @@ package ca.concordia.fantm.warzone.domain.service;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
+import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 import ca.concordia.fantm.warzone.domain.order.Order;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-/**
- * Unit tests for the {@link IssueOrderService}.
- *
- * <p>This test suite verifies that deploy orders are correctly issued and that appropriate
- * exceptions are thrown when:
- *
- * <ul>
- *   <li>the country does not exist
- *   <li>the country is not owned by the player
- *   <li>the player has insufficient reinforcements
- * </ul>
- */
+/** Unit tests for {@link IssueOrderService}. */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.STRICT_STUBS)
 public class IssueOrderServiceTest {
 
-  /** Default constructor for IssueOrderServiceTest. */
-  public IssueOrderServiceTest() {}
-
-  /** Mocked instance of {@link GameplayStorage}. */
+  /** Mocked gameplay storage. */
   @Mock private GameplayStorage d_gameplayStorage;
 
-  /** Mocked instance of {@link GameMap}. */
+  /** Mocked game map. */
   @Mock private GameMap d_gameMap;
 
-  /** Mocked instance of {@link Country}. */
+  /** Generic mocked country. */
   @Mock private Country d_country;
 
-  /** The instance of {@link IssueOrderService}. */
+  /** Mocked source country for advance orders. */
+  @Mock private Country d_sourceCountry;
+
+  /** Mocked destination country for advance orders. */
+  @Mock private Country d_destinationCountry;
+
+  /** Mocked player. */
+  @Mock private Player d_player;
+
+  /** The IssueOrderService instance under test. */
   private IssueOrderService d_issueOrderService;
 
-  /**
-   * Sets up the test fixture before each test method.
-   *
-   * <p>This method initializes the game map mock and the order service instance, ensuring that the
-   * gameplay storage returns the correct game map.
-   */
+  /** Initializes test fixture. */
   @BeforeEach
   public void setUp() {
     when(d_gameplayStorage.getGameMap()).thenReturn(d_gameMap);
     d_issueOrderService = new IssueOrderService(d_gameplayStorage);
   }
 
-  /**
-   * Tests that a deploy order is successfully issued when the country exists, is owned by the
-   * player, and sufficient reinforcements are available.
-   *
-   * @throws OrderException if an error occurs during order issuance (not expected in this test)
-   */
-  @Test
-  public void testIssueDeploySuccess() throws OrderException {
-    Player l_player = new Player("Player1");
-    l_player.addReinforcements(10);
-    when(d_gameMap.getCountry("CountryA")).thenReturn(d_country);
-    when(d_country.getName()).thenReturn("CountryA");
-    when(d_country.getOwner()).thenReturn(l_player);
+  /** Tests for deploy order issuance. */
+  @Nested
+  class DeployOrderTests {
 
-    d_issueOrderService.issueDeploy(l_player, "CountryA", 5);
+    /**
+     * Verifies that a deploy order is successfully issued when the country exists, is owned by the
+     * player, and sufficient reinforcements are available.
+     *
+     * @throws OrderException if order issuance fails unexpectedly
+     */
+    @Test
+    public void testIssueDeploy_Success() throws OrderException {
+      Player l_player = new Player("Player1");
+      l_player.addReinforcements(10);
+      when(d_gameMap.getCountry("CountryA")).thenReturn(d_country);
+      when(d_country.getName()).thenReturn("CountryA");
+      when(d_country.getOwner()).thenReturn(l_player);
 
-    List<Order> l_playerOrders = l_player.getOrders();
-    assertThat(l_playerOrders, hasSize(1));
-    DeployOrder l_deployOrder = (DeployOrder) l_playerOrders.getFirst();
-    assertThat(l_deployOrder.getNumReinforcements(), is(5));
-    assertThat(l_deployOrder.getSummary(), containsString("CountryA"));
+      d_issueOrderService.issueDeploy(l_player, "CountryA", 5);
+
+      List<Order> l_playerOrders = l_player.getOrders();
+      assertThat(l_playerOrders, hasSize(1));
+      DeployOrder l_deployOrder = (DeployOrder) l_playerOrders.getFirst();
+      assertThat(l_deployOrder.getNumReinforcements(), is(5));
+      assertThat(l_deployOrder.getSummary(), containsString("CountryA"));
+    }
+
+    /** Verifies that issuing a deploy order for a non-existent country throws an OrderException. */
+    @Test
+    public void testIssueDeploy_NonExistentCountry() {
+      Player l_player = new Player("Player1");
+      l_player.addReinforcements(10);
+      when(d_gameMap.getCountry("NonExistentCountry")).thenReturn(null);
+
+      assertThrows(
+          OrderException.class,
+          () -> d_issueOrderService.issueDeploy(l_player, "NonExistentCountry", 5));
+    }
+
+    /**
+     * Verifies that issuing a deploy order for a country not owned by the player throws an
+     * OrderException.
+     */
+    @Test
+    public void testIssueDeploy_CountryNotOwned() {
+      Player l_player = new Player("Player1");
+      l_player.addReinforcements(10);
+      Player l_owner = new Player("Owner");
+      when(d_gameMap.getCountry("CountryA")).thenReturn(d_country);
+      when(d_country.getOwner()).thenReturn(l_owner);
+
+      assertThrows(
+          OrderException.class, () -> d_issueOrderService.issueDeploy(l_player, "CountryA", 5));
+    }
+
+    /**
+     * Verifies that issuing a deploy order with insufficient reinforcements throws an
+     * OrderException.
+     */
+    @Test
+    public void testIssueDeploy_InsufficientReinforcements() {
+      Player l_player = new Player("Player1");
+      // Insufficient reinforcements.
+      l_player.addReinforcements(3);
+      when(d_gameMap.getCountry("CountryA")).thenReturn(d_country);
+      when(d_country.getOwner()).thenReturn(l_player);
+
+      assertThrows(
+          OrderException.class, () -> d_issueOrderService.issueDeploy(l_player, "CountryA", 5));
+    }
   }
 
-  /** Tests that issuing a deploy order for a non-existent country throws an OrderException. */
-  @Test
-  public void testIssueDeployNonExistentCountry() {
-    Player l_player = new Player("Player1");
-    l_player.addReinforcements(10);
-    when(d_gameMap.getCountry("NonExistentCountry")).thenReturn(null);
+  /** Tests for advance order issuance. */
+  @Nested
+  class AdvanceOrderTests {
 
-    assertThrows(
-        OrderException.class,
-        () -> d_issueOrderService.issueDeploy(l_player, "NonExistentCountry", 5));
-  }
+    /**
+     * Verifies that a valid advance order is issued.
+     *
+     * @throws OrderException if order issuance fails unexpectedly
+     */
+    @Test
+    public void testIssueAdvance_Success() throws OrderException {
+      String l_sourceCountryName = "SourceCountry";
+      String l_destinationCountryName = "DestinationCountry";
+      int l_numArmies = 3;
 
-  /**
-   * Tests that issuing a deploy order for a country not owned by the player throws an
-   * OrderException.
-   */
-  @Test
-  public void testIssueDeployCountryNotOwned() {
-    Player l_player = new Player("Player1");
-    l_player.addReinforcements(10);
-    Player l_owner = new Player("Owner");
-    when(d_gameMap.getCountry("CountryA")).thenReturn(d_country);
-    when(d_country.getOwner()).thenReturn(l_owner);
+      when(d_gameMap.getCountry(l_sourceCountryName)).thenReturn(d_sourceCountry);
+      when(d_gameMap.getCountry(l_destinationCountryName)).thenReturn(d_destinationCountry);
+      when(d_sourceCountry.getOwner()).thenReturn(d_player);
+      when(d_sourceCountry.getNumArmies()).thenReturn(5);
+      when(d_sourceCountry.getNeighbors()).thenReturn(Set.of(d_destinationCountry));
 
-    assertThrows(
-        OrderException.class, () -> d_issueOrderService.issueDeploy(l_player, "CountryA", 5));
-  }
+      d_issueOrderService.issueAdvance(
+          d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies);
 
-  /**
-   * Tests that issuing a deploy order when the player has insufficient reinforcements throws an
-   * OrderException.
-   */
-  @Test
-  public void testIssueDeployInsufficientReinforcements() {
-    Player l_player = new Player("Player1");
+      ArgumentCaptor<Order> l_orderCaptor = ArgumentCaptor.forClass(Order.class);
+      verify(d_player).issueOrder(l_orderCaptor.capture());
+      Order l_issuedOrder = l_orderCaptor.getValue();
+      assertThat(l_issuedOrder, instanceOf(AdvanceOrder.class));
+    }
 
-    // Set reinforcements to a value lower than required.
-    l_player.addReinforcements(3);
-    when(d_gameMap.getCountry("CountryA")).thenReturn(d_country);
-    when(d_country.getOwner()).thenReturn(l_player);
+    /** Verifies that an advance order fails when the source country does not exist. */
+    @Test
+    public void testIssueAdvance_SourceCountryNotFound() {
+      String l_sourceCountryName = "NonExistingSource";
+      String l_destinationCountryName = "DestinationCountry";
+      int l_numArmies = 3;
 
-    assertThrows(
-        OrderException.class, () -> d_issueOrderService.issueDeploy(l_player, "CountryA", 5));
+      when(d_gameMap.getCountry(l_sourceCountryName)).thenReturn(null);
+
+      assertThrows(
+          OrderException.class,
+          () ->
+              d_issueOrderService.issueAdvance(
+                  d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies));
+    }
+
+    /** Verifies that an advance order fails when the source country is not owned by the player. */
+    @Test
+    public void testIssueAdvance_SourceCountryNotOwnedByPlayer() {
+      String l_sourceCountryName = "SourceCountry";
+      String l_destinationCountryName = "DestinationCountry";
+      int l_numArmies = 3;
+
+      when(d_gameMap.getCountry(l_sourceCountryName)).thenReturn(d_sourceCountry);
+      // Simulate source country's owner is different.
+      Player l_otherPlayer = mock(Player.class);
+      when(d_sourceCountry.getOwner()).thenReturn(l_otherPlayer);
+
+      assertThrows(
+          OrderException.class,
+          () ->
+              d_issueOrderService.issueAdvance(
+                  d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies));
+    }
+
+    /** Verifies that an advance order fails when the destination country does not exist. */
+    @Test
+    public void testIssueAdvance_DestinationCountryNotFound() {
+      String l_sourceCountryName = "SourceCountry";
+      String l_destinationCountryName = "NonExistingDestination";
+      int l_numArmies = 3;
+
+      when(d_gameMap.getCountry(l_sourceCountryName)).thenReturn(d_sourceCountry);
+      when(d_sourceCountry.getOwner()).thenReturn(d_player);
+      when(d_gameMap.getCountry(l_destinationCountryName)).thenReturn(null);
+
+      assertThrows(
+          OrderException.class,
+          () ->
+              d_issueOrderService.issueAdvance(
+                  d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies));
+    }
+
+    /** Verifies that an advance order fails when the destination country is not a neighbor. */
+    @Test
+    public void testIssueAdvance_DestinationNotNeighbor() {
+      String l_sourceCountryName = "SourceCountry";
+      String l_destinationCountryName = "NonNeighborCountry";
+      int l_numArmies = 3;
+
+      when(d_gameMap.getCountry(l_sourceCountryName)).thenReturn(d_sourceCountry);
+      when(d_gameMap.getCountry(l_destinationCountryName)).thenReturn(d_destinationCountry);
+      when(d_sourceCountry.getOwner()).thenReturn(d_player);
+      when(d_sourceCountry.getNeighbors()).thenReturn(Set.of());
+
+      assertThrows(
+          OrderException.class,
+          () ->
+              d_issueOrderService.issueAdvance(
+                  d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies));
+    }
+
+    /**
+     * Verifies that an advance order fails when the number of armies to advance is less than or
+     * equal to zero.
+     */
+    @Test
+    public void testIssueAdvance_NumArmiesLessThanOrEqualToZero() {
+      String l_sourceCountryName = "SourceCountry";
+      String l_destinationCountryName = "DestinationCountry";
+      int l_numArmies = 0;
+
+      when(d_gameMap.getCountry(l_sourceCountryName)).thenReturn(d_sourceCountry);
+      when(d_sourceCountry.getOwner()).thenReturn(d_player);
+      when(d_gameMap.getCountry(l_destinationCountryName)).thenReturn(d_destinationCountry);
+
+      assertThrows(
+          OrderException.class,
+          () ->
+              d_issueOrderService.issueAdvance(
+                  d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies));
+    }
+
+    /** Verifies that an advance order fails when the source country has insufficient armies. */
+    @Test
+    public void testIssueAdvance_InsufficientArmies() {
+      String l_sourceCountryName = "SourceCountry";
+      String l_destinationCountryName = "DestinationCountry";
+      int l_numArmies = 10;
+      int l_availableArmies = 5;
+
+      when(d_gameMap.getCountry(l_sourceCountryName)).thenReturn(d_sourceCountry);
+      when(d_sourceCountry.getOwner()).thenReturn(d_player);
+      when(d_sourceCountry.getNumArmies()).thenReturn(l_availableArmies);
+      when(d_gameMap.getCountry(l_destinationCountryName)).thenReturn(d_destinationCountry);
+      when(d_sourceCountry.getNeighbors()).thenReturn(Set.of(d_destinationCountry));
+
+      assertThrows(
+          OrderException.class,
+          () ->
+              d_issueOrderService.issueAdvance(
+                  d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies));
+    }
   }
 }

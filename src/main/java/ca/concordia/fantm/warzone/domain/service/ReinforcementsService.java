@@ -1,11 +1,15 @@
 package ca.concordia.fantm.warzone.domain.service;
 
-import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -15,11 +19,6 @@ import java.util.stream.Collectors;
 public class ReinforcementsService {
   /** The abstraction for managing player storage in a gameplay session */
   private final GameplayStorage d_gameplayStorage;
-
-  /** Default constructor that initializes the service using the default gameplay context. */
-  public ReinforcementsService() {
-    this(GameplayContext.getInstance());
-  }
 
   /**
    * Constructs a new AssignReinforcementsService with the provided gameplay storage.

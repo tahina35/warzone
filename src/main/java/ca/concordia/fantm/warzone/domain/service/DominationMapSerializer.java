@@ -5,6 +5,7 @@ import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.exceptions.MapSerializationException;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 
@@ -190,7 +191,6 @@ public class DominationMapSerializer implements MapSerializer {
     try {
       String l_name = p_values[0];
       int l_value = Integer.parseInt(p_values[1]);
-      String l_color = (p_values.length > 2) ? p_values[2] : "";
       Continent l_continent = new Continent(l_name, l_value);
       p_continents.put(p_continentIndex, l_continent);
       p_map.addContinent(l_continent);
@@ -233,8 +233,6 @@ public class DominationMapSerializer implements MapSerializer {
 
       String l_name = p_values[1];
       int l_continentId = Integer.parseInt(p_values[2]);
-      int l_XCoord = (p_values.length > 3) ? Integer.parseInt(p_values[3]) : -1;
-      int l_YCoord = (p_values.length > 4) ? Integer.parseInt(p_values[4]) : -1;
       Country l_country = new Country(l_name);
       p_countries.put(l_id, l_country);
       Continent l_continent = p_continents.get(l_continentId);
@@ -306,26 +304,14 @@ public class DominationMapSerializer implements MapSerializer {
   private void parseFilesEntry(int p_currentLineIndex, String[] p_values)
       throws MapSerializationException {
 
-    String l_picture = "", l_mapImageName = "", l_card = "", l_preview = "";
     if (p_values.length == 2) {
-      switch (p_values[0]) {
-        case "pic":
-          l_picture = p_values[1];
-          break;
-        case "map":
-          l_mapImageName = p_values[1];
-          break;
-        case "crd":
-          l_card = p_values[1];
-          break;
-        case "prv":
-          l_preview = p_values[1];
-          break;
-        default:
-          String l_unexpectedCharacters =
-              (p_values[0].length() > 10) ? p_values[0].substring(0, 10) + "..." : p_values[0];
-          throw constructMapSerializationException(
-              p_currentLineIndex, "Unexpected characters '" + l_unexpectedCharacters + "'");
+      List<String> l_validFileAttributes = List.of("pic", "map", "crd", "prv");
+
+      if (!l_validFileAttributes.contains(p_values[0])) {
+        String l_unexpectedCharacters =
+            (p_values[0].length() > 10) ? p_values[0].substring(0, 10) + "..." : p_values[0];
+        throw constructMapSerializationException(
+            p_currentLineIndex, "Unexpected characters '" + l_unexpectedCharacters + "'");
       }
 
     } else {
@@ -347,37 +333,18 @@ public class DominationMapSerializer implements MapSerializer {
 
     if (p_line.equals("test")) return; // ignoring line 'test'
 
-    if (p_values.length == 1) {
-      if (p_values[0].equals("name")
-          || p_values[0].equals("ver")
-          || p_values[0].equals("circle")) // valid attribute but no assigned value
-      return;
-      else { // invalid attribute, unexpected characters
+    if (p_values.length == 1 || p_values.length == 2) {
+      List<String> l_validMetadataAttributes = List.of("name", "ver", "circle");
+      if (!l_validMetadataAttributes.contains(
+          p_values[0])) { // invalid attribute, unexpected characters
         String l_unexpectedCharacters =
             (p_values[0].length() > 10) ? p_values[0].substring(0, 10) + "..." : p_values[0];
         throw constructMapSerializationException(
             p_currentLineIndex, "Unexpected characters '" + l_unexpectedCharacters + "'");
       }
-    } else if (p_values.length != 2) {
+    } else {
       throw constructMapSerializationException(
           p_currentLineIndex, "Expected 2 values but found " + p_values.length);
-    }
-
-    switch (p_values[0]) {
-      case "name":
-        String l_name = p_values[1];
-        break;
-      case "ver":
-        String l_version = p_values[1];
-        break;
-      case "circle":
-        int l_circle = Integer.parseInt(p_values[1]);
-        break;
-      default:
-        String l_unexpectedCharacters =
-            (p_line.length() > 10) ? p_line.substring(0, 10) + "..." : p_line;
-        throw constructMapSerializationException(
-            p_currentLineIndex, "Unexpected characters '" + l_unexpectedCharacters + "'");
     }
   }
 

@@ -29,7 +29,7 @@ public class DominationFileMapStorage implements MapStorage {
    * String representing the path to access the maps in the game. This is a relative path from the
    * user's home directory.
    */
-  public static final String MAPS_BASE_FOLDER = "FANTM/Warzone/";
+  public static final String MAPS_BASE_FOLDER = "FANTM/Warzone/maps";
 
   private final MapSerializer d_mapSerializer;
   private final MapEditorContext d_mapEditorContext;

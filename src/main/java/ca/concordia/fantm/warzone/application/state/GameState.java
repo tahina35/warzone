@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.application.state;
 
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
+import ca.concordia.fantm.warzone.application.logger.LogEntryBuffer;
 import java.util.Collection;
 
 /**
@@ -9,6 +10,9 @@ import java.util.Collection;
  * different game states and provides methods to transition between states.
  */
 public abstract class GameState {
+
+  /** The logger for recording game events and actions. */
+  protected final LogEntryBuffer d_logger = LogEntryBuffer.getInstance();
 
   /** Protected constructor to prevent direct instantiation. */
   protected GameState() {

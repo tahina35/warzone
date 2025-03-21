@@ -1,9 +1,9 @@
 package ca.concordia.fantm.warzone.domain.service;
 
-import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
+import ca.concordia.fantm.warzone.domain.contract.MapEditorStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.MapEditorException;
 
 /**
@@ -13,22 +13,17 @@ import ca.concordia.fantm.warzone.domain.exceptions.MapEditorException;
 public class MapEditorService {
 
   /** The map editor context containing the current game map. */
-  private final MapEditorContext d_mapEditorContext;
-
-  /** Constructs a new MapEditorService instance using the singleton MapEditorContext. */
-  public MapEditorService() {
-    this.d_mapEditorContext = MapEditorContext.getInstance(); // Always use the singleton instance
-  }
+  private final MapEditorStorage d_mapEditorStorage;
 
   /**
    * Constructs a new {@code MapEditorService} instance with the specified {@code MapEditorContext}.
    * This allows for dependency injection, making it easier to test and manage different map
    * contexts.
    *
-   * @param p_mapEditorContext the {@code MapEditorContext} instance to be used by this service.
+   * @param p_mapEditorStorage the {@code MapEditorContext} instance to be used by this service.
    */
-  public MapEditorService(MapEditorContext p_mapEditorContext) {
-    this.d_mapEditorContext = p_mapEditorContext;
+  public MapEditorService(MapEditorStorage p_mapEditorStorage) {
+    this.d_mapEditorStorage = p_mapEditorStorage;
   }
 
   /**
@@ -39,7 +34,7 @@ public class MapEditorService {
    * @throws MapEditorException if the continent already exists.
    */
   public void addContinent(String p_name, int p_reinforcementBonus) throws MapEditorException {
-    GameMap l_gameMap = d_mapEditorContext.getMap();
+    GameMap l_gameMap = d_mapEditorStorage.getMap();
 
     if (l_gameMap.getContinent(p_name) != null) {
       throw new MapEditorException(
@@ -59,7 +54,7 @@ public class MapEditorService {
    * @throws MapEditorException if the continent does not exist.
    */
   public void removeContinent(String p_name) throws MapEditorException {
-    GameMap l_gameMap = d_mapEditorContext.getMap();
+    GameMap l_gameMap = d_mapEditorStorage.getMap();
 
     if (!l_gameMap.removeContinent(p_name)) {
       throw new MapEditorException(
@@ -78,7 +73,7 @@ public class MapEditorService {
    *     another continent.
    */
   public void addCountry(String p_countryName, String p_continentName) throws MapEditorException {
-    GameMap l_gameMap = d_mapEditorContext.getMap();
+    GameMap l_gameMap = d_mapEditorStorage.getMap();
     Continent l_targetContinent = l_gameMap.getContinent(p_continentName);
 
     if (l_targetContinent == null) {
@@ -110,7 +105,7 @@ public class MapEditorService {
    * @throws MapEditorException if the country does not exist.
    */
   public void removeCountry(String p_name) throws MapEditorException {
-    GameMap l_gameMap = d_mapEditorContext.getMap();
+    GameMap l_gameMap = d_mapEditorStorage.getMap();
 
     if (!l_gameMap.removeCountry(p_name)) {
       throw new MapEditorException(
@@ -129,7 +124,7 @@ public class MapEditorService {
    *     exists.
    */
   public void addNeighbor(String p_countryName, String p_neighborName) throws MapEditorException {
-    GameMap l_gameMap = d_mapEditorContext.getMap();
+    GameMap l_gameMap = d_mapEditorStorage.getMap();
     Country l_country = l_gameMap.getCountry(p_countryName);
     Country l_neighbor = l_gameMap.getCountry(p_neighborName);
 
@@ -177,7 +172,7 @@ public class MapEditorService {
    */
   public void removeNeighbor(String p_countryName, String p_neighborName)
       throws MapEditorException {
-    GameMap l_gameMap = d_mapEditorContext.getMap();
+    GameMap l_gameMap = d_mapEditorStorage.getMap();
     Country l_country = l_gameMap.getCountry(p_countryName);
     Country l_neighbor = l_gameMap.getCountry(p_neighborName);
 

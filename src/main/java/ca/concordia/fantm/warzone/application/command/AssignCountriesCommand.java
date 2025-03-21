@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.application.command;
 
 import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
+import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.application.state.AssignReinforcementsState;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.GameMap;
@@ -48,7 +49,8 @@ public class AssignCountriesCommand extends AbstractCommand {
    */
   public AssignCountriesCommand(List<String> p_parameters, List<Option> p_options)
       throws IllegalArgumentException {
-    this(p_parameters, p_options, GameContext.getInstance(), new GameplayService());
+    this(
+        p_parameters, p_options, GameContext.getInstance(), ServiceFactory.createGameplayService());
   }
 
   /**
@@ -123,6 +125,11 @@ public class AssignCountriesCommand extends AbstractCommand {
         d_gameContext.addMessage("Countries: ");
         for (var l_playerCountry : l_player.getCountries()) {
           d_gameContext.addMessage(l_playerCountry.getName());
+          d_logger.log(
+              String.format(
+                  "The country '%s'  has been assigned to player: %s.",
+                  l_playerCountry.getName(), l_player.getName()),
+              p_currentState.getPhase());
         }
       }
 

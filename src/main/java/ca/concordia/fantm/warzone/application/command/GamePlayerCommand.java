@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.application.command;
 
 import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
+import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
@@ -45,7 +46,8 @@ public class GamePlayerCommand extends AbstractCommand {
    */
   public GamePlayerCommand(List<String> p_parameters, List<Option> p_options)
       throws IllegalArgumentException {
-    this(p_parameters, p_options, GameContext.getInstance(), new GameplayService());
+    this(
+        p_parameters, p_options, GameContext.getInstance(), ServiceFactory.createGameplayService());
   }
 
   /**
@@ -134,14 +136,17 @@ public class GamePlayerCommand extends AbstractCommand {
           var l_playerName = l_option.getParameters().getFirst();
 
           d_gameplayService.addPlayer(l_playerName);
-          d_gameContext.addMessage("The player '" + l_playerName + "' was added to the game!");
-
+          String l_message = "Player '" + l_playerName + "' was added to the game.";
+          d_gameContext.addMessage(l_message);
+          d_logger.log(l_message, p_currentState.getPhase());
         } else if (l_option.getOptionName().equals("remove")) {
 
           var l_playerName = l_option.getParameters().getFirst();
 
           d_gameplayService.removePlayer(l_playerName);
-          d_gameContext.addMessage("The player '" + l_playerName + "' was removed!");
+          String l_message = "Player '" + l_playerName + "' was removed.";
+          d_gameContext.addMessage(l_message);
+          d_logger.log(l_message, p_currentState.getPhase());
         }
       }
 

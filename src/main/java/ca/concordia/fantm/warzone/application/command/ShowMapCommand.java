@@ -105,20 +105,18 @@ public class ShowMapCommand extends AbstractCommand {
   }
 
   /**
-   * Executes the command, display the map as text using message to the game context
+   * Sets the map display flag if supported.
    *
-   * @param p_currentState the current game state
-   * @return the updated game state
+   * @param p_currentState current game state
+   * @return same game state
    */
   @Override
   public GameState execute(GameState p_currentState) {
-    if (p_currentState instanceof MapEditorState) {
-      d_gameContext.addMessage(d_mapEditorContext.getMap().getEdgeList());
-    } else if (p_currentState instanceof LobbyState) {
-      d_gameContext.addMessage(d_gameplayService.showMap());
-    } else if (p_currentState instanceof IssueOrdersState) {
-      d_gameContext.addMessage(d_gameplayService.showMap());
+    if (p_currentState instanceof MapDisplayable l_mapDisplayable) {
+      l_mapDisplayable.setMapDisplayFlag();
     }
+
+    d_logger.log("Map displayed.", p_currentState.getPhase());
     return p_currentState;
   }
 }

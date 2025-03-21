@@ -5,6 +5,8 @@ import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Represents an order to deploy reinforcements to a specific country.
@@ -19,13 +21,13 @@ public class DeployOrder implements Order {
   /** The number of reinforcements to deploy. */
   private final int d_numReinforcements;
 
-  /** owner of Country where reinforcement are to be deployed */
+  /** The player issuing the order. */
   private final Player d_player;
 
   private final ExecuteOrderService d_executeOrderService;
 
   /**
-   * Creates a DeployOrder with a new instance of {@link IssueOrderService}.
+   * Creates a DeployOrder with a new instance of {@link ExecuteOrderService}.
    *
    * @param p_player The player issuing the order.
    * @param p_country The country receiving reinforcements.
@@ -36,7 +38,7 @@ public class DeployOrder implements Order {
   }
 
   /**
-   * Creates a DeployOrder with a specified {@link IssueOrderService}.
+   * Creates a DeployOrder with a specified {@link ExecuteOrderService}.
    *
    * @param p_player The player issuing the order.
    * @param p_country The country receiving reinforcements.
@@ -86,16 +88,16 @@ public class DeployOrder implements Order {
    * @return A message indicating that the specified player successfully deployed reinforcements.
    * @throws OrderException If the deployment cannot be executed.
    */
-  public String execute() throws OrderException {
-    d_executeOrderService.executeDeploy(
-        this.d_player, this.d_country.getName(), this.d_numReinforcements);
+  public List<String> execute() throws OrderException {
+    d_executeOrderService.executeDeploy(this.d_player, this.d_country, this.d_numReinforcements);
     String l_reinforcementText =
         (this.d_numReinforcements == 1) ? "reinforcement" : "reinforcements";
-    return String.format(
-        "%s deployed %d %s to [%s].",
-        this.d_player.getName(),
-        this.d_numReinforcements,
-        l_reinforcementText,
-        this.d_country.getName());
+    return Collections.singletonList(
+        String.format(
+            "%s deployed %d %s to [%s].",
+            this.d_player.getName(),
+            this.d_numReinforcements,
+            l_reinforcementText,
+            this.d_country.getName()));
   }
 }
