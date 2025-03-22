@@ -172,6 +172,20 @@ public class IssueOrderService {
     GameMap l_map = d_gameplayStorage.getGameMap();
 
     Country l_sourceCountry = l_map.getCountry(p_sourceCountryName);
+
+    // Check Airlift card usage
+    long l_airliftOrdersCount =
+        p_player.getOrders().stream().filter(order -> order instanceof AirliftOrder).count();
+    long l_airliftCardsCount =
+        p_player.getCards().stream().filter(card -> card.getType() == CardType.AIRLIFT).count();
+
+    if (l_airliftOrdersCount >= l_airliftCardsCount) {
+      throw new OrderException(
+          "Airlift failed: Player "
+              + p_player.getName()
+              + " has exceeded available Airlift cards.");
+    }
+
     if (l_sourceCountry == null) {
       throw new OrderException(
           "Airlift failed: Source country '" + p_sourceCountryName + "' does not exist.");
@@ -204,19 +218,6 @@ public class IssueOrderService {
               + ", available: "
               + l_availableArmies
               + ".");
-    }
-
-    // Check Airlift card usage
-    long l_airliftOrdersCount =
-        p_player.getOrders().stream().filter(order -> order instanceof AirliftOrder).count();
-    long l_airliftCardsCount =
-        p_player.getCards().stream().filter(card -> card.getType() == CardType.AIRLIFT).count();
-
-    if (l_airliftOrdersCount >= l_airliftCardsCount) {
-      throw new OrderException(
-          "Airlift failed: Player "
-              + p_player.getName()
-              + " has exceeded available Airlift cards.");
     }
 
     p_player.issueOrder(

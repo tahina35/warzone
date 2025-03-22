@@ -4,7 +4,6 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.state.IssueOrdersState;
 import ca.concordia.fantm.warzone.domain.Player;
-import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
 import java.util.List;
@@ -91,10 +90,6 @@ public class IssueAirliftCommand extends AbstractCommand implements PlayerComman
   public GameState execute(GameState p_currentState) {
     try {
 
-      if (!d_player.hasCard(CardType.AIRLIFT)) {
-        throw new OrderException(
-            "Player '" + d_player.getName() + "' does not have an airlift card.");
-      }
       String l_sourceCountryName = d_parameters.get(0);
       String l_destinationCountryName = d_parameters.get(1);
       int l_numArmies = Integer.parseInt(d_parameters.get(2));
