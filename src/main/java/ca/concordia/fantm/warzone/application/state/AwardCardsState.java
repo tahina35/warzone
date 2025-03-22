@@ -81,7 +81,7 @@ public class AwardCardsState extends GameState {
       }
     }
 
-    return new PromptToContinueState(this, new AssignReinforcementsState());
+    return new PromptToContinueState(this, new EndOfRoundState());
   }
 
   /**

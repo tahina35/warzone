@@ -3,6 +3,7 @@ package ca.concordia.fantm.warzone.domain;
 import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 import ca.concordia.fantm.warzone.domain.order.Order;
+import ca.concordia.fantm.warzone.domain.order.RequiresCard;
 import java.util.*;
 
 /** Class representing a Player. */
@@ -212,44 +213,12 @@ public class Player {
   }
 
   /**
-   * Checks if the player has at least one card of the given type.
-   *
-   * @param p_cardType The type of card to check for.
-   * @return {@code true} if the player has the card, {@code false} otherwise.
-   */
-  public boolean hasCard(CardType p_cardType) {
-    for (Card l_card : d_cards) {
-      if (l_card.getType() == p_cardType) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  /**
    * Retrieves the player cards.
    *
    * @return an unmodifiable set of the player's cards
    */
   public List<Card> getCards() {
     return Collections.unmodifiableList(d_cards);
-  }
-
-  /**
-   * Removes one instance of the specified card type from the player's hand.
-   *
-   * @param p_cardType The type of card to remove.
-   * @return {@code true} if a card was removed, {@code false} if the player didn't have the card.
-   */
-  public boolean consumeCard(CardType p_cardType) {
-    Iterator<Card> l_iterator = d_cards.iterator();
-    while (l_iterator.hasNext()) {
-      if (l_iterator.next().getType() == p_cardType) {
-        l_iterator.remove();
-        return true;
-      }
-    }
-    return false;
   }
 
   /**
@@ -294,5 +263,41 @@ public class Player {
   @Override
   public String toString() {
     return "Player: " + this.getName();
+  }
+
+  /**
+   * Checks if there is an available card of the specified type.
+   *
+   * @param p_cardType the card type to check
+   * @return {@code true} if at least one card is available after subtracting reserved cards, {@code
+   *     false} otherwise
+   */
+  public boolean hasAvailableCard(CardType p_cardType) {
+    long d_availableCards = d_cards.stream().filter(card -> card.getType() == p_cardType).count();
+
+    long d_reservedCards =
+        d_orders.stream()
+            .filter(
+                order ->
+                    order instanceof RequiresCard l_requiresCard
+                        && l_requiresCard.getRequiredCardType() == p_cardType)
+            .count();
+
+    return d_availableCards > d_reservedCards;
+  }
+
+  /**
+   * Removes one card of the specified type from the available cards.
+   *
+   * @param cardType the type of card to remove
+   */
+  public void removeCard(CardType cardType) {
+    for (Iterator<Card> l_iterator = d_cards.iterator(); l_iterator.hasNext(); ) {
+      Card l_card = l_iterator.next();
+      if (l_card.getType() == cardType) {
+        l_iterator.remove();
+        return;
+      }
+    }
   }
 }

@@ -2,12 +2,13 @@ package ca.concordia.fantm.warzone.domain.order;
 
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
+import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
 import java.util.List;
 
 /** Represents an order to airlift armies from one country to another. */
-public class AirliftOrder implements Order {
+public class AirliftOrder implements Order, RequiresCard {
 
   private final Country d_sourceCountry;
   private final Country d_destinationCountry;
@@ -89,5 +90,15 @@ public class AirliftOrder implements Order {
   public List<String> execute() throws OrderException {
     return d_executeOrderService.executeAirlift(
         this.d_player, this.d_sourceCountry, this.d_destinationCountry, this.d_numArmies);
+  }
+
+  /**
+   * Returns the card type required to execute this order.
+   *
+   * @return the required CardType
+   */
+  @Override
+  public CardType getRequiredCardType() {
+    return CardType.AIRLIFT;
   }
 }

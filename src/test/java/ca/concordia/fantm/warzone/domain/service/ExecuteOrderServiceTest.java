@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 /** Unit tests for {@link ExecuteOrderService}. */
@@ -65,13 +66,16 @@ public class ExecuteOrderServiceTest {
     }
   }
 
+  @Mock private RoundService d_roundService;
+
   private ExecuteOrderService d_executeOrderService;
 
   /** Sets up the ExecuteOrderService instance before each test. */
   @BeforeEach
   public void setUp() {
     // Using StubRandom for consistent behavior.
-    d_executeOrderService = new ExecuteOrderService(new StubRandom(0.5), new StubRandom(0.5));
+    d_executeOrderService =
+        new ExecuteOrderService(new StubRandom(0.5), new StubRandom(0.5), d_roundService);
   }
 
   /** Tests for the executeDeploy method. */
@@ -247,7 +251,8 @@ public class ExecuteOrderServiceTest {
       // losses.
       Random l_defendRandom = new SequenceStubRandom(0.8, 0.8);
 
-      d_executeOrderService = new ExecuteOrderService(l_attackRandom, l_defendRandom);
+      d_executeOrderService =
+          new ExecuteOrderService(l_attackRandom, l_defendRandom, d_roundService);
 
       List<String> l_outcomes =
           d_executeOrderService.executeAdvance(l_player, l_sourceCountry, l_destinationCountry, 3);
@@ -293,7 +298,8 @@ public class ExecuteOrderServiceTest {
       // attackers.
       Random l_defendRandom = new SequenceStubRandom(0.5, 0.5, 0.5);
 
-      d_executeOrderService = new ExecuteOrderService(l_attackRandom, l_defendRandom);
+      d_executeOrderService =
+          new ExecuteOrderService(l_attackRandom, l_defendRandom, d_roundService);
 
       List<String> l_outcomes =
           d_executeOrderService.executeAdvance(l_player, l_sourceCountry, l_destinationCountry, 3);
@@ -337,7 +343,8 @@ public class ExecuteOrderServiceTest {
       // For defender: simulate one successful kill (value below 0.7).
       Random l_defendRandom = new SequenceStubRandom(0.5);
 
-      d_executeOrderService = new ExecuteOrderService(l_attackRandom, l_defendRandom);
+      d_executeOrderService =
+          new ExecuteOrderService(l_attackRandom, l_defendRandom, d_roundService);
 
       List<String> l_outcomes =
           d_executeOrderService.executeAdvance(l_player, l_sourceCountry, l_destinationCountry, 1);

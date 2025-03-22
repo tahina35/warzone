@@ -9,6 +9,7 @@ import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
 import ca.concordia.fantm.warzone.domain.order.AirliftOrder;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
+import ca.concordia.fantm.warzone.domain.order.DiplomacyOrder;
 
 /**
  * Service class for processing game orders.
@@ -214,5 +215,34 @@ public class IssueOrderService {
 
     p_player.issueOrder(
         new AirliftOrder(p_player, l_sourceCountry, l_destinationCountry, p_numArmies));
+  }
+
+  /**
+   * Issues a diplomacy order to the target player.
+   *
+   * @param p_player the player issuing the order
+   * @param p_targetPlayerName the target player's name
+   * @throws OrderException if the target player is not found
+   */
+  public void issueDiplomacy(Player p_player, String p_targetPlayerName) throws OrderException {
+    Player l_targetPlayer =
+        d_gameplayStorage.getPlayers().stream()
+            .filter(p -> p.getName().equals(p_targetPlayerName))
+            .findFirst()
+            .orElse(null);
+    if (l_targetPlayer == null) {
+      throw new OrderException(
+          "Negotiation failed: Player '" + p_targetPlayerName + "' does not exist.");
+    }
+
+    if (l_targetPlayer == p_player) {
+      throw new OrderException("Negotiation failed: A player cannot negotiate with themselves.");
+    }
+
+    if (!p_player.hasAvailableCard(CardType.DIPLOMACY)) {
+      throw new OrderException("Negotiation failed: No available diplomacy card.");
+    }
+
+    p_player.issueOrder(new DiplomacyOrder(p_player, l_targetPlayer));
   }
 }

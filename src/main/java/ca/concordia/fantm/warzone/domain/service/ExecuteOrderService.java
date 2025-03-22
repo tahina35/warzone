@@ -17,9 +17,12 @@ public class ExecuteOrderService {
   /** Random generator for defense outcomes. */
   private final Random d_defendRandom;
 
+  /** Round service instance */
+  private final RoundService d_roundService;
+
   /** Creates an instance using default random generators. */
   public ExecuteOrderService() {
-    this(new Random(), new Random());
+    this(new Random(), new Random(), RoundService.getInstance());
   }
 
   /**
@@ -27,10 +30,13 @@ public class ExecuteOrderService {
    *
    * @param p_attackRandom random generator for attack outcomes
    * @param p_defendRandom random generator for defense outcomes
+   * @param p_roundService the round service
    */
-  public ExecuteOrderService(Random p_attackRandom, Random p_defendRandom) {
+  public ExecuteOrderService(
+      Random p_attackRandom, Random p_defendRandom, RoundService p_roundService) {
     this.d_attackRandom = p_attackRandom;
     this.d_defendRandom = p_defendRandom;
+    this.d_roundService = p_roundService;
   }
 
   /**
@@ -95,6 +101,19 @@ public class ExecuteOrderService {
               l_armyWord,
               p_sourceCountry.getName(),
               p_destinationCountry.getName()));
+    }
+
+    if (d_roundService.existsCeasefire(p_player, p_destinationCountry.getOwner())) {
+      throw new OrderException(
+          String.format(
+              "%s failed to advance %d %s from [%s] to [%s]: A ceasefire is in effect between %s and %s.",
+              p_player.getName(),
+              p_numArmies,
+              l_armyWord,
+              p_sourceCountry.getName(),
+              p_destinationCountry.getName(),
+              p_player.getName(),
+              p_destinationCountry.getOwner().getName()));
     }
 
     int l_availableArmies = p_sourceCountry.getNumArmies();
@@ -261,7 +280,7 @@ public class ExecuteOrderService {
     // Add armies to the destination country
     p_destinationCountry.modifyArmies(p_numArmies);
 
-    p_player.consumeCard(CardType.AIRLIFT);
+    p_player.removeCard(CardType.AIRLIFT);
 
     List<String> l_outcomes = new ArrayList<>();
     l_outcomes.add(
@@ -274,5 +293,31 @@ public class ExecuteOrderService {
             p_destinationCountry.getName()));
 
     return l_outcomes;
+  }
+
+  /**
+   * Executes a diplomacy action by negotiating a ceasefire between two players.
+   *
+   * @param p_player the player initiating the diplomacy action
+   * @param p_targetPlayer the player to negotiate with
+   * @return a list containing a message confirming the negotiation
+   * @throws OrderException if the initiating player lacks a diplomacy card
+   */
+  public List<String> executeDiplomacy(Player p_player, Player p_targetPlayer)
+      throws OrderException {
+    if (!p_player.hasAvailableCard(CardType.DIPLOMACY)) {
+      throw new OrderException(
+          String.format(
+              "%s failed to negotiate with %s: Missing the required diplomacy card.",
+              p_player.getName(), p_targetPlayer.getName()));
+    }
+
+    p_player.removeCard(CardType.DIPLOMACY);
+    d_roundService.registerCeasefire(p_player, p_targetPlayer);
+
+    return List.of(
+        String.format(
+            "%s has negotiated a ceasefire with %s.",
+            p_player.getName(), p_targetPlayer.getName()));
   }
 }

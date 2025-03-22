@@ -5,6 +5,7 @@ import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.application.engine.GameView;
 import ca.concordia.fantm.warzone.application.state.*;
+import ca.concordia.fantm.warzone.domain.Card;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.order.Order;
@@ -241,8 +242,9 @@ public class ConsoleView implements GameView {
     int col1Width = 15;
     int col2Width = 20;
     int col3Width = 12;
-    int col4Width = 45;
-    int col5Width = 30;
+    int col4Width = 20;
+    int col5Width = 45;
+    int col6Width = 30;
 
     // Build and print table header.
     String headerLine =
@@ -252,9 +254,11 @@ public class ConsoleView implements GameView {
             + " "
             + padRight(headerColor + "Turn" + reset, col3Width)
             + " "
-            + padRight(headerColor + "Orders" + reset, col4Width)
+            + padRight(headerColor + "Cards" + reset, col4Width)
             + " "
-            + padRight(headerColor + "Countries" + reset, col5Width);
+            + padRight(headerColor + "Orders" + reset, col5Width)
+            + " "
+            + padRight(headerColor + "Countries" + reset, col6Width);
     System.out.println(headerLine);
 
     String separatorLine =
@@ -264,14 +268,17 @@ public class ConsoleView implements GameView {
             + " "
             + padRight(headerColor + "-----" + reset, col3Width)
             + " "
-            + padRight(headerColor + "-------" + reset, col4Width)
+            + padRight(headerColor + "------" + reset, col4Width)
             + " "
-            + padRight(headerColor + "----------" + reset, col5Width);
+            + padRight(headerColor + "-------" + reset, col5Width)
+            + " "
+            + padRight(headerColor + "----------" + reset, col6Width);
     System.out.println(separatorLine);
 
     // Render each player's orders and countries.
     for (Player p_player : l_players) {
       List<String> orders = p_player.getOrders().stream().map(Order::getSummary).toList();
+      List<String> cards = p_player.getCards().stream().map(Card::toString).toList();
       List<String> countries = p_player.getCountries().stream().map(Country::getSummary).toList();
       int maxRows = Math.max(orders.size(), countries.size());
 
@@ -309,10 +316,12 @@ public class ConsoleView implements GameView {
           currentTurn = padRight("", col3Width);
         }
 
+        String cardString =
+            padRight(i < cards.size() ? valueColor + cards.get(i) + reset : "", col4Width);
         String orderSummary =
-            padRight(i < orders.size() ? valueColor + orders.get(i) + reset : "", col4Width);
+            padRight(i < orders.size() ? valueColor + orders.get(i) + reset : "", col5Width);
         String countrySummary =
-            padRight(i < countries.size() ? valueColor + countries.get(i) + reset : "", col5Width);
+            padRight(i < countries.size() ? valueColor + countries.get(i) + reset : "", col6Width);
 
         System.out.println(
             playerName
@@ -320,6 +329,8 @@ public class ConsoleView implements GameView {
                 + reinforcements
                 + " "
                 + currentTurn
+                + " "
+                + cardString
                 + " "
                 + orderSummary
                 + " "

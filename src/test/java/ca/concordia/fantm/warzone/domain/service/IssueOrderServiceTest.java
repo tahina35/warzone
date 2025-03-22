@@ -15,6 +15,7 @@ import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
 import ca.concordia.fantm.warzone.domain.order.AirliftOrder;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
+import ca.concordia.fantm.warzone.domain.order.DiplomacyOrder;
 import ca.concordia.fantm.warzone.domain.order.Order;
 import java.util.List;
 import java.util.Set;
@@ -57,7 +58,7 @@ public class IssueOrderServiceTest {
   /** Initializes test fixture. */
   @BeforeEach
   public void setUp() {
-    when(d_gameplayStorage.getGameMap()).thenReturn(d_gameMap);
+    lenient().when(d_gameplayStorage.getGameMap()).thenReturn(d_gameMap);
     d_issueOrderService = new IssueOrderService(d_gameplayStorage);
   }
 
@@ -413,6 +414,51 @@ public class IssueOrderServiceTest {
           () ->
               d_issueOrderService.issueAirlift(
                   d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies));
+    }
+  }
+
+  /** Tests for diplomacy order issuance */
+  @Nested
+  class DiplomacyOrderTests {
+
+    /** Verifies that a diplomacy order is successfully issued when the target player is found. */
+    @Test
+    public void testIssueDiplomacy_Success() throws OrderException {
+      when(d_player.getName()).thenReturn("Player1");
+      when(d_player.hasAvailableCard(CardType.DIPLOMACY)).thenReturn(true);
+      Player l_targetPlayer = mock(Player.class);
+      when(l_targetPlayer.getName()).thenReturn("Player2");
+      when(d_gameplayStorage.getPlayers()).thenReturn(List.of(d_player, l_targetPlayer));
+
+      d_issueOrderService.issueDiplomacy(d_player, "Player2");
+
+      ArgumentCaptor<Order> orderCaptor = ArgumentCaptor.forClass(Order.class);
+      verify(d_player).issueOrder(orderCaptor.capture());
+      Order capturedOrder = orderCaptor.getValue();
+      assertThat(capturedOrder, instanceOf(DiplomacyOrder.class));
+    }
+
+    /** Verifies that an OrderException is thrown when the target player is not found. */
+    @Test
+    public void testIssueDiplomacy_TargetPlayerNotFound() {
+      when(d_player.getName()).thenReturn("Player1");
+      when(d_gameplayStorage.getPlayers()).thenReturn(List.of(d_player));
+
+      assertThrows(
+          OrderException.class,
+          () -> d_issueOrderService.issueDiplomacy(d_player, "NonExistingPlayer"));
+    }
+
+    /**
+     * Verifies that an OrderException is thrown when the target player is same as issuing player.
+     */
+    @Test
+    public void testIssueDiplomacy_TargetSelf() {
+      when(d_player.getName()).thenReturn("Player1");
+      when(d_gameplayStorage.getPlayers()).thenReturn(List.of(d_player));
+
+      assertThrows(
+          OrderException.class, () -> d_issueOrderService.issueDiplomacy(d_player, "Player1"));
     }
   }
 }

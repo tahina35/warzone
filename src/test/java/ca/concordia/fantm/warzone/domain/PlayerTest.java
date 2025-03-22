@@ -40,7 +40,7 @@ public class PlayerTest {
 
     assertNotNull(awardedCard, "Expected a card to be granted when the player has conquered.");
     assertTrue(
-        l_player.hasCard(awardedCard.getType()),
+        l_player.hasAvailableCard(awardedCard.getType()),
         "The awarded card should be added to the player's collection.");
   }
 

@@ -44,6 +44,6 @@ public class Card {
    */
   @Override
   public String toString() {
-    return "Card: " + d_cardType;
+    return "|" + d_cardType + "|";
   }
 }
