@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.domain.service;
 
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
+import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import java.util.ArrayList;
 import java.util.List;
@@ -207,6 +208,70 @@ public class ExecuteOrderService {
               p_player.getName(),
               p_destinationCountry.getOwner().getName()));
     }
+
+    return l_outcomes;
+  }
+
+  /**
+   * Executes an airlift order from a source to a destination country.
+   *
+   * @param p_player the player issuing the order
+   * @param p_sourceCountry the country from which armies are airlifted
+   * @param p_destinationCountry the target country for the airlift
+   * @param p_numArmies number of armies to airlift
+   * @return a list of outcome messages
+   * @throws OrderException if the player does not own both countries or if armies are insufficient
+   */
+  public List<String> executeAirlift(
+      Player p_player, Country p_sourceCountry, Country p_destinationCountry, int p_numArmies)
+      throws OrderException {
+
+    String l_armyWord = (p_numArmies == 1) ? "army" : "armies";
+
+    if (!p_sourceCountry.getOwner().equals(p_player)
+        || !p_destinationCountry.getOwner().equals(p_player)) {
+      throw new OrderException(
+          String.format(
+              "%s failed to airlift %d %s from [%s] to [%s]: Player must own both countries.",
+              p_player.getName(),
+              p_numArmies,
+              l_armyWord,
+              p_sourceCountry.getName(),
+              p_destinationCountry.getName()));
+    }
+
+    int l_availableArmies = p_sourceCountry.getNumArmies();
+
+    if (p_numArmies > l_availableArmies) {
+      throw new OrderException(
+          String.format(
+              "%s failed to airlift %d %s from [%s] to [%s]: Insufficient armies (requested: %d, available: %d).",
+              p_player.getName(),
+              p_numArmies,
+              l_armyWord,
+              p_sourceCountry.getName(),
+              p_destinationCountry.getName(),
+              p_numArmies,
+              l_availableArmies));
+    }
+
+    // Remove armies from the source country
+    p_sourceCountry.modifyArmies(-p_numArmies);
+
+    // Add armies to the destination country
+    p_destinationCountry.modifyArmies(p_numArmies);
+
+    p_player.consumeCard(CardType.AIRLIFT);
+
+    List<String> l_outcomes = new ArrayList<>();
+    l_outcomes.add(
+        String.format(
+            "%s successfully airlifted %d %s from [%s] to [%s].",
+            p_player.getName(),
+            p_numArmies,
+            l_armyWord,
+            p_sourceCountry.getName(),
+            p_destinationCountry.getName()));
 
     return l_outcomes;
   }

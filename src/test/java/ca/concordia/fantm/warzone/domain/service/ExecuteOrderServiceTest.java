@@ -351,4 +351,94 @@ public class ExecuteOrderServiceTest {
       assertThat(l_outcomes.getLast(), containsString("Mutual destruction"));
     }
   }
+
+  /** Tests for the executeAirlift method. */
+  @Nested
+  class ExecuteAirliftTests {
+
+    /** Tests a successful airlift where the player owns both countries and has enough armies. */
+    @Test
+    void testExecuteAirlift_Success() throws OrderException {
+      Player l_player = mock(Player.class);
+      Country l_sourceCountry = mock(Country.class);
+      Country l_destinationCountry = mock(Country.class);
+
+      when(l_player.getName()).thenReturn("Player1");
+      when(l_sourceCountry.getOwner()).thenReturn(l_player);
+      when(l_sourceCountry.getName()).thenReturn("SourceCountry");
+      when(l_sourceCountry.getNumArmies()).thenReturn(10);
+      when(l_destinationCountry.getOwner()).thenReturn(l_player);
+      when(l_destinationCountry.getName()).thenReturn("DestinationCountry");
+
+      List<String> l_outcomes =
+          d_executeOrderService.executeAirlift(l_player, l_sourceCountry, l_destinationCountry, 5);
+
+      verify(l_sourceCountry).modifyArmies(-5);
+      verify(l_destinationCountry).modifyArmies(5);
+
+      assertThat(l_outcomes, hasSize(1));
+      assertThat(l_outcomes.get(0), containsString("successfully airlifted 5 armies"));
+    }
+
+    /** Tests that executeAirlift fails when the player does not own the source country. */
+    @Test
+    void testExecuteAirlift_FailsWhenPlayerDoesNotOwnSourceCountry() {
+      Player l_player = mock(Player.class);
+      Player l_otherPlayer = mock(Player.class);
+      Country l_sourceCountry = mock(Country.class);
+      Country l_destinationCountry = mock(Country.class);
+
+      when(l_player.getName()).thenReturn("Player1");
+      when(l_sourceCountry.getOwner()).thenReturn(l_otherPlayer);
+      when(l_sourceCountry.getName()).thenReturn("SourceCountry");
+
+      assertThrows(
+          OrderException.class,
+          () ->
+              d_executeOrderService.executeAirlift(
+                  l_player, l_sourceCountry, l_destinationCountry, 5));
+    }
+
+    /** Tests that executeAirlift fails when the player does not own the destination country. */
+    @Test
+    void testExecuteAirlift_FailsWhenPlayerDoesNotOwnDestinationCountry() {
+      Player l_player = mock(Player.class);
+      Player l_otherPlayer = mock(Player.class);
+      Country l_sourceCountry = mock(Country.class);
+      Country l_destinationCountry = mock(Country.class);
+
+      when(l_player.getName()).thenReturn("Player1");
+      when(l_sourceCountry.getOwner()).thenReturn(l_player);
+      when(l_sourceCountry.getName()).thenReturn("SourceCountry");
+      when(l_destinationCountry.getOwner()).thenReturn(l_otherPlayer);
+      when(l_destinationCountry.getName()).thenReturn("DestinationCountry");
+
+      assertThrows(
+          OrderException.class,
+          () ->
+              d_executeOrderService.executeAirlift(
+                  l_player, l_sourceCountry, l_destinationCountry, 5));
+    }
+
+    /** Tests that executeAirlift fails when there are insufficient armies in the source country. */
+    @Test
+    void testExecuteAirlift_FailsWhenInsufficientArmies() {
+      Player l_player = mock(Player.class);
+      Country l_sourceCountry = mock(Country.class);
+      Country l_destinationCountry = mock(Country.class);
+
+      when(l_player.getName()).thenReturn("Player1");
+      when(l_sourceCountry.getOwner()).thenReturn(l_player);
+      when(l_sourceCountry.getName()).thenReturn("SourceCountry");
+      when(l_sourceCountry.getNumArmies()).thenReturn(3);
+      when(l_destinationCountry.getOwner()).thenReturn(l_player);
+      when(l_destinationCountry.getName()).thenReturn("DestinationCountry");
+
+      assertThrows(
+          OrderException.class,
+          () ->
+              d_executeOrderService.executeAirlift(
+                  l_player, l_sourceCountry, l_destinationCountry, 5));
+    }
+  }
 }

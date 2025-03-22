@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.application.commandfactory;
 
 import ca.concordia.fantm.warzone.application.command.DoneCommand;
 import ca.concordia.fantm.warzone.application.command.IssueAdvanceCommand;
+import ca.concordia.fantm.warzone.application.command.IssueAirliftCommand;
 import ca.concordia.fantm.warzone.application.command.IssueDeployCommand;
 import ca.concordia.fantm.warzone.application.command.QuitCommand;
 import ca.concordia.fantm.warzone.application.command.ShowMapCommand;
@@ -16,6 +17,7 @@ public class IssueOrdersCommandFactory extends AbstractCommandFactory {
         Set.of(
             IssueDeployCommand.class,
             IssueAdvanceCommand.class,
+            IssueAirliftCommand.class,
             DoneCommand.class,
             QuitCommand.class,
             ShowMapCommand.class));
