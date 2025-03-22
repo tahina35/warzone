@@ -1,5 +1,6 @@
 package ca.concordia.fantm.warzone.application.command;
 
+import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFactory;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.state.IssueOrdersState;
@@ -16,10 +17,19 @@ import java.util.List;
  */
 public class IssueAirliftCommand extends AbstractCommand implements PlayerCommand {
 
-  /** The unique name identifier for this command. */
+  /**
+   * The unique name identifier for this command.
+   *
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory} during command
+   * registration.
+   */
   public static final String COMMAND_NAME = "airlift";
 
-  /** The syntax description for this command. */
+  /**
+   * The syntax description for this command.
+   *
+   * <p>This field is accessed via reflection in the {@link AbstractCommandFactory}.
+   */
   public static final String SYNTAX_DESCRIPTION =
       "airlift <source_country> <destination_country> <num_armies>";
 
@@ -37,8 +47,8 @@ public class IssueAirliftCommand extends AbstractCommand implements PlayerComman
   public IssueAirliftCommand(List<String> p_parameters, List<Option> p_options)
       throws IllegalArgumentException {
     super(p_parameters, p_options);
-    this.d_issueOrderService = new IssueOrderService();
     this.d_gameContext = GameContext.getInstance();
+    this.d_issueOrderService = new IssueOrderService();
     this.d_player = null;
   }
 
