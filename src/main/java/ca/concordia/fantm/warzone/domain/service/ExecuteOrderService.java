@@ -320,4 +320,23 @@ public class ExecuteOrderService {
             "%s has negotiated a ceasefire with %s.",
             p_player.getName(), p_targetPlayer.getName()));
   }
+
+  public List<String> executeBomb(Player p_player, Country p_targetCountry) throws OrderException {
+
+    if (p_targetCountry.getOwner().equals(p_player)) {
+      throw new OrderException("Can't bomb owned Country!");
+    }
+    if (d_roundService.existsCeasefire(p_player, p_targetCountry.getOwner())) {
+      throw new OrderException(
+          String.format(
+              "%s failed to bomb %s: A ceasefire is in effect between %s and target owner %s",
+              p_player.getName(),
+              p_targetCountry.getName(),
+              p_player.getName(),
+              p_targetCountry.getOwner().getName()));
+    }
+    p_targetCountry.modifyArmies(-p_targetCountry.getNumArmies() / 2);
+    return List.of(
+        String.format("%s has bombed country %s", p_player.getName(), p_targetCountry.getName()));
+  }
 }
