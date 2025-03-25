@@ -14,6 +14,7 @@ public class IssueOrdersCommandFactory extends AbstractCommandFactory {
             IssueAdvanceCommand.class,
             IssueAirliftCommand.class,
             IssueDiplomacyCommand.class,
+            IssueBombCommand.class,
             DoneCommand.class,
             QuitCommand.class,
             ShowMapCommand.class,

@@ -23,7 +23,6 @@ public class Card {
    */
   public static Card random() {
     Random l_random = new Random();
-
     CardType[] cardTypes = CardType.values();
     return new Card(cardTypes[l_random.nextInt(cardTypes.length)]);
   }

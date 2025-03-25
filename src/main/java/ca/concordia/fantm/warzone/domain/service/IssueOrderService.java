@@ -9,6 +9,7 @@ import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
 import ca.concordia.fantm.warzone.domain.order.AirliftOrder;
 import ca.concordia.fantm.warzone.domain.order.BlockadeOrder;
+import ca.concordia.fantm.warzone.domain.order.BombOrder;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 import ca.concordia.fantm.warzone.domain.order.DiplomacyOrder;
 
@@ -276,5 +277,22 @@ public class IssueOrderService {
     }
 
     p_player.issueOrder(new BlockadeOrder(p_player, l_targetCountry));
+  }  
+  public void issueBomb(Player p_player, String p_targetCountryName) throws OrderException {
+    GameMap l_gameMap = d_gameplayStorage.getGameMap();
+    Country l_targetCountry = l_gameMap.getCountry(p_targetCountryName);
+    Player l_targetPlayer = l_targetCountry.getOwner();
+    if (l_targetCountry == null) {
+      throw new OrderException("Bomb failed: Country: " + p_targetCountryName + " does not exist.");
+    }
+    if (p_player == l_targetPlayer) {
+      throw new OrderException("Bomb failed! Cannot bomb himself!");
+    }
+    if (!p_player.hasAvailableCard(CardType.BOMB)) {
+      throw new OrderException("Bomb failed: No available bomb card");
+    }
+
+    p_player.issueOrder(new BombOrder(p_player, l_targetCountry));
+    p_player.removeCard(CardType.BOMB);
   }
 }
