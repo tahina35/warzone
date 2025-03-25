@@ -321,6 +321,19 @@ public class ExecuteOrderService {
             p_player.getName(), p_targetPlayer.getName()));
   }
 
+  /**
+   * Executes a blockade order on the specified country.
+   *
+   * <p>This method checks if the player has the required blockade card and owns the target country.
+   * If valid, the blockade is applied by tripling the army count in the country and turning it into
+   * a neutral territory. The blockade card is then consumed, and the country is removed from the
+   * player's ownership.
+   *
+   * @param p_player The player issuing the blockade order.
+   * @param p_country The country to be blockaded.
+   * @return A list containing a single message describing the result of the blockade.
+   * @throws OrderException If the player does not have a blockade card or does not own the country.
+   */
   public List<String> executeBlockade(Player p_player, Country p_country) throws OrderException {
     if (!p_player.hasAvailableCard(CardType.BLOCKADE)) {
       throw new OrderException(

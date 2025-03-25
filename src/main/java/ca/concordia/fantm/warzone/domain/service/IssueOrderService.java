@@ -8,9 +8,9 @@ import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
 import ca.concordia.fantm.warzone.domain.order.AirliftOrder;
+import ca.concordia.fantm.warzone.domain.order.BlockadeOrder;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 import ca.concordia.fantm.warzone.domain.order.DiplomacyOrder;
-import ca.concordia.fantm.warzone.domain.order.BlockadeOrder;
 
 /**
  * Service class for processing game orders.
@@ -248,7 +248,7 @@ public class IssueOrderService {
   }
 
   /**
-   * Issues a diplomacy order to the target player.
+   * Issues a blockade order to a country.
    *
    * @param p_player the player issuing the order
    * @param p_targetCountryName the target country's name
