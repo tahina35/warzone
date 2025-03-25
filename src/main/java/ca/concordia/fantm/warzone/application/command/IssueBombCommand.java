@@ -41,6 +41,13 @@ public class IssueBombCommand extends AbstractCommand implements PlayerCommand {
   /** The player */
   private Player d_player;
 
+  /**
+   * Construcs a new BombCommand
+   *
+   * @param p_parameters the parameters for the command
+   * @param p_options the options for the command
+   * @throws IllegalArgumentException if the parameter or the option are invalid
+   */
   public IssueBombCommand(List<String> p_parameters, List<Option> p_options)
       throws IllegalArgumentException {
     super(p_parameters, p_options);
@@ -59,6 +66,12 @@ public class IssueBombCommand extends AbstractCommand implements PlayerCommand {
     this.d_player = p_player;
   }
 
+  /**
+   * Validates that exactly 1 paramater is provided
+   *
+   * @param p_parameters the command parameters
+   * @throws IllegalArgumentException if the parameters are invalid
+   */
   @Override
   protected void validateParameters(List<String> p_parameters) throws IllegalArgumentException {
     if (p_parameters.size() != 1) {
@@ -67,6 +80,12 @@ public class IssueBombCommand extends AbstractCommand implements PlayerCommand {
     }
   }
 
+  /**
+   * Validates no option is provided
+   *
+   * @param p_options the command option
+   * @throws IllegalArgumentException if one or more options are provided
+   */
   @Override
   protected void validateOptions(List<Option> p_options) throws IllegalArgumentException {
     if (p_options != null && !p_options.isEmpty()) {
@@ -75,6 +94,12 @@ public class IssueBombCommand extends AbstractCommand implements PlayerCommand {
     }
   }
 
+  /**
+   * Executes the bomb command by issuing a bomb command and moving to the next player if applicable
+   *
+   * @param p_currentState the current game state
+   * @return the updated game state after executing the command
+   */
   @Override
   public GameState execute(GameState p_currentState) {
     try {
