@@ -320,4 +320,29 @@ public class ExecuteOrderService {
             "%s has negotiated a ceasefire with %s.",
             p_player.getName(), p_targetPlayer.getName()));
   }
+
+  public List<String> executeBlockade(Player p_player, Country p_country) throws OrderException {
+    if (!p_player.hasAvailableCard(CardType.BLOCKADE)) {
+      throw new OrderException(
+          String.format(
+              "%s failed to block %s: Missing the required blockade card.",
+              p_player.getName(), p_country.getName()));
+    }
+
+    if (!p_country.getOwner().equals(p_player)) {
+      throw new OrderException(
+          String.format(
+              "%s failed to block %s: Player does not own the country.",
+              p_player.getName(), p_country.getName()));
+    }
+
+    p_player.removeCard(CardType.BLOCKADE);
+    p_country.setArmies(p_country.getNumArmies() * 3);
+    p_player.removeCountry(p_country);
+
+    return List.of(
+        String.format(
+            "%s has blocked %s, turning it into a neutral country with %d forces.",
+            p_player.getName(), p_country.getName(), p_country.getNumArmies()));
+  }
 }

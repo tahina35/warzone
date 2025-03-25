@@ -12,11 +12,7 @@ import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
-import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
-import ca.concordia.fantm.warzone.domain.order.AirliftOrder;
-import ca.concordia.fantm.warzone.domain.order.DeployOrder;
-import ca.concordia.fantm.warzone.domain.order.DiplomacyOrder;
-import ca.concordia.fantm.warzone.domain.order.Order;
+import ca.concordia.fantm.warzone.domain.order.*;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -459,6 +455,34 @@ public class IssueOrderServiceTest {
 
       assertThrows(
           OrderException.class, () -> d_issueOrderService.issueDiplomacy(d_player, "Player1"));
+    }
+  }
+
+  /** Tests for blockade order issuance */
+  @Nested
+  class BlockadeOrderTests {
+
+    /** Verifies that a blockade order is successfully issued when the target country is found. */
+    @Test
+    public void testIssueBlockade_Success() throws OrderException {
+      when(d_player.hasAvailableCard(CardType.BLOCKADE)).thenReturn(true);
+      Country l_country = mock(Country.class);
+      when(l_country.getName()).thenReturn("Country1");
+      when(d_player.getCountries()).thenReturn(Set.of(l_country));
+
+      d_issueOrderService.issueBlockade(d_player, "Country1");
+
+      ArgumentCaptor<Order> orderCaptor = ArgumentCaptor.forClass(Order.class);
+      verify(d_player).issueOrder(orderCaptor.capture());
+      Order capturedOrder = orderCaptor.getValue();
+      assertThat(capturedOrder, instanceOf(BlockadeOrder.class));
+    }
+
+    /** Verifies that an OrderException is thrown when the country is not found. */
+    @Test
+    public void testIssueBlockade_TargetCountryNotOwned() {
+      assertThrows(
+          OrderException.class, () -> d_issueOrderService.issueBlockade(d_player, "Country1"));
     }
   }
 }
