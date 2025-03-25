@@ -246,27 +246,28 @@ public class IssueOrderService {
 
     p_player.issueOrder(new DiplomacyOrder(p_player, l_targetPlayer));
   }
+
   /**
-   * 
-   * @param p_player
-   * @param p_targetCountryName
-   * @throws OrderException
+   * Issue a Bomb order
+   *
+   * @param p_player the player issuing the order
+   * @param p_targetCountryName the target country for bombing
+   * @throws OrderException if the order cannot be issue
    */
-  public void issueBomb(Player p_player, String p_targetCountryName) throws OrderException{
+  public void issueBomb(Player p_player, String p_targetCountryName) throws OrderException {
     GameMap l_gameMap = d_gameplayStorage.getGameMap();
     Country l_targetCountry = l_gameMap.getCountry(p_targetCountryName);
-    Player l_targetPlayer = l_targetCountry.getOwner();
-    if(l_targetCountry == null){
+    if (l_targetCountry == null) {
       throw new OrderException("Bomb failed: Country: " + p_targetCountryName + " does not exist.");
     }
-    if(p_player == l_targetPlayer) {
+    Player l_targetPlayer = l_targetCountry.getOwner();
+    if (p_player == l_targetPlayer) {
       throw new OrderException("Bomb failed! Cannot bomb himself!");
     }
-    if(!p_player.hasAvailableCard(CardType.BOMB)) {
+    if (!p_player.hasAvailableCard(CardType.BOMB)) {
       throw new OrderException("Bomb failed: No available bomb card");
     }
 
     p_player.issueOrder(new BombOrder(p_player, l_targetCountry));
-    p_player.removeCard(CardType.BOMB);
   }
 }
