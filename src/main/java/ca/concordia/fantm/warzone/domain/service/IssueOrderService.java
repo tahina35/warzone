@@ -6,7 +6,11 @@ import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
-import ca.concordia.fantm.warzone.domain.order.*;
+import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
+import ca.concordia.fantm.warzone.domain.order.AirliftOrder;
+import ca.concordia.fantm.warzone.domain.order.DeployOrder;
+import ca.concordia.fantm.warzone.domain.order.DiplomacyOrder;
+import ca.concordia.fantm.warzone.domain.order.BlockadeOrder;
 
 /**
  * Service class for processing game orders.
