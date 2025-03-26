@@ -474,6 +474,8 @@ public class IssueOrderServiceTest {
       Country l_country = mock(Country.class);
       when(l_country.getName()).thenReturn("Country1");
       when(d_player.getCountries()).thenReturn(Set.of(l_country));
+      when(d_gameplayStorage.getGameMap()).thenReturn(d_gameMap);
+      when(d_gameMap.getCountry("Country1")).thenReturn(l_country);
 
       d_issueOrderService.issueBlockade(d_player, "Country1");
 
@@ -483,9 +485,20 @@ public class IssueOrderServiceTest {
       assertThat(capturedOrder, instanceOf(BlockadeOrder.class));
     }
 
-    /** Verifies that an OrderException is thrown when the country is not found. */
+    /** Verifies that an OrderException is thrown when the country is not owned by the player. */
     @Test
     public void testIssueBlockade_TargetCountryNotOwned() {
+      Country l_country = mock(Country.class);
+      when(d_gameplayStorage.getGameMap()).thenReturn(d_gameMap);
+      when(d_gameMap.getCountry("Country1")).thenReturn(l_country);
+
+      assertThrows(
+          OrderException.class, () -> d_issueOrderService.issueBlockade(d_player, "Country1"));
+    }
+
+    /** Verifies that an OrderException is thrown when the country does not exist. */
+    @Test
+    public void testIssueBlockade_CountryDoesNotExist() {
       assertThrows(
           OrderException.class, () -> d_issueOrderService.issueBlockade(d_player, "Country1"));
     }

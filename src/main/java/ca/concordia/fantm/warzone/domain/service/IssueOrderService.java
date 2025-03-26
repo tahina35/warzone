@@ -256,6 +256,11 @@ public class IssueOrderService {
    *     blockade card
    */
   public void issueBlockade(Player p_player, String p_targetCountryName) throws OrderException {
+
+    if (d_gameplayStorage.getGameMap().getCountry(p_targetCountryName) == null)
+      throw new OrderException(
+          String.format("Blockade failed: Country '%s' doesn't exist.", p_targetCountryName));
+
     Country l_targetCountry =
         p_player.getCountries().stream()
             .filter(p -> p.getName().equals(p_targetCountryName))
