@@ -450,6 +450,71 @@ public class ExecuteOrderServiceTest {
     }
   }
 
+  @Nested
+  class ExecuteBombTests {
+
+    /** Tests a successful bomb execution that halves the target country's armies. */
+    @Test
+    void testExecuteBomb_Success() throws OrderException {
+      Player l_player = mock(Player.class);
+      Player l_targetOwner = mock(Player.class);
+      Country l_targetCountry = mock(Country.class);
+
+      when(l_player.getName()).thenReturn("Player1");
+      when(l_targetCountry.getOwner()).thenReturn(l_targetOwner);
+      when(l_targetCountry.getName()).thenReturn("TargetCountry");
+      when(l_targetCountry.getNumArmies()).thenReturn(10);
+      when(d_roundService.existsCeasefire(l_player, l_targetOwner)).thenReturn(false);
+
+      List<String> l_outcomes = d_executeOrderService.executeBomb(l_player, l_targetCountry);
+
+      verify(l_player).removeCard(CardType.BOMB);
+      verify(l_targetCountry).modifyArmies(-5); // Half of 10 armies removed
+
+      assertThat(l_outcomes, hasSize(1));
+      assertThat(l_outcomes.get(0), is("Player1 has bombed country TargetCountry"));
+    }
+
+    /** Tests that executeBomb fails when the player tries to bomb their own country. */
+    @Test
+    void testExecuteBomb_FailsWhenTargetIsOwnedByPlayer() {
+      Player l_player = mock(Player.class);
+      Country l_targetCountry = mock(Country.class);
+
+      when(l_targetCountry.getOwner()).thenReturn(l_player);
+
+      OrderException thrown =
+          assertThrows(
+              OrderException.class,
+              () -> d_executeOrderService.executeBomb(l_player, l_targetCountry));
+
+      assertThat(thrown.getMessage(), is("Can't bomb owned Country!"));
+    }
+
+    /** Tests that executeBomb fails when a ceasefire is in effect between the two players. */
+    @Test
+    void testExecuteBomb_FailsWhenCeasefireExists() {
+      Player l_player = mock(Player.class);
+      Player l_targetOwner = mock(Player.class);
+      Country l_targetCountry = mock(Country.class);
+
+      when(l_player.getName()).thenReturn("Player1");
+      when(l_targetOwner.getName()).thenReturn("TargetOwner");
+      when(l_targetCountry.getOwner()).thenReturn(l_targetOwner);
+      when(l_targetCountry.getName()).thenReturn("TargetCountry");
+      when(d_roundService.existsCeasefire(l_player, l_targetOwner)).thenReturn(true);
+
+      OrderException thrown =
+          assertThrows(
+              OrderException.class,
+              () -> d_executeOrderService.executeBomb(l_player, l_targetCountry));
+
+      assertThat(
+          thrown.getMessage(),
+          is(
+              "Player1 failed to bomb TargetCountry: A ceasefire is in effect between Player1 and target owner TargetOwner"));
+    }
+  }
   /** Tests for the executing blockade method. */
   @Nested
   class ExecuteBlockadeTests {

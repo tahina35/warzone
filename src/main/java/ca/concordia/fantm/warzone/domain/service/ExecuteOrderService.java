@@ -322,6 +322,33 @@ public class ExecuteOrderService {
   }
 
   /**
+
+   * Execute bomb order
+   *
+   * @param p_player player initiating the bomb order
+   * @param p_targetCountry target country
+   * @return a list containing a confirmation message
+   * @throws OrderException if the order cannot be executed
+   */
+  public List<String> executeBomb(Player p_player, Country p_targetCountry) throws OrderException {
+
+    if (p_targetCountry.getOwner().equals(p_player)) {
+      throw new OrderException("Can't bomb owned Country!");
+    }
+    if (d_roundService.existsCeasefire(p_player, p_targetCountry.getOwner())) {
+      throw new OrderException(
+          String.format(
+              "%s failed to bomb %s: A ceasefire is in effect between %s and target owner %s",
+              p_player.getName(),
+              p_targetCountry.getName(),
+              p_player.getName(),
+              p_targetCountry.getOwner().getName()));
+    }
+    p_player.removeCard(CardType.BOMB);
+    p_targetCountry.modifyArmies(-p_targetCountry.getNumArmies() / 2);
+    return List.of(
+        String.format("%s has bombed country %s", p_player.getName(), p_targetCountry.getName()));
+  }  
    * Executes a blockade order on the specified country.
    *
    * <p>This method checks if the player has the required blockade card and owns the target country.
