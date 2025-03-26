@@ -133,15 +133,6 @@ public class Player {
   }
 
   /**
-   * Returns the total number of reinforcements assigned to the player.
-   *
-   * @return the total number of reinforcements
-   */
-  public int getTotalReinforcements() {
-    return this.d_reinforcements;
-  }
-
-  /**
    * Calculates and returns the number of available reinforcements.
    *
    * <p>This method iterates through all orders and sums up the number of reinforcements deployed
