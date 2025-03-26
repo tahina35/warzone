@@ -9,6 +9,7 @@ import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
 import ca.concordia.fantm.warzone.domain.order.AirliftOrder;
 import ca.concordia.fantm.warzone.domain.order.BombOrder;
+import ca.concordia.fantm.warzone.domain.order.BlockadeOrder;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 import ca.concordia.fantm.warzone.domain.order.DiplomacyOrder;
 
@@ -248,6 +249,7 @@ public class IssueOrderService {
   }
 
   /**
+
    * Issue a Bomb order
    *
    * @param p_player the player issuing the order
@@ -269,5 +271,34 @@ public class IssueOrderService {
     }
 
     p_player.issueOrder(new BombOrder(p_player, l_targetCountry));
+  }  
+   * Issues a blockade order to a country.
+   *
+   * @param p_player the player issuing the order
+   * @param p_targetCountryName the target country's name
+   * @throws OrderException if the country is now owned by the player or the player doesn't have the
+   *     blockade card
+   */
+  public void issueBlockade(Player p_player, String p_targetCountryName) throws OrderException {
+
+    if (d_gameplayStorage.getGameMap().getCountry(p_targetCountryName) == null)
+      throw new OrderException(
+          String.format("Blockade failed: Country '%s' doesn't exist.", p_targetCountryName));
+
+    Country l_targetCountry =
+        p_player.getCountries().stream()
+            .filter(p -> p.getName().equals(p_targetCountryName))
+            .findFirst()
+            .orElse(null);
+    if (l_targetCountry == null) {
+      throw new OrderException(
+          String.format("Blockade failed: Player does not own '%s'.", p_targetCountryName));
+    }
+
+    if (!p_player.hasAvailableCard(CardType.BLOCKADE)) {
+      throw new OrderException("Blockade failed: No available blockade card.");
+    }
+
+    p_player.issueOrder(new BlockadeOrder(p_player, l_targetCountry));
   }
 }

@@ -15,6 +15,7 @@ import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
 import ca.concordia.fantm.warzone.domain.order.AirliftOrder;
 import ca.concordia.fantm.warzone.domain.order.BombOrder;
+import ca.concordia.fantm.warzone.domain.order.BlockadeOrder;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 import ca.concordia.fantm.warzone.domain.order.DiplomacyOrder;
 import ca.concordia.fantm.warzone.domain.order.Order;
@@ -474,10 +475,10 @@ public class IssueOrderServiceTest {
       when(d_gameMap.getCountry("TargetCountry")).thenReturn(d_country);
 
       d_issueOrderService.issueBomb(d_player, "TargetCountry");
-
       ArgumentCaptor<Order> orderCaptor = ArgumentCaptor.forClass(Order.class);
       verify(d_player).issueOrder(orderCaptor.capture());
       Order capturedOrder = orderCaptor.getValue();
+      
       assertThat(capturedOrder, instanceOf(BombOrder.class));
     }
 
@@ -511,6 +512,48 @@ public class IssueOrderServiceTest {
 
       assertThrows(
           OrderException.class, () -> d_issueOrderService.issueBomb(d_player, "TargetCountry"));
+    }
+  } 
+
+  /** Tests for blockade order issuance */
+  @Nested
+  class BlockadeOrderTests {
+
+    /** Verifies that a blockade order is successfully issued when the target country is found. */
+    @Test
+    public void testIssueBlockade_Success() throws OrderException {
+      when(d_player.hasAvailableCard(CardType.BLOCKADE)).thenReturn(true);
+      Country l_country = mock(Country.class);
+      when(l_country.getName()).thenReturn("Country1");
+      when(d_player.getCountries()).thenReturn(Set.of(l_country));
+      when(d_gameplayStorage.getGameMap()).thenReturn(d_gameMap);
+      when(d_gameMap.getCountry("Country1")).thenReturn(l_country);
+
+      d_issueOrderService.issueBlockade(d_player, "Country1");
+      
+      ArgumentCaptor<Order> orderCaptor = ArgumentCaptor.forClass(Order.class);
+      verify(d_player).issueOrder(orderCaptor.capture());
+      Order capturedOrder = orderCaptor.getValue();
+
+      assertThat(capturedOrder, instanceOf(BlockadeOrder.class));
+    }
+
+    /** Verifies that an OrderException is thrown when the country is not owned by the player. */
+    @Test
+    public void testIssueBlockade_TargetCountryNotOwned() {
+      Country l_country = mock(Country.class);
+      when(d_gameplayStorage.getGameMap()).thenReturn(d_gameMap);
+      when(d_gameMap.getCountry("Country1")).thenReturn(l_country);
+
+      assertThrows(
+          OrderException.class, () -> d_issueOrderService.issueBlockade(d_player, "Country1"));
+    }
+
+    /** Verifies that an OrderException is thrown when the country does not exist. */
+    @Test
+    public void testIssueBlockade_CountryDoesNotExist() {
+      assertThrows(
+          OrderException.class, () -> d_issueOrderService.issueBlockade(d_player, "Country1"));
     }
   }
 }

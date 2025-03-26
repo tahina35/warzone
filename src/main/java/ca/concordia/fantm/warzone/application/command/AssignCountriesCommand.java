@@ -121,16 +121,18 @@ public class AssignCountriesCommand extends AbstractCommand {
 
       // Display the players' countries
       for (var l_player : l_players) {
-        d_gameContext.addMessage("Player: " + l_player.getName());
-        d_gameContext.addMessage("Countries: ");
+        d_gameContext.addMessage(l_player.getName() + " countries:");
+
         for (var l_playerCountry : l_player.getCountries()) {
-          d_gameContext.addMessage(l_playerCountry.getName());
+          d_gameContext.addMessage("- " + l_playerCountry.getName());
           d_logger.log(
               String.format(
                   "The country '%s'  has been assigned to player: %s.",
                   l_playerCountry.getName(), l_player.getName()),
               p_currentState.getPhase());
         }
+
+        d_gameContext.addMessage("-----------------");
       }
 
       return new AssignReinforcementsState();
