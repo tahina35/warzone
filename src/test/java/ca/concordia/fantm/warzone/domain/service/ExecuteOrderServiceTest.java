@@ -8,6 +8,7 @@ import static org.mockito.Mockito.*;
 
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
+import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import java.util.List;
 import java.util.Random;
@@ -446,6 +447,53 @@ public class ExecuteOrderServiceTest {
           () ->
               d_executeOrderService.executeAirlift(
                   l_player, l_sourceCountry, l_destinationCountry, 5));
+    }
+  }
+
+  /** Tests for the executing blockade method. */
+  @Nested
+  class ExecuteBlockadeTests {
+
+    /** Tests a successful blockade where the player owns the country and has the necessary card. */
+    @Test
+    void testExecuteBlockade_Success() throws OrderException {
+      Player l_player = mock(Player.class);
+      Country l_country = mock(Country.class);
+
+      int numberOfArmies = 5;
+
+      when(l_country.getOwner()).thenReturn(l_player);
+      when(l_player.hasAvailableCard(CardType.BLOCKADE)).thenReturn(true);
+      when(l_country.getNumArmies()).thenReturn(numberOfArmies);
+
+      List<String> l_outcomes = d_executeOrderService.executeBlockade(l_player, l_country);
+
+      verify(l_country).setArmies(numberOfArmies * 3);
+      verify(l_player).removeCard(CardType.BLOCKADE);
+      verify(l_player).removeCountry(l_country);
+
+      assertThat(l_outcomes, hasSize(1));
+    }
+
+    /** Tests that blockade fails when the player does not own the country. */
+    @Test
+    void testExecuteAirlift_FailsWhenPlayerDoesNotOwnSourceCountry() {
+      Player l_player = mock(Player.class);
+      Country l_country = mock(Country.class);
+
+      assertThrows(
+          OrderException.class, () -> d_executeOrderService.executeBlockade(l_player, l_country));
+    }
+
+    /** Tests that blockade fails when the player does not have the blockade card. */
+    @Test
+    void testExecuteAirlift_FailsWhenPlayerDoesNotOwnDestinationCountry() {
+      Player l_player = mock(Player.class);
+      Country l_country = mock(Country.class);
+      when(l_player.hasAvailableCard(CardType.BLOCKADE)).thenReturn(false);
+
+      assertThrows(
+          OrderException.class, () -> d_executeOrderService.executeBlockade(l_player, l_country));
     }
   }
 }
