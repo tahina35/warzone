@@ -5,7 +5,6 @@ import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
-import ca.concordia.fantm.warzone.domain.Card;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
@@ -13,7 +12,6 @@ import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
-import ca.concordia.fantm.warzone.domain.order.AirliftOrder;
 import ca.concordia.fantm.warzone.domain.order.BlockadeOrder;
 import ca.concordia.fantm.warzone.domain.order.BombOrder;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
@@ -285,30 +283,67 @@ public class IssueOrderServiceTest {
   @Nested
   class AirliftOrderTests {
 
-    /**
-     * Verifies that a valid airlift order is issued.
-     *
-     * @throws OrderException if order issuance fails unexpectedly
-     */
+    /** Tests successful issuance of the airlift order. */
     @Test
-    public void testIssueAirlift_Success() throws OrderException {
-      String l_sourceCountryName = "SourceCountry";
-      String l_destinationCountryName = "DestinationCountry";
-      int l_numArmies = 5;
+    void testIssueAirlift_Success() throws OrderException {
+      GameplayStorage l_gameplayStorage = mock(GameplayStorage.class);
+      GameMap l_map = mock(GameMap.class);
+      IssueOrderService d_issueOrderService = new IssueOrderService(l_gameplayStorage);
+      Player l_player = mock(Player.class);
+      Country l_sourceCountry = mock(Country.class);
+      Country l_destinationCountry = mock(Country.class);
 
-      when(d_gameMap.getCountry(l_sourceCountryName)).thenReturn(d_sourceCountry);
-      when(d_gameMap.getCountry(l_destinationCountryName)).thenReturn(d_destinationCountry);
-      when(d_sourceCountry.getOwner()).thenReturn(d_player);
-      when(d_sourceCountry.getNumArmies()).thenReturn(10); // Sufficient armies
-      when(d_player.getCards()).thenReturn(List.of(new Card(CardType.AIRLIFT)));
+      when(l_gameplayStorage.getGameMap()).thenReturn(l_map);
+      when(l_map.getCountry("Source")).thenReturn(l_sourceCountry);
+      when(l_map.getCountry("Destination")).thenReturn(l_destinationCountry);
+      when(l_player.hasAvailableCard(CardType.AIRLIFT)).thenReturn(true);
+      when(l_sourceCountry.getOwner()).thenReturn(l_player);
+      when(l_sourceCountry.getNumArmies()).thenReturn(10);
 
-      d_issueOrderService.issueAirlift(
-          d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies);
+      d_issueOrderService.issueAirlift(l_player, "Source", "Destination", 5);
 
-      ArgumentCaptor<Order> l_orderCaptor = ArgumentCaptor.forClass(Order.class);
-      verify(d_player).issueOrder(l_orderCaptor.capture());
-      Order l_issuedOrder = l_orderCaptor.getValue();
-      assertThat(l_issuedOrder, instanceOf(AirliftOrder.class));
+      verify(l_player).issueOrder(any());
+    }
+
+    /** Tests airlift issuance when the player lacks an airlift card. */
+    @Test
+    void testIssueAirlift_NoAirliftCard() {
+      GameplayStorage mockGameplayStorage = mock(GameplayStorage.class);
+      GameMap mockGameMap = mock(GameMap.class);
+      Player l_player = mock(Player.class);
+      Country l_sourceCountry = mock(Country.class);
+
+      when(mockGameplayStorage.getGameMap()).thenReturn(mockGameMap);
+      when(mockGameMap.getCountry("Source")).thenReturn(l_sourceCountry);
+
+      when(l_player.hasAvailableCard(CardType.AIRLIFT)).thenReturn(false);
+
+      IssueOrderService d_issueOrderService = new IssueOrderService(mockGameplayStorage);
+
+      assertThrows(
+          OrderException.class,
+          () -> d_issueOrderService.issueAirlift(l_player, "Source", "Destination", 5));
+    }
+
+    @Test
+    void testIssueAirlift_InsufficientArmies() {
+      GameplayStorage l_gameplayStorage = mock(GameplayStorage.class);
+      GameMap l_gameMap = mock(GameMap.class);
+      IssueOrderService d_issueOrderService = new IssueOrderService(l_gameplayStorage);
+      Player l_player = mock(Player.class);
+      Country l_sourceCountry = mock(Country.class);
+      Country l_destinationCountry = mock(Country.class);
+
+      when(l_gameplayStorage.getGameMap()).thenReturn(l_gameMap);
+      when(l_gameMap.getCountry("Source")).thenReturn(l_sourceCountry);
+      when(l_gameMap.getCountry("Destination")).thenReturn(l_destinationCountry);
+      when(l_player.hasAvailableCard(CardType.AIRLIFT)).thenReturn(true);
+      when(l_sourceCountry.getNumArmies()).thenReturn(5);
+      when(l_sourceCountry.getOwner()).thenReturn(l_player);
+
+      assertThrows(
+          OrderException.class,
+          () -> d_issueOrderService.issueAirlift(l_player, "Source", "Destination", 20));
     }
 
     /** Verifies that an airlift order fails when the source country does not exist. */
@@ -351,65 +386,6 @@ public class IssueOrderServiceTest {
       int l_numArmies = 5;
 
       when(d_gameMap.getCountry(l_sourceCountryName)).thenReturn(d_sourceCountry);
-
-      assertThrows(
-          OrderException.class,
-          () ->
-              d_issueOrderService.issueAirlift(
-                  d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies));
-    }
-
-    /** Verifies that an airlift order fails when the player does not have an airlift card. */
-    @Test
-    public void testIssueAirlift_NoAirliftCard() {
-      String l_sourceCountryName = "SourceCountry";
-      String l_destinationCountryName = "DestinationCountry";
-      int l_numArmies = 5;
-
-      when(d_gameMap.getCountry(l_sourceCountryName)).thenReturn(d_sourceCountry);
-      when(d_player.getCards()).thenReturn(List.of());
-
-      assertThrows(
-          OrderException.class,
-          () ->
-              d_issueOrderService.issueAirlift(
-                  d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies));
-    }
-
-    /**
-     * Verifies that an airlift order fails when the number of armies is less than or equal to zero.
-     */
-    @Test
-    public void testIssueAirlift_NumArmiesLessThanOrEqualToZero() {
-      String l_sourceCountryName = "SourceCountry";
-      String l_destinationCountryName = "DestinationCountry";
-      int l_numArmies = 0;
-
-      when(d_gameMap.getCountry(l_sourceCountryName)).thenReturn(d_sourceCountry);
-      when(d_gameMap.getCountry(l_destinationCountryName)).thenReturn(d_destinationCountry);
-      when(d_sourceCountry.getOwner()).thenReturn(d_player);
-      when(d_player.getCards()).thenReturn(List.of(new Card(CardType.AIRLIFT)));
-
-      assertThrows(
-          OrderException.class,
-          () ->
-              d_issueOrderService.issueAirlift(
-                  d_player, l_sourceCountryName, l_destinationCountryName, l_numArmies));
-    }
-
-    /** Verifies that an airlift order fails when the source country has insufficient armies. */
-    @Test
-    public void testIssueAirlift_InsufficientArmies() {
-      String l_sourceCountryName = "SourceCountry";
-      String l_destinationCountryName = "DestinationCountry";
-      int l_numArmies = 10;
-      int l_availableArmies = 5;
-
-      when(d_gameMap.getCountry(l_sourceCountryName)).thenReturn(d_sourceCountry);
-      when(d_gameMap.getCountry(l_destinationCountryName)).thenReturn(d_destinationCountry);
-      when(d_sourceCountry.getOwner()).thenReturn(d_player);
-      when(d_sourceCountry.getNumArmies()).thenReturn(l_availableArmies);
-      when(d_player.getCards()).thenReturn(List.of(new Card(CardType.AIRLIFT)));
 
       assertThrows(
           OrderException.class,

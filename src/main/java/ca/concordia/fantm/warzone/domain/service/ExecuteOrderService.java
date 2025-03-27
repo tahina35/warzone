@@ -9,29 +9,29 @@ import java.util.List;
 import java.util.Random;
 import java.util.Set;
 
-/** Executes game orders such as deploy and advance. */
+/**
+ * Service responsible for executing various game orders, such as deploying and advancing armies.
+ */
 public class ExecuteOrderService {
 
-  /** Random generator for attack outcomes. */
   private final Random d_attackRandom;
-
-  /** Random generator for defense outcomes. */
   private final Random d_defendRandom;
-
-  /** Round service instance */
   private final RoundService d_roundService;
 
-  /** Creates an instance using default random generators. */
+  /**
+   * Default constructor initializing the service with new random generators and the singleton
+   * RoundService instance.
+   */
   public ExecuteOrderService() {
     this(new Random(), new Random(), RoundService.getInstance());
   }
 
   /**
-   * Creates an instance with specified random generators.
+   * Constructs the service with specified random generators and round service instance.
    *
-   * @param p_attackRandom random generator for attack outcomes
-   * @param p_defendRandom random generator for defense outcomes
-   * @param p_roundService the round service
+   * @param p_attackRandom Random generator for attack calculations.
+   * @param p_defendRandom Random generator for defense calculations.
+   * @param p_roundService Instance of the round service.
    */
   public ExecuteOrderService(
       Random p_attackRandom, Random p_defendRandom, RoundService p_roundService) {
@@ -77,15 +77,14 @@ public class ExecuteOrderService {
   }
 
   /**
-   * Executes an advance order from a source to a destination country.
+   * Executes an advance order, transferring armies between two countries.
    *
-   * @param p_player the player issuing the order
-   * @param p_sourceCountry the country from which armies advance
-   * @param p_destinationCountry the target country for the advance
-   * @param p_numArmies number of armies to advance
-   * @return a list of outcome messages
-   * @throws OrderException if the player does not own the source country or if armies are
-   *     insufficient
+   * @param p_player The player executing the order.
+   * @param p_sourceCountry The country from which armies are moved.
+   * @param p_destinationCountry The country to which armies are moved.
+   * @param p_numArmies The number of armies to move.
+   * @return A list of outcomes from the order execution.
+   * @throws OrderException If the order is invalid.
    */
   public List<String> executeAdvance(
       Player p_player, Country p_sourceCountry, Country p_destinationCountry, int p_numArmies)
@@ -147,9 +146,93 @@ public class ExecuteOrderService {
     if (p_destinationCountry.getOwner().equals(p_player)) {
       p_destinationCountry.modifyArmies(p_numArmies);
       return l_outcomes;
+    } else {
+      l_outcomes.addAll(executeSkirmish(p_player, p_destinationCountry, p_numArmies));
+    }
+    return l_outcomes;
+  }
+
+  /**
+   * Executes an airlift order, transferring armies between any two owned countries.
+   *
+   * @param p_player The player executing the order.
+   * @param p_sourceCountry The country from which armies are airlifted.
+   * @param p_destinationCountry The country to which armies are airlifted.
+   * @param p_numArmies The number of armies to airlift.
+   * @return A list of outcomes from the order execution.
+   * @throws OrderException If the order is invalid.
+   */
+  public List<String> executeAirlift(
+      Player p_player, Country p_sourceCountry, Country p_destinationCountry, int p_numArmies)
+      throws OrderException {
+
+    String l_armyWord = (p_numArmies == 1) ? "army" : "armies";
+
+    if (!p_player.hasAvailableCard(CardType.AIRLIFT)) {
+      throw new OrderException(
+          String.format(
+              "Airlift order failed: Player '%s' is missing the required airlift card.",
+              p_player.getName()));
     }
 
-    int l_attackingArmies = p_numArmies;
+    if (p_numArmies <= 0) {
+      throw new OrderException(
+          String.format(
+              "Airlift order failed: Number of armies must be greater than zero. (Attempted: %d)",
+              p_numArmies));
+    }
+
+    if (p_sourceCountry.getNumArmies() < p_numArmies) {
+      throw new OrderException(
+          String.format(
+              "Airlift order failed: Source country '%s' does not have enough armies. (Available: %d, Required: %d)",
+              p_sourceCountry.getName(), p_sourceCountry.getNumArmies(), p_numArmies));
+    }
+
+    if (!p_sourceCountry.getOwner().equals(p_player)) {
+      throw new OrderException(
+          String.format(
+              "Airlift order failed: Player '%s' does not own the source country '%s'.",
+              p_player.getName(), p_sourceCountry.getName()));
+    }
+    if (d_roundService.existsCeasefire(p_player, p_destinationCountry.getOwner())) {
+      throw new OrderException(
+          String.format(
+              "%s failed to airlift %d %s from [%s] to [%s]: A ceasefire is in effect between %s and %s.",
+              p_player.getName(),
+              p_numArmies,
+              l_armyWord,
+              p_sourceCountry.getName(),
+              p_destinationCountry.getName(),
+              p_player.getName(),
+              p_destinationCountry.getOwner().getName()));
+    }
+
+    p_sourceCountry.modifyArmies(-p_numArmies);
+    List<String> l_outcomes = new ArrayList<>();
+
+    if (p_destinationCountry.getOwner().equals(p_player)) {
+      p_destinationCountry.modifyArmies(p_numArmies);
+    } else {
+      l_outcomes.addAll(executeSkirmish(p_player, p_destinationCountry, p_numArmies));
+    }
+
+    p_player.removeCard(CardType.AIRLIFT);
+    return l_outcomes;
+  }
+
+  /**
+   * Executes a skirmish between attacking and defending armies.
+   *
+   * @param p_player The attacking player.
+   * @param p_destinationCountry The country being attacked.
+   * @param p_attackingArmies The number of attacking armies.
+   * @return A list of battle outcomes.
+   */
+  private List<String> executeSkirmish(
+      Player p_player, Country p_destinationCountry, int p_attackingArmies) {
+    List<String> l_outcomes = new ArrayList<>();
+    int l_attackingArmies = p_attackingArmies;
     int l_defendingArmies = p_destinationCountry.getNumArmies();
 
     while (l_attackingArmies > 0 && l_defendingArmies > 0) {
@@ -228,70 +311,6 @@ public class ExecuteOrderService {
               p_player.getName(),
               p_destinationCountry.getOwner().getName()));
     }
-
-    return l_outcomes;
-  }
-
-  /**
-   * Executes an airlift order from a source to a destination country.
-   *
-   * @param p_player the player issuing the order
-   * @param p_sourceCountry the country from which armies are airlifted
-   * @param p_destinationCountry the target country for the airlift
-   * @param p_numArmies number of armies to airlift
-   * @return a list of outcome messages
-   * @throws OrderException if the player does not own both countries or if armies are insufficient
-   */
-  public List<String> executeAirlift(
-      Player p_player, Country p_sourceCountry, Country p_destinationCountry, int p_numArmies)
-      throws OrderException {
-
-    String l_armyWord = (p_numArmies == 1) ? "army" : "armies";
-
-    if (!p_sourceCountry.getOwner().equals(p_player)
-        || !p_destinationCountry.getOwner().equals(p_player)) {
-      throw new OrderException(
-          String.format(
-              "%s failed to airlift %d %s from [%s] to [%s]: Player must own both countries.",
-              p_player.getName(),
-              p_numArmies,
-              l_armyWord,
-              p_sourceCountry.getName(),
-              p_destinationCountry.getName()));
-    }
-
-    int l_availableArmies = p_sourceCountry.getNumArmies();
-
-    if (p_numArmies > l_availableArmies) {
-      throw new OrderException(
-          String.format(
-              "%s failed to airlift %d %s from [%s] to [%s]: Insufficient armies (requested: %d, available: %d).",
-              p_player.getName(),
-              p_numArmies,
-              l_armyWord,
-              p_sourceCountry.getName(),
-              p_destinationCountry.getName(),
-              p_numArmies,
-              l_availableArmies));
-    }
-
-    // Remove armies from the source country
-    p_sourceCountry.modifyArmies(-p_numArmies);
-
-    // Add armies to the destination country
-    p_destinationCountry.modifyArmies(p_numArmies);
-
-    p_player.removeCard(CardType.AIRLIFT);
-
-    List<String> l_outcomes = new ArrayList<>();
-    l_outcomes.add(
-        String.format(
-            "%s successfully airlifted %d %s from [%s] to [%s].",
-            p_player.getName(),
-            p_numArmies,
-            l_armyWord,
-            p_sourceCountry.getName(),
-            p_destinationCountry.getName()));
 
     return l_outcomes;
   }

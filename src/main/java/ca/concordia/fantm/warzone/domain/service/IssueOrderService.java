@@ -169,37 +169,31 @@ public class IssueOrderService {
 
     Country l_sourceCountry = l_map.getCountry(p_sourceCountryName);
 
-    // Check Airlift card usage
-    long l_airliftOrdersCount =
-        p_player.getOrders().stream().filter(order -> order instanceof AirliftOrder).count();
-    long l_airliftCardsCount =
-        p_player.getCards().stream().filter(card -> card.getType() == CardType.AIRLIFT).count();
-
-    if (l_airliftOrdersCount >= l_airliftCardsCount) {
+    if (!p_player.hasAvailableCard(CardType.AIRLIFT)) {
       throw new OrderException(
-          "Airlift failed: Player "
-              + p_player.getName()
-              + " has exceeded available Airlift cards.");
+          String.format(
+              "Airlift failed: Player '%s' has no available airlift card.", p_player.getName()));
     }
 
     if (l_sourceCountry == null) {
       throw new OrderException(
-          "Airlift failed: Source country '" + p_sourceCountryName + "' does not exist.");
+          String.format(
+              "Airlift failed: Source country '%s' does not exist.", p_sourceCountryName));
     }
 
     if (!l_sourceCountry.getOwner().equals(p_player)) {
       throw new OrderException(
-          "Airlift failed: Source country '"
-              + p_sourceCountryName
-              + "' is not owned by "
-              + p_player.getName()
-              + ".");
+          String.format(
+              "Airlift failed: Source country '%s' is not owned by player '%s'.",
+              p_sourceCountryName, p_player.getName()));
     }
 
     Country l_destinationCountry = l_map.getCountry(p_destinationCountryName);
     if (l_destinationCountry == null) {
       throw new OrderException(
-          "Airlift failed: Destination country '" + p_destinationCountryName + "' does not exist.");
+          String.format(
+              "Airlift failed: Destination country '%s' does not exist.",
+              p_destinationCountryName));
     }
 
     if (p_numArmies <= 0) {
@@ -209,11 +203,9 @@ public class IssueOrderService {
     int l_availableArmies = l_sourceCountry.getNumArmies();
     if (p_numArmies > l_availableArmies) {
       throw new OrderException(
-          "Airlift failed: Insufficient armies. Requested: "
-              + p_numArmies
-              + ", available: "
-              + l_availableArmies
-              + ".");
+          String.format(
+              "Airlift failed: Insufficient armies. Requested: %d, Available: %d.",
+              p_numArmies, l_availableArmies));
     }
 
     p_player.issueOrder(

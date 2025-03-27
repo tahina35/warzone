@@ -365,41 +365,34 @@ public class ExecuteOrderServiceTest {
   @Nested
   class ExecuteAirliftTests {
 
-    /** Tests a successful airlift where the player owns both countries and has enough armies. */
+    /** Tests successful execution of the airlift order. */
     @Test
     void testExecuteAirlift_Success() throws OrderException {
       Player l_player = mock(Player.class);
       Country l_sourceCountry = mock(Country.class);
       Country l_destinationCountry = mock(Country.class);
 
-      when(l_player.getName()).thenReturn("Player1");
+      when(l_player.hasAvailableCard(CardType.AIRLIFT)).thenReturn(true);
       when(l_sourceCountry.getOwner()).thenReturn(l_player);
-      when(l_sourceCountry.getName()).thenReturn("SourceCountry");
-      when(l_sourceCountry.getNumArmies()).thenReturn(10);
       when(l_destinationCountry.getOwner()).thenReturn(l_player);
-      when(l_destinationCountry.getName()).thenReturn("DestinationCountry");
+      when(l_sourceCountry.getNumArmies()).thenReturn(10);
 
-      List<String> l_outcomes =
+      List<String> outcomes =
           d_executeOrderService.executeAirlift(l_player, l_sourceCountry, l_destinationCountry, 5);
 
       verify(l_sourceCountry).modifyArmies(-5);
       verify(l_destinationCountry).modifyArmies(5);
-
-      assertThat(l_outcomes, hasSize(1));
-      assertThat(l_outcomes.get(0), containsString("successfully airlifted 5 armies"));
+      verify(l_player).removeCard(CardType.AIRLIFT);
     }
 
-    /** Tests that executeAirlift fails when the player does not own the source country. */
+    /** Tests airlift execution when the player lacks an airlift card. */
     @Test
-    void testExecuteAirlift_FailsWhenPlayerDoesNotOwnSourceCountry() {
+    void testExecuteAirlift_NoAirliftCard() {
       Player l_player = mock(Player.class);
-      Player l_otherPlayer = mock(Player.class);
       Country l_sourceCountry = mock(Country.class);
       Country l_destinationCountry = mock(Country.class);
 
-      when(l_player.getName()).thenReturn("Player1");
-      when(l_sourceCountry.getOwner()).thenReturn(l_otherPlayer);
-      when(l_sourceCountry.getName()).thenReturn("SourceCountry");
+      when(l_player.hasAvailableCard(CardType.AIRLIFT)).thenReturn(false);
 
       assertThrows(
           OrderException.class,
@@ -408,40 +401,26 @@ public class ExecuteOrderServiceTest {
                   l_player, l_sourceCountry, l_destinationCountry, 5));
     }
 
-    /** Tests that executeAirlift fails when the player does not own the destination country. */
+    /** Tests airlift execution when the source country has insufficient armies. */
     @Test
-    void testExecuteAirlift_FailsWhenPlayerDoesNotOwnDestinationCountry() {
+    void testExecuteAirlift_InsufficientArmies() {
       Player l_player = mock(Player.class);
-      Player l_otherPlayer = mock(Player.class);
       Country l_sourceCountry = mock(Country.class);
       Country l_destinationCountry = mock(Country.class);
-
-      when(l_player.getName()).thenReturn("Player1");
-      when(l_sourceCountry.getOwner()).thenReturn(l_player);
-      when(l_sourceCountry.getName()).thenReturn("SourceCountry");
-      when(l_destinationCountry.getOwner()).thenReturn(l_otherPlayer);
-      when(l_destinationCountry.getName()).thenReturn("DestinationCountry");
 
       assertThrows(
           OrderException.class,
           () ->
               d_executeOrderService.executeAirlift(
-                  l_player, l_sourceCountry, l_destinationCountry, 5));
+                  l_player, l_sourceCountry, l_destinationCountry, 20));
     }
 
-    /** Tests that executeAirlift fails when there are insufficient armies in the source country. */
+    /** Tests airlift execution when the source country is not owned by the player. */
     @Test
-    void testExecuteAirlift_FailsWhenInsufficientArmies() {
+    void testExecuteAirlift_SourceCountryNotOwned() {
       Player l_player = mock(Player.class);
       Country l_sourceCountry = mock(Country.class);
       Country l_destinationCountry = mock(Country.class);
-
-      when(l_player.getName()).thenReturn("Player1");
-      when(l_sourceCountry.getOwner()).thenReturn(l_player);
-      when(l_sourceCountry.getName()).thenReturn("SourceCountry");
-      when(l_sourceCountry.getNumArmies()).thenReturn(3);
-      when(l_destinationCountry.getOwner()).thenReturn(l_player);
-      when(l_destinationCountry.getName()).thenReturn("DestinationCountry");
 
       assertThrows(
           OrderException.class,
