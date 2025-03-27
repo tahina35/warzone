@@ -293,7 +293,7 @@ public class ConsoleView implements GameView {
           reinforcements =
               padRight(
                   valueColor
-                      + p_player.getTotalReinforcements()
+                      + p_player.getReinforcements()
                       + " ("
                       + p_player.getAvailableReinforcements()
                       + " Available)"

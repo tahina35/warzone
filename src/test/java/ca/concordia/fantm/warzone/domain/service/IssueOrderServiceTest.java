@@ -15,6 +15,7 @@ import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
 import ca.concordia.fantm.warzone.domain.order.AirliftOrder;
 import ca.concordia.fantm.warzone.domain.order.BlockadeOrder;
+import ca.concordia.fantm.warzone.domain.order.BombOrder;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 import ca.concordia.fantm.warzone.domain.order.DiplomacyOrder;
 import ca.concordia.fantm.warzone.domain.order.Order;
@@ -463,6 +464,59 @@ public class IssueOrderServiceTest {
     }
   }
 
+  @Nested
+  class BombOrderTests {
+    /** Test that issueBomb is sucessfully issued */
+    @Test
+    public void testIssueBomb_Succes() throws OrderException {
+      Player l_enemyPlayer = mock(Player.class);
+      Country l_adjacentCountry = mock(Country.class);
+      when(d_country.getOwner()).thenReturn(l_enemyPlayer);
+      when(d_player.hasAvailableCard(CardType.BOMB)).thenReturn(true);
+      when(d_gameMap.getCountry("TargetCountry")).thenReturn(d_country);
+      when(l_adjacentCountry.getOwner()).thenReturn(d_player);
+      when(d_country.getNeighbors()).thenReturn(Set.of(l_adjacentCountry));
+
+      d_issueOrderService.issueBomb(d_player, "TargetCountry");
+
+      ArgumentCaptor<Order> orderCaptor = ArgumentCaptor.forClass(Order.class);
+      verify(d_player).issueOrder(orderCaptor.capture());
+      Order capturedOrder = orderCaptor.getValue();
+      assertThat(capturedOrder, instanceOf(BombOrder.class));
+    }
+
+    /** Tests that issueBomb fails when the target country does not exist. */
+    @Test
+    void testIssueBomb_FailsWhenCountryDoesNotExist() {
+      when(d_gameMap.getCountry("NonExistentCountry")).thenReturn(null);
+
+      assertThrows(
+          OrderException.class,
+          () -> d_issueOrderService.issueBomb(d_player, "NonExistentCountry"));
+    }
+
+    /** Tests that issueBomb fails when the player tries to bomb themselves. */
+    @Test
+    void testIssueBomb_FailsWhenBombingSelf() {
+      when(d_country.getOwner()).thenReturn(d_player);
+      when(d_gameMap.getCountry("SelfCountry")).thenReturn(d_country);
+
+      assertThrows(
+          OrderException.class, () -> d_issueOrderService.issueBomb(d_player, "SelfCountry"));
+    }
+
+    /** Tests that issueBomb fails when the player does not have a bomb card. */
+    @Test
+    void testIssueBomb_FailsWhenNoBombCard() {
+      Player l_enemyPlayer = mock(Player.class);
+      when(d_country.getOwner()).thenReturn(l_enemyPlayer);
+      when(d_gameMap.getCountry("TargetCountry")).thenReturn(d_country);
+
+      assertThrows(
+          OrderException.class, () -> d_issueOrderService.issueBomb(d_player, "TargetCountry"));
+    }
+  }
+
   /** Tests for blockade order issuance */
   @Nested
   class BlockadeOrderTests {
@@ -482,6 +536,7 @@ public class IssueOrderServiceTest {
       ArgumentCaptor<Order> orderCaptor = ArgumentCaptor.forClass(Order.class);
       verify(d_player).issueOrder(orderCaptor.capture());
       Order capturedOrder = orderCaptor.getValue();
+
       assertThat(capturedOrder, instanceOf(BlockadeOrder.class));
     }
 

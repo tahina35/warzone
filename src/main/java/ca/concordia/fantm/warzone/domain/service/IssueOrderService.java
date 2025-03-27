@@ -9,8 +9,10 @@ import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.order.AdvanceOrder;
 import ca.concordia.fantm.warzone.domain.order.AirliftOrder;
 import ca.concordia.fantm.warzone.domain.order.BlockadeOrder;
+import ca.concordia.fantm.warzone.domain.order.BombOrder;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 import ca.concordia.fantm.warzone.domain.order.DiplomacyOrder;
+import java.util.Set;
 
 /**
  * Service class for processing game orders.
@@ -245,6 +247,42 @@ public class IssueOrderService {
     }
 
     p_player.issueOrder(new DiplomacyOrder(p_player, l_targetPlayer));
+  }
+
+  /**
+   * Issue a Bomb order
+   *
+   * @param p_player the player issuing the order
+   * @param p_targetCountryName the target country for bombing
+   * @throws OrderException if the order cannot be issue
+   */
+  public void issueBomb(Player p_player, String p_targetCountryName) throws OrderException {
+    GameMap l_gameMap = d_gameplayStorage.getGameMap();
+    Country l_targetCountry = l_gameMap.getCountry(p_targetCountryName);
+    if (l_targetCountry == null) {
+      throw new OrderException("Bomb failed: Country: " + p_targetCountryName + " does not exist.");
+    }
+    Player l_targetPlayer = l_targetCountry.getOwner();
+    Set<Country> l_neighbors = l_targetCountry.getNeighbors();
+    Boolean l_adjacent = false;
+    for (Country l_neighbor : l_neighbors) {
+      if (l_neighbor.getOwner() == p_player) {
+        l_adjacent = true;
+        break;
+      }
+    }
+    if (!l_adjacent) {
+      throw new OrderException(
+          "Bomb failed! " + p_player.getName() + " don't have an adjacent country");
+    }
+    if (p_player == l_targetPlayer) {
+      throw new OrderException("Bomb failed! Cannot bomb himself!");
+    }
+    if (!p_player.hasAvailableCard(CardType.BOMB)) {
+      throw new OrderException("Bomb failed: No available bomb card");
+    }
+
+    p_player.issueOrder(new BombOrder(p_player, l_targetCountry));
   }
 
   /**
