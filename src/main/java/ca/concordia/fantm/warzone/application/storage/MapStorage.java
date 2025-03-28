@@ -1,5 +1,7 @@
 package ca.concordia.fantm.warzone.application.storage;
 
+import ca.concordia.fantm.warzone.application.exceptions.MapStorageException;
+import ca.concordia.fantm.warzone.application.exceptions.NoSuchMapException;
 import ca.concordia.fantm.warzone.domain.GameMap;
 
 /** Interface for loading and saving game maps. */

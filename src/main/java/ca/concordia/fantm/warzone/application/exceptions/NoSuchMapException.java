@@ -1,4 +1,4 @@
-package ca.concordia.fantm.warzone.application.storage;
+package ca.concordia.fantm.warzone.application.exceptions;
 
 /** Exception thrown when a requested map cannot be found. */
 public class NoSuchMapException extends MapStorageException {

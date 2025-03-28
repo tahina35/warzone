@@ -9,9 +9,9 @@ import static org.mockito.Mockito.verify;
 
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
+import ca.concordia.fantm.warzone.application.exceptions.MapStorageException;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
-import ca.concordia.fantm.warzone.application.storage.MapStorageException;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import java.util.Collections;
 import java.util.List;
