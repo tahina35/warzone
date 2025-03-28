@@ -1,0 +1,32 @@
+@startuml
+title Observer Design Pattern in Warzone Application
+
+interface LogObserver {
+    + update(p_message: String)
+}
+
+class FileLogger {
+    + FileLogger()
+    + FileLogger(p_gameContext: GameContext)
+    + update(p_entry: String)
+    - d_gameContext: GameContext
+    - d_filePath: String
+}
+
+class LogEntryBuffer {
+    + static getInstance(): LogEntryBuffer
+    + addObserver(observer: LogObserver)
+    + removeObserver(observer: LogObserver)
+    + log(p_message: String)
+    + log(p_message: String, p_currentPhase: String)
+    + flush()
+    - notifyObservers(message: String)
+    - d_bufferCapacity: int
+    - d_buffer: List<String>
+    - observers: List<LogObserver>
+}
+
+FileLogger ..|> LogObserver
+LogEntryBuffer "1" o-- "*" LogObserver : observers
+
+@enduml
