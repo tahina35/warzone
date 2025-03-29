@@ -6,6 +6,7 @@ import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 
@@ -143,7 +144,7 @@ public class ExecuteOrderService {
             p_sourceCountry.getName(),
             p_destinationCountry.getName()));
 
-    if (p_destinationCountry.getOwner().equals(p_player)) {
+    if (Objects.equals(p_destinationCountry.getOwner(), p_player)) {
       p_destinationCountry.modifyArmies(p_numArmies);
       return l_outcomes;
     } else {
@@ -208,10 +209,20 @@ public class ExecuteOrderService {
               p_destinationCountry.getOwner().getName()));
     }
 
-    p_sourceCountry.modifyArmies(-p_numArmies);
     List<String> l_outcomes = new ArrayList<>();
 
-    if (p_destinationCountry.getOwner().equals(p_player)) {
+    l_outcomes.add(
+        String.format(
+            "%s airlifted %d %s from [%s] to [%s].",
+            p_player.getName(),
+            p_numArmies,
+            l_armyWord,
+            p_sourceCountry.getName(),
+            p_destinationCountry.getName()));
+
+    p_sourceCountry.modifyArmies(-p_numArmies);
+
+    if (Objects.equals(p_destinationCountry.getOwner(), p_player)) {
       p_destinationCountry.modifyArmies(p_numArmies);
     } else {
       l_outcomes.addAll(executeSkirmish(p_player, p_destinationCountry, p_numArmies));
@@ -234,6 +245,11 @@ public class ExecuteOrderService {
     List<String> l_outcomes = new ArrayList<>();
     int l_attackingArmies = p_attackingArmies;
     int l_defendingArmies = p_destinationCountry.getNumArmies();
+
+    String l_defenderName =
+        p_destinationCountry.getOwner() != null
+            ? p_destinationCountry.getOwner().getName()
+            : "neutral forces";
 
     while (l_attackingArmies > 0 && l_defendingArmies > 0) {
       int l_attackerKills = 0;
@@ -262,12 +278,12 @@ public class ExecuteOrderService {
 
       l_outcomes.add(
           String.format(
-              "Skirmish at [%s]: %s's forces inflicted %d %s on %s's defenders while losing %d %s. (%d %s %s, %d %s %s.)",
+              "Skirmish at [%s]: %s's forces inflicted %d %s on %s while losing %d %s. (%d %s %s, %d %s %s.)",
               p_destinationCountry.getName(),
               p_player.getName(),
               l_attackerKills,
               casualtyWord,
-              p_destinationCountry.getOwner().getName(),
+              l_defenderName,
               l_defenderKills,
               lostArmyWord,
               l_attackingArmies,
@@ -296,9 +312,9 @@ public class ExecuteOrderService {
       String remainingArmyWord = (l_defendingArmies == 1) ? "army" : "armies";
       l_outcomes.add(
           String.format(
-              "%s's assault was repelled. %s's defenders hold [%s] with %d %s remaining.",
+              "%s's assault was repelled; %s hold [%s] with %d %s remaining.",
               p_player.getName(),
-              p_destinationCountry.getOwner().getName(),
+              l_defenderName,
               p_destinationCountry.getName(),
               l_defendingArmies,
               remainingArmyWord));
@@ -306,10 +322,8 @@ public class ExecuteOrderService {
       p_destinationCountry.setArmies(l_defendingArmies);
       l_outcomes.add(
           String.format(
-              "Mutual destruction at [%s]. Both %s's attacking forces and %s's defending forces were annihilated.",
-              p_destinationCountry.getName(),
-              p_player.getName(),
-              p_destinationCountry.getOwner().getName()));
+              "Mutual destruction at [%s]. Both %s's attacking forces and %s were annihilated.",
+              p_destinationCountry.getName(), p_player.getName(), l_defenderName));
     }
 
     return l_outcomes;
@@ -350,7 +364,7 @@ public class ExecuteOrderService {
    * @throws OrderException if the order cannot be executed
    */
   public List<String> executeBomb(Player p_player, Country p_targetCountry) throws OrderException {
-    if (p_targetCountry.getOwner().equals(p_player)) {
+    if (p_player.equals(p_targetCountry.getOwner())) {
       throw new OrderException("Can't bomb owned Country!");
     }
     Set<Country> l_neighbors = p_targetCountry.getNeighbors();

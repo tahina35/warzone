@@ -39,6 +39,12 @@ public class Player {
     d_countries = new HashSet<>();
     d_reinforcements = 0;
     d_conqueredThisRound = false;
+    if (Boolean.getBoolean("demo")) {
+      d_cards.add(new Card(CardType.DIPLOMACY));
+      d_cards.add(new Card(CardType.BLOCKADE));
+      d_cards.add(new Card(CardType.BOMB));
+      d_cards.add(new Card(CardType.AIRLIFT));
+    }
   }
 
   /**

@@ -103,6 +103,9 @@ public class GameplayService {
     for (Country l_country : l_allCountries) {
       Player l_player = l_players.get(l_playerIndex);
       l_player.addCountry(l_country);
+      if (Boolean.getBoolean("demo")) {
+        l_country.setArmies(10);
+      }
 
       l_playerIndex = (l_playerIndex + 1) % l_numPlayers;
     }

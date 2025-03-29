@@ -53,11 +53,10 @@ public class RoundService {
    * @param p_player1 the first player
    * @param p_player2 the second player
    * @return {@code true} if a ceasefire exists between the players, {@code false} otherwise
-   * @throws IllegalArgumentException if either player is null
    */
   public boolean existsCeasefire(Player p_player1, Player p_player2) {
     if (p_player1 == null || p_player2 == null) {
-      throw new IllegalArgumentException("Players cannot be null.");
+      return false;
     }
     return d_ceasefires.contains(new Ceasefire(p_player1, p_player2));
   }

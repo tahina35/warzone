@@ -77,13 +77,11 @@ public class RoundServiceTest {
         IllegalArgumentException.class, () -> d_roundService.registerCeasefire(p_player, null));
   }
 
-  /** Verifies that existsCeasefire with a null player throws an exception. */
+  /** Verifies that existsCeasefire with a null player returns false. */
   @Test
   public void testExistsCeasefireWithNullPlayer() {
     Player p_player = mock(Player.class);
-    assertThrows(
-        IllegalArgumentException.class, () -> d_roundService.existsCeasefire(null, p_player));
-    assertThrows(
-        IllegalArgumentException.class, () -> d_roundService.existsCeasefire(p_player, null));
+    assertThat(d_roundService.existsCeasefire(null, p_player), is(false));
+    assertThat(d_roundService.existsCeasefire(p_player, null), is(false));
   }
 }
