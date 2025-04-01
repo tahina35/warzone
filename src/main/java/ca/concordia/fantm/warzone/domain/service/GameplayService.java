@@ -5,6 +5,7 @@ import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
+import ca.concordia.fantm.warzone.domain.playerbehavior.PlayerBehaviorFactory;
 import java.util.*;
 
 /**
@@ -16,22 +17,49 @@ public class GameplayService {
   /** The abstraction for managing player storage in a gameplay session */
   private final GameplayStorage d_gameplayStorage;
 
+  /** Factory for player behaviors */
+  private final PlayerBehaviorFactory d_behaviorFactory;
+
   /**
-   * Constructs a new GameplayService with the provided gameplay storage.
+   * Constructs a GameplayService with the provided gameplay storage. A default
+   * PlayerBehaviorFactory is instantiated using the same gameplay storage.
    *
-   * @param p_gameplayStorage the storage mechanism for managing players.
+   * @param p_gameplayStorage the gameplay storage instance for persistence operations
    */
   public GameplayService(GameplayStorage p_gameplayStorage) {
+    this(p_gameplayStorage, new PlayerBehaviorFactory(p_gameplayStorage));
+  }
+
+  /**
+   * Constructs a GameplayService with the provided gameplay storage and player behavior factory.
+   *
+   * @param p_gameplayStorage the gameplay storage instance for persistence operations
+   * @param p_behaviorFactory the factory used to create player behavior instances
+   */
+  public GameplayService(
+      GameplayStorage p_gameplayStorage, PlayerBehaviorFactory p_behaviorFactory) {
     this.d_gameplayStorage = p_gameplayStorage;
+    this.d_behaviorFactory = p_behaviorFactory;
+  }
+
+  /**
+   * Adds a new human player to the game.
+   *
+   * @param p_playerName the player name to be added.
+   * @throws GameplayException if the player is already added.
+   */
+  public void addPlayer(String p_playerName) throws GameplayException {
+    addPlayer(p_playerName, null);
   }
 
   /**
    * Adds a new player to the game.
    *
    * @param p_playerName the player name to be added.
+   * @param p_behavior the player's behavior, null if human player
    * @throws GameplayException if the player is already added.
    */
-  public void addPlayer(String p_playerName) throws GameplayException {
+  public void addPlayer(String p_playerName, String p_behavior) throws GameplayException {
     if (d_gameplayStorage.containsPlayer(p_playerName))
       throw new GameplayException("Player '" + p_playerName + "' has already been created.");
 
@@ -44,7 +72,16 @@ public class GameplayService {
       throw new GameplayException(
           "You cannot create more players than there are countries on the active map.");
 
-    d_gameplayStorage.addPlayer(new Player(p_playerName));
+    if (p_behavior == null) {
+      d_gameplayStorage.addPlayer(new Player(p_playerName));
+      return;
+    }
+
+    try {
+      d_gameplayStorage.addPlayer(new Player(p_playerName, d_behaviorFactory.create(p_behavior)));
+    } catch (IllegalArgumentException e) {
+      throw new GameplayException(String.format("Invalid player behavior '%s'.", p_behavior));
+    }
   }
 
   /**

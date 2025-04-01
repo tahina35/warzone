@@ -4,6 +4,7 @@ import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 import ca.concordia.fantm.warzone.domain.order.Order;
 import ca.concordia.fantm.warzone.domain.order.RequiresCard;
+import ca.concordia.fantm.warzone.domain.playerbehavior.PlayerBehavior;
 import java.util.*;
 
 /** Class representing a Player. */
@@ -27,18 +28,32 @@ public class Player {
   /** The flag to show if the player has conquered any country on this turn. */
   private boolean d_conqueredThisRound;
 
+  /** A computer player's behavior, null if human player */
+  private final PlayerBehavior d_behavior;
+
   /**
-   * Creates a new player.
+   * Creates a new human player
    *
    * @param p_name the player name
    */
   public Player(String p_name) {
+    this(p_name, null);
+  }
+
+  /**
+   * Creates a new player with the specified behavior
+   *
+   * @param p_name the player name
+   * @param p_behavior the player behavior, null if human player
+   */
+  public Player(String p_name, PlayerBehavior p_behavior) {
     super();
     d_name = p_name;
     d_orders = new ArrayDeque<>();
     d_countries = new HashSet<>();
     d_reinforcements = 0;
     d_conqueredThisRound = false;
+    d_behavior = p_behavior;
     if (Boolean.getBoolean("demo")) {
       d_cards.add(new Card(CardType.DIPLOMACY));
       d_cards.add(new Card(CardType.BLOCKADE));
@@ -296,5 +311,30 @@ public class Player {
         return;
       }
     }
+  }
+
+  /**
+   * Issues an order based on the player's behavior.
+   *
+   * <p>Throws an IllegalStateException if the player is human, as human players cannot issue orders
+   * automatically.
+   *
+   * @return a list of results
+   * @throws IllegalStateException if the player is human (d_behavior is null)
+   */
+  public List<String> performIssueOrder() {
+    if (d_behavior == null) {
+      throw new IllegalStateException("Human players cannot issue orders automatically.");
+    }
+    return d_behavior.issueOrder(this);
+  }
+
+  /**
+   * Checks whether the player is human.
+   *
+   * @return true if the player is human (d_behavior is null), false otherwise
+   */
+  public boolean isHuman() {
+    return d_behavior == null;
   }
 }
