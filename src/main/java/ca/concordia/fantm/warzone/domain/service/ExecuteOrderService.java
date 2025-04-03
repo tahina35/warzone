@@ -1,5 +1,6 @@
 package ca.concordia.fantm.warzone.domain.service;
 
+import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.enums.CardType;
@@ -24,7 +25,7 @@ public class ExecuteOrderService {
    * RoundService instance.
    */
   public ExecuteOrderService() {
-    this(new Random(), new Random(), RoundService.getInstance());
+    this(new Random(), new Random(), ServiceFactory.getRoundService());
   }
 
   /**

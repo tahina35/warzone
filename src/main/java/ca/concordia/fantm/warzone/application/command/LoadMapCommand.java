@@ -137,10 +137,12 @@ public class LoadMapCommand extends AbstractCommand {
   @Override
   public GameState execute(GameState p_currentState) {
     String l_fileName = d_parameters.get(0);
+    // TODO: Refactor: Move domain logic implemented below into a GameplayService::loadMap method
     try {
       GameMap l_map = d_mapStorage.load(l_fileName);
       d_validateMapService.validate(l_map);
 
+      d_gameplayContext.reset();
       d_gameplayContext.setMap(l_map);
       d_gameContext.addMessage(
           "Successfully loaded map file '" + l_fileName + "'. Starting the game!");

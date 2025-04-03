@@ -3,7 +3,9 @@ package ca.concordia.fantm.warzone.application.state;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
+import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.application.logger.LogEntryBuffer;
+import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.service.RoundService;
 import java.util.Collection;
 import java.util.List;
@@ -27,7 +29,7 @@ public class EndOfRoundState extends GameState {
 
   /** Constructs an EndOfRoundState using default singleton instances. */
   public EndOfRoundState() {
-    this(GameContext.getInstance(), RoundService.getInstance(), LogEntryBuffer.getInstance());
+    this(GameContext.getInstance(), ServiceFactory.getRoundService(), LogEntryBuffer.getInstance());
   }
 
   /**
@@ -75,7 +77,19 @@ public class EndOfRoundState extends GameState {
       d_logger.log(l_result, getPhase());
     }
 
-    return new PromptToContinueState(this, new AssignReinforcementsState());
+    if (!d_roundService.isGameOver()) {
+      return new PromptToContinueState(this, new AssignReinforcementsState());
+    }
+
+    Player l_winner = d_roundService.getGameWinner();
+    if (l_winner != null) {
+      d_gameContext.addMessage(String.format("%s has won the game!", l_winner.getName()));
+      d_logger.log(String.format("%s has won the game!", l_winner.getName()));
+    } else {
+      d_gameContext.addMessage("All players have been defeated. The game ends in a draw!");
+      d_logger.log("All players have been defeated. The game ends in a draw!");
+    }
+    return new PromptToContinueState(this, new MapEditorState());
   }
 
   /**

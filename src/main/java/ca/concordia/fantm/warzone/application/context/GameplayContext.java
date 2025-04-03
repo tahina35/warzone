@@ -102,4 +102,10 @@ public class GameplayContext implements GameplayStorage {
   public GameMap getGameMap() {
     return d_map;
   }
+
+  /** Resets the game map and players */
+  public void reset() {
+    this.d_map = new GameMap();
+    this.d_players.clear();
+  }
 }
