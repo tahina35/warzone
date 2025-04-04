@@ -3,7 +3,7 @@ package ca.concordia.fantm.warzone.application.factory;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.domain.service.CardsService;
-import ca.concordia.fantm.warzone.domain.service.DominationMapSerializer;
+import ca.concordia.fantm.warzone.domain.service.mapSerializer.DominationMapSerializer;
 import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;

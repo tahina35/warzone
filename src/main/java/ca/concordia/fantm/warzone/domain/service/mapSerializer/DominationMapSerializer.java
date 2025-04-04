@@ -1,4 +1,4 @@
-package ca.concordia.fantm.warzone.domain.service;
+package ca.concordia.fantm.warzone.domain.service.mapSerializer;
 
 import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
@@ -280,13 +280,7 @@ public class DominationMapSerializer implements MapSerializer {
           throw constructMapSerializationException(
               p_currentLineIndex, "Country with ID '" + l_neighborID + "' does not exist");
         }
-        try {
-          l_country.addNeighbor(l_neighbor);
-        } catch (IllegalArgumentException p_illegalArgumentException) {
-          throw constructMapSerializationException(
-              p_currentLineIndex,
-              "Illegal value '" + l_neighborID + "'. " + p_illegalArgumentException.getMessage());
-        }
+        l_country.addNeighbor(l_neighbor);
       }
     } else {
       throw constructMapSerializationException(
@@ -326,7 +320,7 @@ public class DominationMapSerializer implements MapSerializer {
    * @param p_currentLineIndex current line index where the scanner is reading.
    * @param p_line string representing the current line.
    * @param p_values array of strings representing a file values.
-   * @throws MapSerializationException if the string format is not valid for a file entry.
+   * @throws MapSerializationException if the string format is not valid for a metadata entry.
    */
   private void parseMetadata(int p_currentLineIndex, String p_line, String[] p_values)
       throws MapSerializationException, NumberFormatException {

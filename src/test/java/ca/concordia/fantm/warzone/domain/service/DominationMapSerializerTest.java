@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.exceptions.MapSerializationException;
+import ca.concordia.fantm.warzone.domain.service.mapSerializer.DominationMapSerializer;
+import ca.concordia.fantm.warzone.domain.service.mapSerializer.MapSerializer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
