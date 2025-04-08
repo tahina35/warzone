@@ -31,6 +31,7 @@ public class AggressivePlayerBehavior implements PlayerBehavior {
    * Constructs an AggressivePlayerBehavior with the specified issue order service
    *
    * @param p_issueOrderService the service used to issue orders
+   * @param p_gameplayStorage the gameplay storage instance
    */
   public AggressivePlayerBehavior(
       IssueOrderService p_issueOrderService, GameplayStorage p_gameplayStorage) {
