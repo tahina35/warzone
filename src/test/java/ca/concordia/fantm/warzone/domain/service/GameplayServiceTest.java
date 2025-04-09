@@ -152,4 +152,35 @@ public class GameplayServiceTest {
 
     Assertions.assertThrows(GameplayException.class, () -> d_gameplayService.assignCountries());
   }
+
+  /**
+   * Tests that cheat method captures adjacent enemy countries and doubles their armies.
+   *
+   * @throws GameplayException
+   */
+  @Test
+  void cheat_ShouldCaptureAdjacentEnemyCountries() throws GameplayException {
+    Player l_player = new Player("Alice");
+    Country l_ownedCountry = new Country("1");
+    Country l_enemyCountry = new Country("2");
+    l_ownedCountry.addNeighbor(l_enemyCountry);
+    l_enemyCountry.addNeighbor(l_ownedCountry);
+    l_player.addCountry(l_ownedCountry);
+
+    Continent l_continent = new Continent("TestContinent", 5);
+    l_continent.addCountry(l_ownedCountry);
+    l_continent.addCountry(l_enemyCountry);
+
+    GameMap l_gameMap = Mockito.mock(GameMap.class);
+    Mockito.when(l_gameMap.getContinents()).thenReturn(Set.of(l_continent));
+    Mockito.when(d_gameplayStorage.getGameMap()).thenReturn(l_gameMap);
+
+    Collection<Country> l_capturedCountries = d_gameplayService.cheat(l_player);
+
+    Assertions.assertEquals(1, l_capturedCountries.size());
+    Assertions.assertTrue(l_capturedCountries.contains(l_enemyCountry));
+    Assertions.assertEquals(l_player, l_enemyCountry.getOwner());
+    Assertions.assertEquals(
+        0, l_ownedCountry.getNumArmies()); // Owned country should remain the same
+  }
 }

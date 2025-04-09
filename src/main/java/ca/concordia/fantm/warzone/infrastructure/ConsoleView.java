@@ -280,7 +280,8 @@ public class ConsoleView implements GameView {
       List<String> l_orders = p_player.getOrders().stream().map(Order::getSummary).toList();
       List<String> l_cards = p_player.getCards().stream().map(Card::toString).toList();
       List<String> l_countries = p_player.getCountries().stream().map(Country::getSummary).toList();
-      int l_maxRows = Math.max(Math.max(l_orders.size(), l_countries.size()), l_cards.size());
+      int l_maxRows =
+          Math.max(1, Math.max(Math.max(l_orders.size(), l_countries.size()), l_cards.size()));
 
       for (int i = 0; i < l_maxRows; i++) {
         String l_playerName =

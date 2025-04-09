@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.domain.service;
 
 import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
+import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
@@ -148,5 +149,46 @@ public class GameplayService {
     }
 
     return Collections.unmodifiableCollection(l_players);
+  }
+
+  /**
+   * Implements a "cheat" mechanism where the specified player captures all adjacent enemy
+   * countries. For each captured country, the number of armies is doubled, and the ownership is
+   * transferred to the cheating player. This method iterates through all countries on the map,
+   * identifies those adjacent to the player's territories but not owned by them, doubles their
+   * armies, and assigns them to the player.
+   *
+   * @param p_player The player initiating the cheat.
+   * @return An unmodifiable collection of the countries captured by the player through cheating.
+   */
+  public Collection<Country> cheat(Player p_player) {
+    Set<Country> ownedCountries = p_player.getCountries();
+    List<Country> capturedCountries = new ArrayList<>();
+    GameMap gameMap = d_gameplayStorage.getGameMap();
+    Set<Continent> continents = gameMap.getContinents();
+
+    // Identify countries to capture
+    for (Continent continent : continents) {
+      for (Country country : continent.getCountries()) {
+        if (!ownedCountries.contains(country)) { // Not owned by the player
+          Set<Country> neighbors = country.getNeighbors();
+          for (Country neighbor : neighbors) {
+            if (ownedCountries.contains(neighbor)) {
+              capturedCountries.add(country);
+              break; // Found a neighbor, add and move to next country
+            }
+          }
+        }
+      }
+    }
+
+    // Update ownership and armies
+    for (Country country : capturedCountries) {
+      int currentArmies = country.getNumArmies();
+      country.modifyArmies(currentArmies); // double the armies
+      country.setOwner(p_player);
+    }
+
+    return Collections.unmodifiableList(capturedCountries);
   }
 }
