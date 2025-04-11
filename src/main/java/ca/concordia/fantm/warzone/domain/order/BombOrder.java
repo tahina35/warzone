@@ -9,7 +9,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /** Represents a order to bomb another country */
-public class BombOrder implements Order, RequiresCard, Serializable {
+public class BombOrder  extends AbstractOrder implements RequiresCard {
 
   /** player issuing the order */
   private final Player d_player;
@@ -39,6 +39,8 @@ public class BombOrder implements Order, RequiresCard, Serializable {
    */
   public BombOrder(
       Player p_player, Country p_targetCountry, ExecuteOrderService p_executeOrderService) {
+    super();
+
     if (p_player == null || p_targetCountry == null) {
       throw new IllegalArgumentException("Player or target country cannot be null");
     }

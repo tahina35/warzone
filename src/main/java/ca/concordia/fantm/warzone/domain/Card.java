@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.domain;
 
 import ca.concordia.fantm.warzone.domain.enums.CardType;
 import java.io.Serializable;
+import java.util.Objects;
 import java.util.Random;
 
 /** Represents a card in the game. */
@@ -46,5 +47,35 @@ public class Card implements Serializable {
   @Override
   public String toString() {
     return "|" + d_cardType + "|";
+  }
+
+  /**
+   * Indicate if some other card is 'equal to ' this card
+   *
+   * @return true if both have the same name, false otherwise
+   */
+  public boolean equals(Object p_other) {
+    if (p_other == this) {
+      return true;
+    }
+    if (p_other == null
+            || !(p_other instanceof Card)
+            || getType() == null
+            || ((Card) p_other).getType() == null) {
+      return false;
+    }
+    Card l_card = (Card) p_other;
+    return this.getType().equals(l_card.getType());
+  }
+
+  /**
+   * Override of hashCode, based on Continent name ie continents with the same name will return the
+   * same hashcode
+   *
+   * @return hash code of the Continent object
+   */
+  @Override
+  public int hashCode() {
+    return Objects.hash(d_cardType);
   }
 }

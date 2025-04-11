@@ -338,4 +338,15 @@ public class Player implements Serializable {
   public boolean isHuman() {
     return d_behavior == null;
   }
+
+  /**
+   * Override of hashCode, base on Player name ie players with the same name will return the same
+   * hashcode
+   *
+   * @return hash code of the Player object
+   */
+  @Override
+  public int hashCode() {
+    return Objects.hash(d_name);
+  }
 }

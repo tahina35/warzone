@@ -8,7 +8,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /** Represents an order to advance armies from one country to another. */
-public class AdvanceOrder implements Order, Serializable {
+public class AdvanceOrder extends AbstractOrder {
 
   /** Source country. */
   private final Country d_sourceCountry;
@@ -56,6 +56,8 @@ public class AdvanceOrder implements Order, Serializable {
       int p_numArmies,
       ExecuteOrderService p_executeOrderService) {
 
+    super();
+
     if (p_sourceCountry == null
         || p_destinationCountry == null
         || p_player == null
@@ -68,11 +70,13 @@ public class AdvanceOrder implements Order, Serializable {
       throw new IllegalArgumentException("Number of armies must be greater than zero.");
     }
 
+
     this.d_sourceCountry = p_sourceCountry;
     this.d_destinationCountry = p_destinationCountry;
     this.d_numArmies = p_numArmies;
     this.d_player = p_player;
     this.d_executeOrderService = p_executeOrderService;
+
   }
 
   /**
