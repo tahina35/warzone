@@ -309,6 +309,11 @@ public class IssueOrderService implements Serializable {
     p_player.issueOrder(new BlockadeOrder(p_player, l_targetCountry));
   }
 
+  /**
+   * Gets the country from the map
+   *
+   * @param p_targetCountryName the target country's name
+   */
   private Country getCountryFromMap(String p_targetCountryName) {
     return d_gameplayStorage.getGameMap().getCountry(p_targetCountryName);
   }
