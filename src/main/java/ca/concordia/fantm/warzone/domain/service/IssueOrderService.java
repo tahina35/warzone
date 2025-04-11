@@ -150,6 +150,9 @@ public class IssueOrderService implements Serializable {
   private static boolean areNeighbors(Country l_sourceCountry, Country l_destinationCountry) {
     // return l_sourceCountry.getNeighbors().contains(l_destinationCountry);
     for (Country neighbor : l_sourceCountry.getNeighbors()) {
+      if(neighbor == null || neighbor.getName() == null)
+        continue;
+
       if (neighbor.getName().equals(l_destinationCountry.getName())) return true;
     }
     return false;

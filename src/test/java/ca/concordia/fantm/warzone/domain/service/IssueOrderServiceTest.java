@@ -149,8 +149,11 @@ public class IssueOrderServiceTest {
       String l_destinationCountryName = "DestinationCountry";
       int l_numArmies = 3;
 
+      when(d_destinationCountry.getName()).thenReturn(l_destinationCountryName);
+
       when(d_gameMap.getCountry(l_sourceCountryName)).thenReturn(d_sourceCountry);
       when(d_gameMap.getCountry(l_destinationCountryName)).thenReturn(d_destinationCountry);
+
       when(d_sourceCountry.getOwner()).thenReturn(d_player);
       when(d_sourceCountry.getNumArmies()).thenReturn(5);
       when(d_sourceCountry.getNeighbors()).thenReturn(Set.of(d_destinationCountry));
@@ -265,6 +268,7 @@ public class IssueOrderServiceTest {
       int l_numArmies = 10;
       int l_availableArmies = 5;
 
+      when(d_destinationCountry.getName()).thenReturn(l_destinationCountryName);
       when(d_gameMap.getCountry(l_sourceCountryName)).thenReturn(d_sourceCountry);
       when(d_sourceCountry.getOwner()).thenReturn(d_player);
       when(d_sourceCountry.getNumArmies()).thenReturn(l_availableArmies);

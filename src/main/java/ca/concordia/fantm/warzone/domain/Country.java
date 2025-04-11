@@ -141,7 +141,8 @@ public class Country implements Serializable {
     if (p_other == this) {
       return true;
     }
-    if (p_other == null || getClass() != p_other.getClass()) {
+    if (p_other == null || getClass() != p_other.getClass()
+    || ((Country) p_other).d_name == null) {
       return false;
     }
     Country l_country = (Country) p_other;
