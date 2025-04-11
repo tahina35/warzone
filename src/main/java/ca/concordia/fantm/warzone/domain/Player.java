@@ -165,8 +165,8 @@ public class Player implements Serializable {
    */
   public int getAvailableReinforcements() {
     int l_numDeployedReinforcements = 0;
-    for (Order order : d_orders) {
-      if (order instanceof DeployOrder l_deployOrder) {
+    for (Order l_order : d_orders) {
+      if (l_order instanceof DeployOrder l_deployOrder) {
         l_numDeployedReinforcements += l_deployOrder.getNumReinforcements();
       }
     }
@@ -245,11 +245,11 @@ public class Player implements Serializable {
 
     if (!d_conqueredThisRound) return null;
 
-    Card randomCard = Card.random();
-    d_cards.add(randomCard);
+    Card l_randomCard = Card.random();
+    d_cards.add(l_randomCard);
     d_conqueredThisRound = false;
 
-    return randomCard;
+    return l_randomCard;
   }
 
   /**
@@ -286,13 +286,14 @@ public class Player implements Serializable {
    *     false} otherwise
    */
   public boolean hasAvailableCard(CardType p_cardType) {
-    long d_availableCards = d_cards.stream().filter(card -> card.getType() == p_cardType).count();
+    long d_availableCards =
+        d_cards.stream().filter(l_card -> l_card.getType() == p_cardType).count();
 
     long d_reservedCards =
         d_orders.stream()
             .filter(
-                order ->
-                    order instanceof RequiresCard l_requiresCard
+                l_order ->
+                    l_order instanceof RequiresCard l_requiresCard
                         && l_requiresCard.getRequiredCardType() == p_cardType)
             .count();
 
@@ -302,12 +303,12 @@ public class Player implements Serializable {
   /**
    * Removes one card of the specified type from the available cards.
    *
-   * @param cardType the type of card to remove
+   * @param p_cardType the type of card to remove
    */
-  public void removeCard(CardType cardType) {
+  public void removeCard(CardType p_cardType) {
     for (Iterator<Card> l_iterator = d_cards.iterator(); l_iterator.hasNext(); ) {
       Card l_card = l_iterator.next();
-      if (l_card.getType() == cardType) {
+      if (l_card.getType() == p_cardType) {
         l_iterator.remove();
         return;
       }

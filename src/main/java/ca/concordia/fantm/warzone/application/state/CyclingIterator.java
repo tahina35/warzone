@@ -78,18 +78,18 @@ public class CyclingIterator<T> implements Serializable {
     if (d_activeCount == 0) {
       return null;
     }
-    int start = d_currentIndex;
+    int l_start = d_currentIndex;
     // Skip inactive elements. This loop is guaranteed to terminate because activeCount > 0.
     while (!d_active[d_currentIndex]) {
       d_currentIndex = (d_currentIndex + 1) % d_original.size();
-      if (d_currentIndex == start) {
+      if (d_currentIndex == l_start) {
         return null;
       }
     }
     d_lastReturnedIndex = d_currentIndex;
-    T element = d_original.get(d_currentIndex);
+    T l_element = d_original.get(d_currentIndex);
     d_currentIndex = (d_currentIndex + 1) % d_original.size();
-    return element;
+    return l_element;
   }
 
   /**

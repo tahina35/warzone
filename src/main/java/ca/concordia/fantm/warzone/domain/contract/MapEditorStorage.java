@@ -18,7 +18,7 @@ public interface MapEditorStorage {
   /**
    * Sets the game map.
    *
-   * @param map the map to set
+   * @param p_map the map to set
    */
-  void setMap(GameMap map);
+  void setMap(GameMap p_map);
 }

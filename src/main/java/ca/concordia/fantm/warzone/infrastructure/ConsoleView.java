@@ -211,35 +211,35 @@ public class ConsoleView implements GameView {
     int l_winnerColWidth = 20;
 
     // Build and print the table header.
-    String headerLine =
+    String l_headerLine =
         padRight(l_headerColor + "Map Name" + l_reset, l_mapNameColWidth)
             + " "
             + padRight(l_headerColor + "Game Number" + l_reset, l_gameNumberColWidth)
             + " "
             + padRight(l_headerColor + "Winner" + l_reset, l_winnerColWidth);
-    d_out.println(headerLine);
+    d_out.println(l_headerLine);
 
     // Build and print the separator line.
-    String separatorLine =
+    String l_separatorLine =
         padRight(l_headerColor + "--------------------" + l_reset, l_mapNameColWidth)
             + " "
             + padRight(l_headerColor + "---------------" + l_reset, l_gameNumberColWidth)
             + " "
             + padRight(l_headerColor + "--------------------" + l_reset, l_winnerColWidth);
-    d_out.println(separatorLine);
+    d_out.println(l_separatorLine);
 
     // Render each game result.
-    for (GameResult result : p_results) {
+    for (GameResult l_result : p_results) {
       // Use "-" to denote a draw if winner is null.
-      String winnerDisplay = (result.getWinner() == null ? "-" : result.getWinner());
+      String l_winnerDisplay = (l_result.getWinner() == null ? "-" : l_result.getWinner());
 
-      String row =
-          padRight(l_valueColor + result.getMapName() + l_reset, l_mapNameColWidth)
+      String l_row =
+          padRight(l_valueColor + l_result.getMapName() + l_reset, l_mapNameColWidth)
               + " "
-              + padRight(l_valueColor + result.getGameNumber() + l_reset, l_gameNumberColWidth)
+              + padRight(l_valueColor + l_result.getGameNumber() + l_reset, l_gameNumberColWidth)
               + " "
-              + padRight(l_valueColor + winnerDisplay + l_reset, l_winnerColWidth);
-      d_out.println(row);
+              + padRight(l_valueColor + l_winnerDisplay + l_reset, l_winnerColWidth);
+      d_out.println(l_row);
     }
     d_out.println();
   }

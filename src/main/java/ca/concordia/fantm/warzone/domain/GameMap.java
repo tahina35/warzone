@@ -67,8 +67,8 @@ public class GameMap implements Serializable {
         Set<Country> l_countriesCopy = new HashSet<>(l_continent.getCountries());
 
         // Remove all countries safely
-        for (Country country : l_countriesCopy) {
-          removeCountry(country.getName());
+        for (Country l_country : l_countriesCopy) {
+          removeCountry(l_country.getName());
         }
 
         l_iterator.remove(); // Now it's safe to remove the continent itself
@@ -103,10 +103,10 @@ public class GameMap implements Serializable {
         l_continent.removeCountry(l_countryToRemove);
 
         // Remove from neighbors using the new method
-        for (Country neighbor :
+        for (Country l_neighbor :
             new HashSet<>(
                 l_countryToRemove.getNeighbors())) { // Copy to avoid concurrent modification
-          neighbor.removeNeighbor(l_countryToRemove);
+          l_neighbor.removeNeighbor(l_countryToRemove);
         }
 
         return true; // Successfully removed
@@ -118,13 +118,13 @@ public class GameMap implements Serializable {
   /**
    * Return a country in the map, if one exists.
    *
-   * @param name name of country
+   * @param p_name name of country
    * @return country
    */
-  public Country getCountry(String name) {
+  public Country getCountry(String p_name) {
     for (Continent l_continent : d_continents) {
       for (Country l_country : l_continent.getCountries()) {
-        if (l_country.getName().equals(name)) {
+        if (l_country.getName().equals(p_name)) {
           return l_country;
         }
       }

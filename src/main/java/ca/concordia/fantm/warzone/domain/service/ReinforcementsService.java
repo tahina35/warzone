@@ -111,22 +111,22 @@ public class ReinforcementsService implements Serializable {
    */
   private String formatReinforcementMessage(
       Player p_player, int p_countriesReinforcements, Collection<Continent> p_ownedContinents) {
-    StringBuilder p_playerMessage = new StringBuilder();
+    StringBuilder l_playerMessage = new StringBuilder();
 
-    p_playerMessage.append(
+    l_playerMessage.append(
         String.format(
             "%s was awarded %d reinforcements for owning %d countries",
             p_player.getName(), p_countriesReinforcements, p_player.getCountries().size()));
 
     for (Continent l_ownedContinent : p_ownedContinents) {
       int l_continentBonus = l_ownedContinent.getReinforcementValue();
-      p_playerMessage.append(
+      l_playerMessage.append(
           String.format(
               ", and %d bonus reinforcements for owning %s",
               l_continentBonus, l_ownedContinent.getName()));
     }
 
-    p_playerMessage.append(".");
-    return p_playerMessage.toString();
+    l_playerMessage.append(".");
+    return l_playerMessage.toString();
   }
 }

@@ -166,17 +166,17 @@ public class Country implements Serializable {
    */
   @Override
   public String toString() {
-    StringBuilder neighborsNames = new StringBuilder();
+    StringBuilder l_neighborsNames = new StringBuilder();
 
-    for (Country neighbor : d_neighbors) {
-      neighborsNames.append(neighbor.getName()).append(", ");
+    for (Country l_neighbor : d_neighbors) {
+      l_neighborsNames.append(l_neighbor.getName()).append(", ");
     }
 
-    if (neighborsNames.isEmpty()) {
-      neighborsNames.setLength(neighborsNames.length() - 2); // Remove trailing comma and space
+    if (!l_neighborsNames.isEmpty()) {
+      l_neighborsNames.setLength(l_neighborsNames.length() - 2); // Remove trailing comma and space
     }
 
-    return "Country{name='" + d_name + "', neighbors=[" + neighborsNames + "]}";
+    return "Country{name='" + d_name + "', neighbors=[" + l_neighborsNames + "]}";
   }
 
   /**
