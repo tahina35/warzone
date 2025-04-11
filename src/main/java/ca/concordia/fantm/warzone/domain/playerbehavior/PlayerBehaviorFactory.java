@@ -4,12 +4,13 @@ import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
+import java.io.Serializable;
 import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.Map;
 
 /** Factory for creating {@link PlayerBehavior} instances based on a behavior identifier. */
-public class PlayerBehaviorFactory {
+public class PlayerBehaviorFactory implements Serializable {
 
   /** The abstraction for managing player storage in a gameplay session */
   private final GameplayStorage d_gameplayStorage;

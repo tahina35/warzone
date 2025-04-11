@@ -5,10 +5,11 @@ import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 import ca.concordia.fantm.warzone.domain.order.Order;
 import ca.concordia.fantm.warzone.domain.order.RequiresCard;
 import ca.concordia.fantm.warzone.domain.playerbehavior.PlayerBehavior;
+import java.io.Serializable;
 import java.util.*;
 
 /** Class representing a Player. */
-public class Player {
+public class Player implements Serializable {
 
   /** The name of the player. */
   private final String d_name;

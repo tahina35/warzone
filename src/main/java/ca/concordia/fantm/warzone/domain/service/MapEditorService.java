@@ -5,12 +5,13 @@ import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.contract.MapEditorStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.MapEditorException;
+import java.io.Serializable;
 
 /**
  * Service class for editing the game map, including adding and removing continents, countries, and
  * neighbors.
  */
-public class MapEditorService {
+public class MapEditorService implements Serializable {
 
   /** The map editor context containing the current game map. */
   private final MapEditorStorage d_mapEditorStorage;

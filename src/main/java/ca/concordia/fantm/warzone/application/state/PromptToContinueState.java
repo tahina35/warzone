@@ -10,8 +10,13 @@ import java.util.List;
 /** Represents the game state that prompts the user to press Enter to continue. */
 public class PromptToContinueState extends GameState {
 
+  /** The previous state of the game before the current action. */
   private final GameState d_prevState;
+
+  /** The next state of the game after the current action. */
   private final GameState d_nextState;
+
+  /** The tournament service instance */
   private final TournamentService d_tournamentService;
 
   /**

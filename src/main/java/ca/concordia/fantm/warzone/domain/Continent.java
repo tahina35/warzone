@@ -1,13 +1,19 @@
 package ca.concordia.fantm.warzone.domain;
 
+import java.io.Serializable;
 import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
 /** Class representing a Continent */
-public class Continent {
+public class Continent implements Serializable {
+  /** Name of the continent */
   private final String d_name;
+
+  /** Bonus point of owning the continent */
   private final int d_reinforcementBonus;
+
+  /** Set of countries of the continent */
   private final Set<Country> d_countries;
 
   /**

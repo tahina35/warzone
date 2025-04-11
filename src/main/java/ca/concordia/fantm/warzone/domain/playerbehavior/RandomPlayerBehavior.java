@@ -6,6 +6,7 @@ import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -15,11 +16,14 @@ import java.util.Random;
 import java.util.Set;
 
 /** Random behavior for Player */
-public class RandomPlayerBehavior implements PlayerBehavior {
-
+public class RandomPlayerBehavior implements PlayerBehavior, Serializable {
+  /** The {@link IssueOrderService} instance */
   private final IssueOrderService d_issueOrderService;
-  private final GameplayStorage d_gameplayStorage;
+
+  /** Number of attacks */
   private int d_numbOfAttack;
+
+  /** Number of moves */
   private int d_numbOfMove;
 
   /**
@@ -34,7 +38,6 @@ public class RandomPlayerBehavior implements PlayerBehavior {
       GameplayStorage p_gameplayStorage,
       GameplayService p_gameplayService) {
     this.d_issueOrderService = p_issueOrderService;
-    this.d_gameplayStorage = p_gameplayStorage;
     d_numbOfAttack = 0;
     d_numbOfMove = 0;
   }

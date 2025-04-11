@@ -1,9 +1,10 @@
 package ca.concordia.fantm.warzone.domain;
 
+import java.io.Serializable;
 import java.util.*;
 
 /** Class representing the game map. It contains continents which themselves contain countries. */
-public class GameMap {
+public class GameMap implements Serializable {
 
   /**
    * A set containing the continents in the system. Uses a {@link LinkedHashSet} to maintain
@@ -11,6 +12,7 @@ public class GameMap {
    */
   private final Set<Continent> d_continents = new LinkedHashSet<>();
 
+  /** The map name */
   private String d_name;
 
   /** Instantiates a new GameMap */

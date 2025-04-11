@@ -7,17 +7,15 @@ import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
+import java.io.Serializable;
 import java.util.*;
 import java.util.AbstractMap.SimpleEntry;
 
 /** Represents the implementation of an aggressive player behavior in a aggressive strategy. */
-public class AggressivePlayerBehavior implements PlayerBehavior {
+public class AggressivePlayerBehavior implements PlayerBehavior, Serializable {
 
   /** The service used to issue orders. */
   private final IssueOrderService d_issueOrderService;
-
-  /** The gameplay storage instance. */
-  private final GameplayStorage d_gameplayStorage;
 
   /** A flag to indicate if the player has attacked in the current round. */
   private boolean d_hasAttacked = false;
@@ -40,7 +38,6 @@ public class AggressivePlayerBehavior implements PlayerBehavior {
       GameplayStorage p_gameplayStorage,
       GameplayService p_gameplayService) {
     this.d_issueOrderService = p_issueOrderService;
-    this.d_gameplayStorage = p_gameplayStorage;
   }
 
   /**

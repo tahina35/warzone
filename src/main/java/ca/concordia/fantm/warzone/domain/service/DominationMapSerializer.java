@@ -4,6 +4,7 @@ import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.exceptions.MapSerializationException;
+import java.io.Serializable;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,7 +14,7 @@ import java.util.Scanner;
  * Implementation of {@link MapSerializer} that deserialize a game map from a file in the Domination
  * format.
  */
-public class DominationMapSerializer implements MapSerializer {
+public class DominationMapSerializer implements MapSerializer, Serializable {
 
   /** Constructs an instance of {@link DominationMapSerializer} */
   public DominationMapSerializer() {}

@@ -28,6 +28,7 @@ public class EndOfRoundState extends GameState {
   /** The logger used for recording messages. */
   private final LogEntryBuffer d_logger;
 
+  /** The tournament service instance */
   private final TournamentService d_tournamentService;
 
   /** Constructs an EndOfRoundState using default singleton instances. */

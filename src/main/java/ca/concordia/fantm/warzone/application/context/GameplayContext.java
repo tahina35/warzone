@@ -1,12 +1,14 @@
 package ca.concordia.fantm.warzone.application.context;
 
+import ca.concordia.fantm.warzone.application.engine.GameMemento;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
+import java.io.Serializable;
 import java.util.*;
 
 /** Singleton class representing the gameplay context, which holds the current game map state. */
-public class GameplayContext implements GameplayStorage {
+public class GameplayContext implements GameplayStorage, Serializable {
 
   /** The single instance of {@code GameplayContext}. */
   private static final GameplayContext INSTANCE = new GameplayContext();
@@ -109,5 +111,16 @@ public class GameplayContext implements GameplayStorage {
   public void reset() {
     this.d_map = new GameMap();
     this.d_players.clear();
+  }
+
+  /**
+   * Restores the game state from a given GameMemento.
+   *
+   * @param p_memento the GameMemento containing the saved state.
+   */
+  public void loadGame(GameMemento p_memento) {
+    this.d_players.clear();
+    this.d_players.addAll(p_memento.getPlayers());
+    this.d_map = p_memento.getMap();
   }
 }

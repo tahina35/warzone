@@ -18,6 +18,8 @@ public class IssueOrdersCommandFactory extends AbstractCommandFactory {
             DoneCommand.class,
             QuitCommand.class,
             ShowMapCommand.class,
-            IssueBlockadeCommand.class));
+            IssueBlockadeCommand.class,
+            LoadGameCommand.class,
+            SaveGameCommand.class));
   }
 }

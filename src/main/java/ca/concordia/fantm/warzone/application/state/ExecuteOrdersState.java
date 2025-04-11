@@ -23,6 +23,7 @@ public class ExecuteOrdersState extends GameState {
   /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
 
+  /** The cycling iterator of players */
   private final CyclingIterator<Player> d_playerRoundRobin;
 
   /** Constructs an ExecuteOrdersState using the default dependencies. */

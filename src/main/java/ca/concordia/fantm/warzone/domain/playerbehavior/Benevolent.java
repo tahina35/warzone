@@ -6,6 +6,7 @@ import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -16,13 +17,12 @@ import java.util.Optional;
  * country, never attacks, and moves armies to reinforce its weaker countries, prioritizing the
  * overall weakest.
  */
-public class Benevolent implements PlayerBehavior {
+public class Benevolent implements PlayerBehavior, Serializable {
 
+  /** The {@link IssueOrderService} instance */
   private final IssueOrderService d_issueOrderService;
-  private final GameplayStorage d_gameplayStorage;
-  private final GameplayService d_gameplayService;
 
-  // State flags to track order issuance within a single turn
+  /** State flags to track order issuance within a single turn */
   private int d_actionCounter = 0; // 0: Deploy, 1: Advance, 2+: Done
 
   /**
@@ -37,8 +37,6 @@ public class Benevolent implements PlayerBehavior {
       GameplayStorage p_gameplayStorage,
       GameplayService p_gameplayService) {
     this.d_issueOrderService = p_issueOrderService;
-    this.d_gameplayStorage = p_gameplayStorage;
-    this.d_gameplayService = p_gameplayService; // Store the service
   }
 
   /**

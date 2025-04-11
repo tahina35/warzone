@@ -102,6 +102,8 @@ public class RoundServiceTest {
   /**
    * Verifies that during end-of-round processing, any player with no countries is considered
    * defeated, removed via the gameplay service, and a corresponding message is generated.
+   *
+   * @throws GameplayException ...
    */
   @Test
   public void testHandleEndOfRoundRemovesDefeatedPlayers() throws GameplayException {

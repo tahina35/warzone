@@ -5,17 +5,17 @@ import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
 /** A cheating player behavior that instantly captures countries. */
-public class Cheater implements PlayerBehavior {
-
+public class Cheater implements PlayerBehavior, Serializable {
+  /** The {@link GameplayService} instance */
   private final GameplayService d_gameplayService;
-  private final IssueOrderService d_issueOrderService;
-  private final GameplayStorage d_gameplayStorage;
 
+  /** The order count */
   private int d_orderCount = 0;
 
   /**
@@ -30,8 +30,6 @@ public class Cheater implements PlayerBehavior {
       GameplayStorage p_gameplayStorage,
       GameplayService d_gameplayService) {
     this.d_gameplayService = d_gameplayService;
-    this.d_issueOrderService = p_issueOrderService;
-    this.d_gameplayStorage = p_gameplayStorage;
   }
 
   /**

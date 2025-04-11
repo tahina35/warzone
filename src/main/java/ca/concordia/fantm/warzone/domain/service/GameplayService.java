@@ -7,13 +7,14 @@ import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
 import ca.concordia.fantm.warzone.domain.playerbehavior.PlayerBehaviorFactory;
+import java.io.Serializable;
 import java.util.*;
 
 /**
  * Service class for managing gameplay-related operations. This service provides functionality for
  * adding and removing players, retrieving players, and assigning countries to players.
  */
-public class GameplayService {
+public class GameplayService implements Serializable {
 
   /** The abstraction for managing player storage in a gameplay session */
   private final GameplayStorage d_gameplayStorage;

@@ -1,12 +1,13 @@
 package ca.concordia.fantm.warzone.application.logger;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 /** A class to log the effect of all game actions including commands and orders. */
-public class LogEntryBuffer {
+public class LogEntryBuffer implements Serializable {
 
   /** Singleton instance of the LogEntryBuffer. */
   private static final LogEntryBuffer INSTANCE = new LogEntryBuffer();

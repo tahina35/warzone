@@ -1,11 +1,13 @@
 package ca.concordia.fantm.warzone.application.state;
 
+import java.io.Serializable;
 import java.util.Arrays;
 import java.util.List;
 import java.util.NoSuchElementException;
 
 /**
  * A cycling iterator that maintains a fixed iteration order even when elements are removed.
+ * Implements {@link Serializable} to allow object serialization
  *
  * <p>This iterator cycles through a list of elements in the order determined by the original list.
  * Instead of physically removing elements (which would shift positions in the underlying list), it
@@ -25,11 +27,20 @@ import java.util.NoSuchElementException;
  *
  * @param <T> the type of elements returned by this iterator.
  */
-public class CyclingIterator<T> {
+public class CyclingIterator<T> implements Serializable {
+  /** Original list */
   private final List<T> d_original;
+
+  /** Array of actives */
   private final boolean[] d_active;
+
+  /** Current index of the iterator */
   private int d_currentIndex = 0;
+
+  /** Active count */
   private int d_activeCount;
+
+  /** Last returned index */
   private int d_lastReturnedIndex = -1;
 
   /**
