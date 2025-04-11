@@ -21,8 +21,8 @@ public class AggressivePlayerBehavior implements PlayerBehavior, Serializable {
   private boolean d_hasAttacked = false;
 
   /**
-   * A queue of a pair of countries which will be used to issue one advance order each turn
-   * until the queue is empty.
+   * A queue of a pair of countries which will be used to issue one advance order each turn until
+   * the queue is empty.
    */
   private Queue<Country[]> d_armiesMovementQueue;
 
@@ -83,24 +83,24 @@ public class AggressivePlayerBehavior implements PlayerBehavior, Serializable {
             Country l_sourceCountry = l_countries[0];
             Country l_destinationCountry = l_countries[1];
 
-            if(p_player.getCountries().contains(l_sourceCountry)) {
+            if (p_player.getCountries().contains(l_sourceCountry)) {
               if (p_player.hasAvailableCard(CardType.AIRLIFT)
-                      && !l_destinationCountry.equals(
+                  && !l_destinationCountry.equals(
                       l_strongestCountry)) { // Check if player has Airlift card and the country is
                 // not adjacent to the strongest country
                 try {
                   d_issueOrderService.issueAirlift(
-                          p_player,
+                      p_player,
+                      l_sourceCountry.getName(),
+                      l_strongestCountry.getName(),
+                      l_sourceCountry.getNumArmies());
+                  l_results.add(
+                      String.format(
+                          "Player '%s' issued an airlift order from [%s] to [%s] with %d armies.",
+                          p_player.getName(),
                           l_sourceCountry.getName(),
                           l_strongestCountry.getName(),
-                          l_sourceCountry.getNumArmies());
-                  l_results.add(
-                          String.format(
-                                  "Player '%s' issued an airlift order from [%s] to [%s] with %d armies.",
-                                  p_player.getName(),
-                                  l_sourceCountry.getName(),
-                                  l_strongestCountry.getName(),
-                                  l_sourceCountry.getNumArmies()));
+                          l_sourceCountry.getNumArmies()));
                 } catch (OrderException e) {
                   throw new RuntimeException(e);
                 }
@@ -108,17 +108,17 @@ public class AggressivePlayerBehavior implements PlayerBehavior, Serializable {
               } else {
                 try {
                   d_issueOrderService.issueAdvance(
-                          p_player,
+                      p_player,
+                      l_sourceCountry.getName(),
+                      l_destinationCountry.getName(),
+                      l_sourceCountry.getNumArmies());
+                  l_results.add(
+                      String.format(
+                          "Player '%s' issued an advance order from [%s] to [%s] with %d armies.",
+                          p_player.getName(),
                           l_sourceCountry.getName(),
                           l_destinationCountry.getName(),
-                          l_sourceCountry.getNumArmies());
-                  l_results.add(
-                          String.format(
-                                  "Player '%s' issued an advance order from [%s] to [%s] with %d armies.",
-                                  p_player.getName(),
-                                  l_sourceCountry.getName(),
-                                  l_destinationCountry.getName(),
-                                  l_sourceCountry.getNumArmies()));
+                          l_sourceCountry.getNumArmies()));
                 } catch (OrderException e) {
                   throw new RuntimeException(e);
                 }
