@@ -31,7 +31,7 @@ public class ConquestMapSerializer implements MapSerializer {
                 .append("\n");
 
         // add continents
-        l_mapContent.append("[Continents]");
+        l_mapContent.append("\n").append("[Continents]");
         for (Continent l_continent : p_gameMap.getContinents()) {
             l_mapContent
                     .append("\n")
@@ -189,7 +189,7 @@ public class ConquestMapSerializer implements MapSerializer {
         }
 
         String l_countryName = l_values[0];
-        String l_continentName = l_values[1];
+        String l_continentName = l_values[3];
         Country l_country = new Country(l_countryName);
         Continent l_continent = p_map.getContinent(l_continentName);
 
