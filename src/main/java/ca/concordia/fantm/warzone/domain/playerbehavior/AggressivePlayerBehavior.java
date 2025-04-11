@@ -21,10 +21,10 @@ public class AggressivePlayerBehavior implements PlayerBehavior, Serializable {
   private boolean d_hasAttacked = false;
 
   /**
-   * An iterator to iterate over the list of countries to be moved. This is used to keep track of
-   * the countries that need moved in the next rounds.
+   * A queue of a pair of countries which will be used to issue one advance order each turn
+   * until the queue is empty.
    */
-  private Iterator<Country[]> d_countryMovementIterator;
+  private Queue<Country[]> d_armiesMovementQueue;
 
   /**
    * Constructs an AggressivePlayerBehavior with the specified issue order service
@@ -60,7 +60,7 @@ public class AggressivePlayerBehavior implements PlayerBehavior, Serializable {
 
     if (l_availableReinforcements != 0) {
       d_hasAttacked = false;
-      d_countryMovementIterator = moveArmies(l_strongestCountry, p_player).iterator();
+      d_armiesMovementQueue = new LinkedList<>(moveArmies(l_strongestCountry, p_player));
       // deploy armies to the strongest country
       try {
         d_issueOrderService.issueDeploy(
@@ -78,8 +78,8 @@ public class AggressivePlayerBehavior implements PlayerBehavior, Serializable {
       if (d_hasAttacked) {
         // move armies to maximize aggregation of forces in one country
         if (findWeakestNeighboringEnemyCountry(l_strongestCountry) != null) {
-          if (d_countryMovementIterator.hasNext()) {
-            Country[] l_countries = d_countryMovementIterator.next();
+          if (!d_armiesMovementQueue.isEmpty()) {
+            Country[] l_countries = d_armiesMovementQueue.poll();
             Country l_sourceCountry = l_countries[0];
             Country l_destinationCountry = l_countries[1];
 
