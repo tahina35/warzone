@@ -2,15 +2,21 @@ package ca.concordia.fantm.warzone.domain.playerbehavior;
 
 import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
+import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
+import java.io.Serializable;
 import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.Map;
 
 /** Factory for creating {@link PlayerBehavior} instances based on a behavior identifier. */
-public class PlayerBehaviorFactory {
+public class PlayerBehaviorFactory implements Serializable {
 
+  /** The abstraction for managing player storage in a gameplay session */
   private final GameplayStorage d_gameplayStorage;
+
+  /** The service for gameplay operations */
+  private final GameplayService d_gameplayService;
 
   /**
    * Constructs a PlayerBehaviorFactory with the specified gameplay storage.
@@ -19,15 +25,16 @@ public class PlayerBehaviorFactory {
    */
   public PlayerBehaviorFactory(GameplayStorage p_gameplayStorage) {
     this.d_gameplayStorage = p_gameplayStorage;
+    this.d_gameplayService = new GameplayService(p_gameplayStorage, this); // Pass this factory
   }
 
   private static final Map<String, Class<? extends PlayerBehavior>> BEHAVIORS = new HashMap<>();
 
   static {
-    BEHAVIORS.put("random", ExamplePlayerBehavior.class);
+    BEHAVIORS.put("random", RandomPlayerBehavior.class);
     BEHAVIORS.put("aggressive", AggressivePlayerBehavior.class);
-    BEHAVIORS.put("benevolent", ExamplePlayerBehavior.class);
-    BEHAVIORS.put("cheater", ExamplePlayerBehavior.class);
+    BEHAVIORS.put("benevolent", Benevolent.class);
+    BEHAVIORS.put("cheater", Cheater.class);
   }
 
   /**
@@ -48,8 +55,9 @@ public class PlayerBehaviorFactory {
     }
     try {
       return l_behaviorClass
-          .getConstructor(IssueOrderService.class, GameplayStorage.class)
-          .newInstance(ServiceFactory.createIssueOrderService(), d_gameplayStorage);
+          .getConstructor(IssueOrderService.class, GameplayStorage.class, GameplayService.class)
+          .newInstance(
+              ServiceFactory.createIssueOrderService(), d_gameplayStorage, d_gameplayService);
     } catch (InstantiationException
         | NoSuchMethodException
         | InvocationTargetException

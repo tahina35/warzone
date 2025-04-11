@@ -5,6 +5,7 @@ import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -14,10 +15,15 @@ import java.util.Set;
 /**
  * Service responsible for executing various game orders, such as deploying and advancing armies.
  */
-public class ExecuteOrderService {
+public class ExecuteOrderService implements Serializable {
 
+  /** A random number */
   private final Random d_attackRandom;
+
+  /** A random number */
   private final Random d_defendRandom;
+
+  /** Service responsible for managing game rounds. */
   private final RoundService d_roundService;
 
   /**

@@ -1,5 +1,6 @@
 package ca.concordia.fantm.warzone.application.context;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -7,7 +8,7 @@ import java.util.List;
  * Singleton class representing the game context which holds the global game state throughout the
  * game session.
  */
-public class GameContext {
+public class GameContext implements Serializable {
 
   /** Singleton instance of the GameContext. */
   private static final GameContext INSTANCE = new GameContext();

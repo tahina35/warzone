@@ -4,6 +4,7 @@ import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.exceptions.InvalidMapException;
+import java.io.Serializable;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Queue;
@@ -24,7 +25,7 @@ import java.util.stream.Collectors;
  *
  * <p>If any validation rules are violated, an {@link InvalidMapException} is thrown.
  */
-public class ValidateMapService {
+public class ValidateMapService implements Serializable {
 
   /** The minimum required number of countries in a valid game map. */
   private static final int MIN_COUNTRY_COUNT = 2;

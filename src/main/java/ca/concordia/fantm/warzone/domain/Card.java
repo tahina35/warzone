@@ -1,10 +1,12 @@
 package ca.concordia.fantm.warzone.domain;
 
 import ca.concordia.fantm.warzone.domain.enums.CardType;
+import java.io.Serializable;
 import java.util.Random;
 
 /** Represents a card in the game. */
-public class Card {
+public class Card implements Serializable {
+  /** Type of the card */
   private final CardType d_cardType;
 
   /**

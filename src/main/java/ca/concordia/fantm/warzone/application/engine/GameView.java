@@ -48,16 +48,16 @@ public interface GameView {
   void render(ExecuteOrdersState p_state);
 
   /**
-   * Renders the AwardCardsState.
-   *
-   * @param p_state state to render
-   */
-  void render(AwardCardsState p_state);
-
-  /**
    * Renders the MapEditorState.
    *
    * @param p_state state to render
    */
   void render(MapEditorState p_state);
+
+  /**
+   * Renders the TournamentResultsState.
+   *
+   * @param p_state state to render
+   */
+  void render(TournamentResultsState p_state);
 }

@@ -4,6 +4,7 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
+import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
@@ -22,6 +23,7 @@ public class ExecuteOrdersState extends GameState {
   /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
 
+  /** The cycling iterator of players */
   private final CyclingIterator<Player> d_playerRoundRobin;
 
   /** Constructs an ExecuteOrdersState using the default dependencies. */
@@ -48,7 +50,9 @@ public class ExecuteOrdersState extends GameState {
    */
   @Override
   public void accept(GameView p_view) {
-    p_view.render(this);
+    if (!ServiceFactory.getTournamentService().isTournamentActive()) {
+      p_view.render(this);
+    }
   }
 
   /**
@@ -91,7 +95,7 @@ public class ExecuteOrdersState extends GameState {
       }
     }
 
-    return new PromptToContinueState(this, new AwardCardsState());
+    return new PromptToContinueState(this, new EndOfRoundState());
   }
 
   /**

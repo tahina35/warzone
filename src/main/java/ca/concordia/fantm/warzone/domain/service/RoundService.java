@@ -1,7 +1,9 @@
 package ca.concordia.fantm.warzone.domain.service;
 
+import ca.concordia.fantm.warzone.domain.Card;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -14,7 +16,7 @@ import java.util.Set;
  * <p>This singleton service handles ceasefire relationships between players and processes
  * end-of-round logic by expiring active ceasefires.
  */
-public class RoundService {
+public class RoundService implements Serializable {
 
   /** The Gameplay service */
   private final GameplayService d_gameplayService;
@@ -91,6 +93,14 @@ public class RoundService {
       } catch (GameplayException e) {
         throw new RuntimeException(e);
       }
+    }
+
+    // Award cards
+    for (Player l_player : d_gameplayService.getPlayers()) {
+      Card card = l_player.grantCardIfConquered();
+      if (card != null)
+        l_results.add(
+            String.format("%s was awarded a %s card.", l_player.getName(), card.getType()));
     }
 
     return l_results;

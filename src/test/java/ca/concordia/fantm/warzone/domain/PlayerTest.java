@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
  * <p>This class contains tests to validate the behavior of the {@link Player} methods
  */
 public class PlayerTest {
+  /** A player */
   private Player l_player;
 
   /**

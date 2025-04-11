@@ -2,14 +2,22 @@ package ca.concordia.fantm.warzone.application.state;
 
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
+import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
+import ca.concordia.fantm.warzone.domain.service.TournamentService;
 import java.util.Collection;
 import java.util.List;
 
 /** Represents the game state that prompts the user to press Enter to continue. */
 public class PromptToContinueState extends GameState {
 
+  /** The previous state of the game before the current action. */
   private final GameState d_prevState;
+
+  /** The next state of the game after the current action. */
   private final GameState d_nextState;
+
+  /** The tournament service instance */
+  private final TournamentService d_tournamentService;
 
   /**
    * Constructs a new PromptToContinueState.
@@ -20,6 +28,7 @@ public class PromptToContinueState extends GameState {
   public PromptToContinueState(GameState p_prevState, GameState p_nextState) {
     this.d_prevState = p_prevState;
     this.d_nextState = p_nextState;
+    this.d_tournamentService = ServiceFactory.getTournamentService();
   }
 
   /**
@@ -29,7 +38,9 @@ public class PromptToContinueState extends GameState {
    */
   @Override
   public void accept(GameView p_view) {
-    p_view.render(this);
+    if (!d_tournamentService.isTournamentActive()) {
+      p_view.render(this);
+    }
   }
 
   /**
@@ -40,7 +51,9 @@ public class PromptToContinueState extends GameState {
    */
   @Override
   public GameState process(GameInput p_input) {
-    p_input.getCommand();
+    if (!d_tournamentService.isTournamentActive()) {
+      p_input.getCommand();
+    }
     return d_nextState;
   }
 

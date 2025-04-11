@@ -3,13 +3,14 @@ package ca.concordia.fantm.warzone.application.state;
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
 import ca.concordia.fantm.warzone.application.logger.LogEntryBuffer;
+import java.io.Serializable;
 import java.util.Collection;
 
 /**
  * Represents an abstract game state in the Warzone game. This class defines the basic structure for
  * different game states and provides methods to transition between states.
  */
-public abstract class GameState {
+public abstract class GameState implements Serializable {
 
   /** The logger for recording game events and actions. */
   protected final LogEntryBuffer d_logger = LogEntryBuffer.getInstance();

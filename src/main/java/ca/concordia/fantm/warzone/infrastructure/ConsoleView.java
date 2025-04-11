@@ -9,6 +9,7 @@ import ca.concordia.fantm.warzone.domain.Card;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.order.Order;
+import ca.concordia.fantm.warzone.domain.service.GameResult;
 import java.io.PrintStream;
 import java.util.Collection;
 import java.util.List;
@@ -178,6 +179,72 @@ public class ConsoleView implements GameView {
   }
 
   /**
+   * Renders the TournamentResultsState.
+   *
+   * @param p_state state to render
+   */
+  @Override
+  public void render(TournamentResultsState p_state) {
+    clear();
+    renderTitleBanner(p_state);
+    renderTournamentResultsSection(p_state.getResults());
+    d_gameContext.consumeMessages(); // Clear messages
+    d_gameContext.consumeErrors(); // Clear errors
+    renderMessageSection();
+    renderContinuePrompt();
+  }
+
+  private void renderTournamentResultsSection(List<GameResult> p_results) {
+    if (p_results == null || p_results.isEmpty()) {
+      d_out.println("No tournament results available.");
+      return;
+    }
+
+    // ANSI color codes for styling.
+    final String l_reset = "\u001B[0m";
+    final String l_headerColor = "\u001B[1;33m"; // Bold yellow for headers
+    final String l_valueColor = "\u001B[1;37m"; // Bold white for values
+
+    // Define fixed column widths.
+    int l_mapNameColWidth = 20;
+    int l_gameNumberColWidth = 15;
+    int l_winnerColWidth = 20;
+
+    // Build and print the table header.
+    String headerLine =
+        padRight(l_headerColor + "Map Name" + l_reset, l_mapNameColWidth)
+            + " "
+            + padRight(l_headerColor + "Game Number" + l_reset, l_gameNumberColWidth)
+            + " "
+            + padRight(l_headerColor + "Winner" + l_reset, l_winnerColWidth);
+    d_out.println(headerLine);
+
+    // Build and print the separator line.
+    String separatorLine =
+        padRight(l_headerColor + "--------------------" + l_reset, l_mapNameColWidth)
+            + " "
+            + padRight(l_headerColor + "---------------" + l_reset, l_gameNumberColWidth)
+            + " "
+            + padRight(l_headerColor + "--------------------" + l_reset, l_winnerColWidth);
+    d_out.println(separatorLine);
+
+    // Render each game result.
+    for (GameResult result : p_results) {
+      // Use "-" to denote a draw if winner is null.
+      String winnerDisplay = (result.getWinner() == null ? "-" : result.getWinner());
+
+      String row =
+          padRight(l_valueColor + result.getMapName() + l_reset, l_mapNameColWidth)
+              + " "
+              + padRight(l_valueColor + result.getGameNumber() + l_reset, l_gameNumberColWidth)
+              + " "
+              + padRight(l_valueColor + winnerDisplay + l_reset, l_winnerColWidth);
+      d_out.println(row);
+    }
+    d_out.println();
+  }
+
+  /**
    * Renders the command syntax descriptions from the game state using subdued color and left
    * alignment. If the command list is non-empty, a blue border is rendered above the header,
    * followed by the header ("Available Commands:"), an underline matching the header's length, and
@@ -280,7 +347,8 @@ public class ConsoleView implements GameView {
       List<String> l_orders = p_player.getOrders().stream().map(Order::getSummary).toList();
       List<String> l_cards = p_player.getCards().stream().map(Card::toString).toList();
       List<String> l_countries = p_player.getCountries().stream().map(Country::getSummary).toList();
-      int l_maxRows = Math.max(Math.max(l_orders.size(), l_countries.size()), l_cards.size());
+      int l_maxRows =
+          Math.max(1, Math.max(Math.max(l_orders.size(), l_countries.size()), l_cards.size()));
 
       for (int i = 0; i < l_maxRows; i++) {
         String l_playerName =
@@ -550,20 +618,5 @@ public class ConsoleView implements GameView {
     }
 
     d_out.println();
-  }
-
-  /**
-   * Renders the UI for the Award Cards state.
-   *
-   * <p>This method clears the screen, renders the title, and then displays any messages and errors.
-   *
-   * @param p_state the state object representing the award cards phase
-   */
-  @Override
-  public void render(AwardCardsState p_state) {
-    clear();
-    renderMessageSection();
-    // renderTitleBanner(p_state);
-    // renderContinuePrompt();
   }
 }

@@ -102,6 +102,8 @@ public class RoundServiceTest {
   /**
    * Verifies that during end-of-round processing, any player with no countries is considered
    * defeated, removed via the gameplay service, and a corresponding message is generated.
+   *
+   * @throws GameplayException ...
    */
   @Test
   public void testHandleEndOfRoundRemovesDefeatedPlayers() throws GameplayException {
@@ -147,5 +149,18 @@ public class RoundServiceTest {
     // Verify that the game is not over and no single winner is declared.
     assertThat(d_roundService.isGameOver(), is(false));
     assertThat(d_roundService.getGameWinner(), is(nullValue()));
+  }
+
+  @Test
+  void handleEndOfRound_ShouldAwardCard_WhenPlayerHasConqueredACountry() {
+    Player l_player1 = mock(Player.class);
+    Player l_player2 = mock(Player.class);
+
+    when(d_gameplayService.getPlayers()).thenReturn(List.of(l_player1, l_player2));
+
+    d_roundService.handleEndOfRound();
+
+    verify(l_player1).grantCardIfConquered();
+    verify(l_player2).grantCardIfConquered();
   }
 }

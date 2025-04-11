@@ -44,7 +44,7 @@ class AggressivePlayerBehaviorTest {
   void setUp() {
 
     d_aggressivePlayerBehavior =
-        new AggressivePlayerBehavior(d_issueOrderServiceMock, d_gameplayStorageMock);
+        new AggressivePlayerBehavior(d_issueOrderServiceMock, d_gameplayStorageMock, null);
 
     // Create countries
     d_strongestCountry = new Country("StrongestCountry");
