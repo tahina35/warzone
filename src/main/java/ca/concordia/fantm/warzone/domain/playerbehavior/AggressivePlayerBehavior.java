@@ -55,7 +55,7 @@ public class AggressivePlayerBehavior implements PlayerBehavior, Serializable {
     int l_availableReinforcements = p_player.getAvailableReinforcements();
     Country l_strongestCountry = findStrongestCountryOwned(p_player.getCountries());
     if (l_strongestCountry == null) {
-      throw new IllegalStateException("Player must own at least one country.");
+      return l_results;
     }
 
     if (l_availableReinforcements != 0) {
@@ -83,43 +83,45 @@ public class AggressivePlayerBehavior implements PlayerBehavior, Serializable {
             Country l_sourceCountry = l_countries[0];
             Country l_destinationCountry = l_countries[1];
 
-            if (p_player.hasAvailableCard(CardType.AIRLIFT)
-                && !l_destinationCountry.equals(
-                    l_strongestCountry)) { // Check if player has Airlift card and the country is
-              // not adjacent to the strongest country
-              try {
-                d_issueOrderService.issueAirlift(
-                    p_player,
-                    l_sourceCountry.getName(),
-                    l_strongestCountry.getName(),
-                    l_sourceCountry.getNumArmies());
-                l_results.add(
-                    String.format(
-                        "Player '%s' issued an airlift order from [%s] to [%s] with %d armies.",
-                        p_player.getName(),
-                        l_sourceCountry.getName(),
-                        l_strongestCountry.getName(),
-                        l_sourceCountry.getNumArmies()));
-              } catch (OrderException e) {
-                throw new RuntimeException(e);
-              }
+            if(p_player.getCountries().contains(l_sourceCountry)) {
+              if (p_player.hasAvailableCard(CardType.AIRLIFT)
+                      && !l_destinationCountry.equals(
+                      l_strongestCountry)) { // Check if player has Airlift card and the country is
+                // not adjacent to the strongest country
+                try {
+                  d_issueOrderService.issueAirlift(
+                          p_player,
+                          l_sourceCountry.getName(),
+                          l_strongestCountry.getName(),
+                          l_sourceCountry.getNumArmies());
+                  l_results.add(
+                          String.format(
+                                  "Player '%s' issued an airlift order from [%s] to [%s] with %d armies.",
+                                  p_player.getName(),
+                                  l_sourceCountry.getName(),
+                                  l_strongestCountry.getName(),
+                                  l_sourceCountry.getNumArmies()));
+                } catch (OrderException e) {
+                  throw new RuntimeException(e);
+                }
 
-            } else {
-              try {
-                d_issueOrderService.issueAdvance(
-                    p_player,
-                    l_sourceCountry.getName(),
-                    l_destinationCountry.getName(),
-                    l_sourceCountry.getNumArmies());
-                l_results.add(
-                    String.format(
-                        "Player '%s' issued an advance order from [%s] to [%s] with %d armies.",
-                        p_player.getName(),
-                        l_sourceCountry.getName(),
-                        l_destinationCountry.getName(),
-                        l_sourceCountry.getNumArmies()));
-              } catch (OrderException e) {
-                throw new RuntimeException(e);
+              } else {
+                try {
+                  d_issueOrderService.issueAdvance(
+                          p_player,
+                          l_sourceCountry.getName(),
+                          l_destinationCountry.getName(),
+                          l_sourceCountry.getNumArmies());
+                  l_results.add(
+                          String.format(
+                                  "Player '%s' issued an advance order from [%s] to [%s] with %d armies.",
+                                  p_player.getName(),
+                                  l_sourceCountry.getName(),
+                                  l_destinationCountry.getName(),
+                                  l_sourceCountry.getNumArmies()));
+                } catch (OrderException e) {
+                  throw new RuntimeException(e);
+                }
               }
             }
           }
@@ -171,7 +173,7 @@ public class AggressivePlayerBehavior implements PlayerBehavior, Serializable {
    */
   private Country findStrongestCountryOwned(Set<Country> p_playerCountries) {
     int l_maxArmies = 0;
-    Country l_strongestCountry = p_playerCountries.stream().findFirst().get();
+    Country l_strongestCountry = p_playerCountries.stream().findFirst().orElse(null);
 
     for (Country l_country : p_playerCountries) {
       if (l_country.getNumArmies() > l_maxArmies) {
