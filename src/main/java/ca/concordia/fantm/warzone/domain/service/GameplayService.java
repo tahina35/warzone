@@ -196,5 +196,4 @@ public class GameplayService implements Serializable {
   public void reset() {
     d_gameplayStorage.reset();
   }
-  
 }
