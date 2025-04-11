@@ -52,7 +52,7 @@ public class IssueOrderService implements Serializable {
   public void issueDeploy(Player p_player, String p_countryName, int p_numReinforcements)
       throws OrderException {
 
-    Country l_country = d_gameplayStorage.getGameMap().getCountry(p_countryName);
+    Country l_country = getCountryFromMap(p_countryName);
     if (l_country == null) {
       throw new OrderException(
           "Deployment failed: Country '" + p_countryName + "' does not exist.");
@@ -288,7 +288,7 @@ public class IssueOrderService implements Serializable {
    */
   public void issueBlockade(Player p_player, String p_targetCountryName) throws OrderException {
 
-    if (d_gameplayStorage.getGameMap().getCountry(p_targetCountryName) == null)
+    if (getCountryFromMap(p_targetCountryName) == null)
       throw new OrderException(
           String.format("Blockade failed: Country '%s' doesn't exist.", p_targetCountryName));
 
@@ -308,4 +308,9 @@ public class IssueOrderService implements Serializable {
 
     p_player.issueOrder(new BlockadeOrder(p_player, l_targetCountry));
   }
+
+  private Country getCountryFromMap(String p_targetCountryName) {
+    return d_gameplayStorage.getGameMap().getCountry(p_targetCountryName);
+  }
+
 }
