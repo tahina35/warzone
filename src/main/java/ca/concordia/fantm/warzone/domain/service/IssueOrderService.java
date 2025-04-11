@@ -120,7 +120,7 @@ public class IssueOrderService implements Serializable {
           "Advancement failed: Country '" + p_destinationCountryName + "' does not exist.");
     }
 
-    if (!l_sourceCountry.getNeighbors().contains(l_destinationCountry)) {
+    if (!areNeighbors(l_sourceCountry, l_destinationCountry)) {
       throw new OrderException(
           "Advancement failed: ["
               + p_destinationCountryName
@@ -145,6 +145,16 @@ public class IssueOrderService implements Serializable {
 
     p_player.issueOrder(
         new AdvanceOrder(p_player, l_sourceCountry, l_destinationCountry, p_numArmies));
+  }
+
+  private static boolean areNeighbors(Country l_sourceCountry, Country l_destinationCountry) {
+    // return l_sourceCountry.getNeighbors().contains(l_destinationCountry);
+    for (Country neighbor : l_sourceCountry.getNeighbors()) {
+      if (neighbor == null || neighbor.getName() == null) continue;
+
+      if (neighbor.getName().equals(l_destinationCountry.getName())) return true;
+    }
+    return false;
   }
 
   /**

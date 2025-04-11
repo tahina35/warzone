@@ -4,11 +4,10 @@ import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
-import java.io.Serializable;
 import java.util.List;
 
 /** Represents an order to advance armies from one country to another. */
-public class AdvanceOrder implements Order, Serializable {
+public class AdvanceOrder extends AbstractOrder {
 
   /** Source country. */
   private final Country d_sourceCountry;
@@ -55,6 +54,8 @@ public class AdvanceOrder implements Order, Serializable {
       Country p_destinationCountry,
       int p_numArmies,
       ExecuteOrderService p_executeOrderService) {
+
+    super();
 
     if (p_sourceCountry == null
         || p_destinationCountry == null

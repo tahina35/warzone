@@ -5,11 +5,10 @@ import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
-import java.io.Serializable;
 import java.util.List;
 
 /** Represents an order to block a territory. */
-public class BlockadeOrder implements Order, RequiresCard, Serializable {
+public class BlockadeOrder extends AbstractOrder implements RequiresCard {
 
   /** The player issuing the blockade order. */
   private final Player d_player;
@@ -40,6 +39,8 @@ public class BlockadeOrder implements Order, RequiresCard, Serializable {
    */
   public BlockadeOrder(
       Player p_player, Country p_country, ExecuteOrderService p_executeOrderService) {
+    super();
+
     if (p_player == null || p_executeOrderService == null) {
       throw new IllegalArgumentException("Player and target country cannot be null.");
     }
