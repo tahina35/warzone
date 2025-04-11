@@ -312,5 +312,4 @@ public class IssueOrderService implements Serializable {
   private Country getCountryFromMap(String p_targetCountryName) {
     return d_gameplayStorage.getGameMap().getCountry(p_targetCountryName);
   }
-
 }
