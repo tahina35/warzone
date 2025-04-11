@@ -3,6 +3,8 @@ package ca.concordia.fantm.warzone.application.command;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.application.exceptions.MapStorageException;
+import ca.concordia.fantm.warzone.application.factory.DefaultMapStorageFactory;
+import ca.concordia.fantm.warzone.application.factory.MapStorageFactory;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.domain.GameMap;
@@ -20,12 +22,12 @@ public class SaveMapCommand extends AbstractCommand {
   public static final String COMMAND_NAME = "savemap";
 
   /** The syntax description for this command. */
-  public static final String SYNTAX_DESCRIPTION = "savemap <filename>";
+  public static final String SYNTAX_DESCRIPTION = "savemap <filename> -format <conquest | domination>";
 
   /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
 
-  private final MapStorage d_mapStorage;
+  private final MapStorageFactory d_mapStorageFactory;
   private final ValidateMapService d_validateMapService;
 
   /**
@@ -40,7 +42,7 @@ public class SaveMapCommand extends AbstractCommand {
     this(
         p_parameters,
         p_options,
-        new DominationFileMapStorage(),
+        new DefaultMapStorageFactory(),
         GameContext.getInstance(),
         new ValidateMapService());
   }
@@ -50,7 +52,7 @@ public class SaveMapCommand extends AbstractCommand {
    *
    * @param p_parameters the list of parameters
    * @param p_options the list of options
-   * @param p_mapStorage The {@link MapStorage} used to save maps.
+   * @param p_mapStorageFactory The {@link MapStorageFactory} used to create the {@link MapStorage}.
    * @param p_gameContext The {@link GameContext} managing game state.
    * @param p_validateMapService The {@link ValidateMapService} used to validate the map.
    * @throws IllegalArgumentException if the command name, parameters, or options are invalid
@@ -58,15 +60,16 @@ public class SaveMapCommand extends AbstractCommand {
   public SaveMapCommand(
       List<String> p_parameters,
       List<Option> p_options,
-      MapStorage p_mapStorage,
+      MapStorageFactory p_mapStorageFactory,
       GameContext p_gameContext,
       ValidateMapService p_validateMapService)
       throws IllegalArgumentException {
 
     super(p_parameters, p_options);
-    d_mapStorage = p_mapStorage;
+    d_mapStorageFactory = p_mapStorageFactory;
     d_gameContext = p_gameContext;
     d_validateMapService = p_validateMapService;
+    this.d_options = p_options;
   }
 
   /**
@@ -96,9 +99,22 @@ public class SaveMapCommand extends AbstractCommand {
    */
   @Override
   protected void validateOptions(List<Option> p_options) throws IllegalArgumentException {
-    if (p_options != null && !p_options.isEmpty()) {
+    if (p_options.size() > 1) {
       throw new IllegalArgumentException(
-          "The '" + COMMAND_NAME + "' command does not expect any options.");
+          "The '" + COMMAND_NAME + "' command expects a single parameter: the file format.");
+    }
+    if(p_options.size() == 1) {
+      String l_optionName = p_options.getFirst().getOptionName();
+      if (!"format".equals(l_optionName)) {
+        throw new IllegalArgumentException(
+                "Invalid option: '" + l_optionName + "'. Allowed option is 'format'.");
+      }
+
+      String l_optionValue = p_options.getFirst().getParameters().getFirst();
+      if (!"conquest".equals(l_optionValue) && !"domination".equals(l_optionValue)) {
+        throw new IllegalArgumentException(
+                "Invalid option parameter: '" + l_optionValue + "'. Allowed options are 'domination' or 'conquest'.");
+      }
     }
   }
 
@@ -118,7 +134,13 @@ public class SaveMapCommand extends AbstractCommand {
     try {
       d_validateMapService.validate(gameMap);
 
-      d_mapStorage.save(l_fileName);
+      String fileFormat = "";
+      if(d_options.size() > 0)
+      {
+        fileFormat = d_options.getFirst().getParameters().getFirst();
+      }
+
+      d_mapStorageFactory.create(fileFormat).save(l_fileName);
       d_gameContext.addMessage("Successfully saved map file '" + l_fileName + "'.");
       d_logger.log("Saved map file " + l_fileName + ".", p_currentState.getPhase());
 

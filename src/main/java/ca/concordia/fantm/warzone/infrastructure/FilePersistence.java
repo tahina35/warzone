@@ -15,7 +15,7 @@ import java.nio.file.Paths;
 public class FilePersistence implements GameSaveManager {
 
   /** The base folder where saved game files are stored. */
-  public static final String SAVED_GAMES_BASE_FOLDER = "FANTM/Warzone/SavedGames";
+  public static final String SAVED_GAMES_BASE_FOLDER = "FANTM/Warzone/saved-games";
 
   /** Constructs an instance of {@link FilePersistence}. */
   public FilePersistence() {}

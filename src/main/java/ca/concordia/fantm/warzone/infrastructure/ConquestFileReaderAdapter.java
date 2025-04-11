@@ -1,8 +1,7 @@
 package ca.concordia.fantm.warzone.infrastructure;
 
+import ca.concordia.fantm.warzone.application.exceptions.MapStorageException;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
-import ca.concordia.fantm.warzone.application.storage.MapStorageException;
-import ca.concordia.fantm.warzone.application.storage.NoSuchMapException;
 import ca.concordia.fantm.warzone.domain.GameMap;
 
 /** Represents an Adapter class for a Conquest File Map Reader */

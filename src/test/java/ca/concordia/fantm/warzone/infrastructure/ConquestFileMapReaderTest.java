@@ -1,7 +1,7 @@
 package ca.concordia.fantm.warzone.infrastructure;
 
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
-import ca.concordia.fantm.warzone.application.storage.MapStorageException;
+import ca.concordia.fantm.warzone.application.exceptions.MapStorageException;
 import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;

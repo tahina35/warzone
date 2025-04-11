@@ -1,8 +1,8 @@
 package ca.concordia.fantm.warzone.infrastructure;
 
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
-import ca.concordia.fantm.warzone.application.storage.MapStorageException;
-import ca.concordia.fantm.warzone.application.storage.NoSuchMapException;
+import ca.concordia.fantm.warzone.application.exceptions.MapStorageException;
+import ca.concordia.fantm.warzone.application.exceptions.NoSuchMapException;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.exceptions.MapSerializationException;
 import ca.concordia.fantm.warzone.domain.service.mapSerializer.ConquestMapSerializer;
