@@ -4,11 +4,10 @@ import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
-import java.io.Serializable;
 import java.util.List;
 
 /** Represents an order to negotiate with another player. */
-public class DiplomacyOrder  extends AbstractOrder implements RequiresCard {
+public class DiplomacyOrder extends AbstractOrder implements RequiresCard {
 
   /** The player issuing the diplomacy order. */
   private final Player d_player;

@@ -1,22 +1,19 @@
 package ca.concordia.fantm.warzone.domain.order;
 
-import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
-import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Represents an order to deploy reinforcements to a specific country.
  *
  * <p>This order specifies a target country and the number of reinforcements to deploy.
  */
-public class DeployOrder extends AbstractOrder{
+public class DeployOrder extends AbstractOrder {
 
   /** The target country for the deployment. */
   private final Country d_country;
@@ -108,6 +105,4 @@ public class DeployOrder extends AbstractOrder{
             l_reinforcementText,
             this.d_country.getName()));
   }
-
-
 }

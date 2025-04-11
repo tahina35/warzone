@@ -4,7 +4,6 @@ import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
-import java.io.Serializable;
 import java.util.List;
 
 /** Represents an order to advance armies from one country to another. */
@@ -70,13 +69,11 @@ public class AdvanceOrder extends AbstractOrder {
       throw new IllegalArgumentException("Number of armies must be greater than zero.");
     }
 
-
     this.d_sourceCountry = p_sourceCountry;
     this.d_destinationCountry = p_destinationCountry;
     this.d_numArmies = p_numArmies;
     this.d_player = p_player;
     this.d_executeOrderService = p_executeOrderService;
-
   }
 
   /**

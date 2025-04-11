@@ -59,9 +59,9 @@ public class Card implements Serializable {
       return true;
     }
     if (p_other == null
-            || !(p_other instanceof Card)
-            || getType() == null
-            || ((Card) p_other).getType() == null) {
+        || !(p_other instanceof Card)
+        || getType() == null
+        || ((Card) p_other).getType() == null) {
       return false;
     }
     Card l_card = (Card) p_other;
