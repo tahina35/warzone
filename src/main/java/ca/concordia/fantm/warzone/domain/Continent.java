@@ -3,6 +3,7 @@ package ca.concordia.fantm.warzone.domain;
 import java.io.Serializable;
 import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 
 /** Class representing a Continent */
@@ -141,10 +142,16 @@ public class Continent implements Serializable {
     if (p_other == this) {
       return true;
     }
-    if (p_other == null || !(p_other instanceof Continent)) {
+    if (p_other == null || !(p_other instanceof Continent)
+            || getContinentName() == null || ((Continent) p_other).getContinentName() == null) {
       return false;
     }
     Continent l_continent = (Continent) p_other;
     return this.getContinentName().equals(l_continent.getContinentName());
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(d_name);
   }
 }
