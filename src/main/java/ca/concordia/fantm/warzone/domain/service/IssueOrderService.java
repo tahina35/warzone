@@ -55,23 +55,23 @@ public class IssueOrderService implements Serializable {
     Country l_country = getCountryFromMap(p_countryName);
     if (l_country == null) {
       throw new OrderException(
-          "Deployment failed: Country '" + p_countryName + "' does not exist.");
+          String.format("Deployment failed: Country '%s' does not exist.", p_countryName));
     }
 
     if (!l_country.getOwner().equals(p_player)) {
       throw new OrderException(
-          "Deployment failed: [" + p_countryName + "] is not owned by " + p_player.getName() + ".");
+          String.format(
+              "Deployment failed: Country '%s' is not owned by %s.",
+              p_countryName, p_player.getName()));
     }
 
     int l_availableReinforcements = p_player.getAvailableReinforcements();
 
     if (l_availableReinforcements < p_numReinforcements) {
       throw new OrderException(
-          "Deployment failed: Insufficient reinforcements. Requested: "
-              + p_numReinforcements
-              + ", available: "
-              + l_availableReinforcements
-              + ".");
+          String.format(
+              "Deployment failed: Insufficient reinforcements. Requested: %d, available: %d.",
+              p_numReinforcements, l_availableReinforcements));
     }
 
     p_player.issueOrder(new DeployOrder(p_player, l_country, p_numReinforcements));
@@ -101,32 +101,29 @@ public class IssueOrderService implements Serializable {
 
     if (l_sourceCountry == null) {
       throw new OrderException(
-          "Advancement failed: Country '" + p_sourceCountryName + "' does not exist.");
+          String.format("Advancement failed: Country '%s' does not exist.", p_sourceCountryName));
     }
 
     if (!l_sourceCountry.getOwner().equals(p_player)) {
       throw new OrderException(
-          "Advancement failed: ["
-              + p_sourceCountryName
-              + "] is not owned by "
-              + p_player.getName()
-              + ".");
+          String.format(
+              "Advancement failed: Country '%s' is not owned by %s.",
+              p_sourceCountryName, p_player.getName()));
     }
 
     Country l_destinationCountry = l_map.getCountry(p_destinationCountryName);
 
     if (l_destinationCountry == null) {
       throw new OrderException(
-          "Advancement failed: Country '" + p_destinationCountryName + "' does not exist.");
+          String.format(
+              "Advancement failed: Country '%s' does not exist.", p_destinationCountryName));
     }
 
     if (!areNeighbors(l_sourceCountry, l_destinationCountry)) {
       throw new OrderException(
-          "Advancement failed: ["
-              + p_destinationCountryName
-              + "] is not a neighboring country of ["
-              + l_sourceCountry.getName()
-              + "].");
+          String.format(
+              "Advancement failed: '%s' is not a neighboring country of '%s'.",
+              p_destinationCountryName, p_sourceCountryName));
     }
 
     if (p_numArmies <= 0) {
@@ -136,11 +133,9 @@ public class IssueOrderService implements Serializable {
     int l_availableArmies = l_sourceCountry.getNumArmies();
     if (p_numArmies > l_availableArmies) {
       throw new OrderException(
-          "Advancement failed: Insufficient armies. Requested: "
-              + p_numArmies
-              + ", available: "
-              + l_availableArmies
-              + ".");
+          String.format(
+              "Advancement failed: Insufficient armies. Requested: %d, available: %d.",
+              p_numArmies, l_availableArmies));
     }
 
     p_player.issueOrder(
@@ -238,7 +233,7 @@ public class IssueOrderService implements Serializable {
             .orElse(null);
     if (l_targetPlayer == null) {
       throw new OrderException(
-          "Negotiation failed: Player '" + p_targetPlayerName + "' does not exist.");
+          String.format("Diplomacy failed: Player '%s' does not exist.", p_targetPlayerName));
     }
 
     if (l_targetPlayer == p_player) {
@@ -263,7 +258,8 @@ public class IssueOrderService implements Serializable {
     GameMap l_gameMap = d_gameplayStorage.getGameMap();
     Country l_targetCountry = l_gameMap.getCountry(p_targetCountryName);
     if (l_targetCountry == null) {
-      throw new OrderException("Bomb failed: Country: " + p_targetCountryName + " does not exist.");
+      throw new OrderException(
+          String.format("Bomb failed: Country: '%s' does not exist.", p_targetCountryName));
     }
     Player l_targetPlayer = l_targetCountry.getOwner();
     Set<Country> l_neighbors = l_targetCountry.getNeighbors();
@@ -276,10 +272,10 @@ public class IssueOrderService implements Serializable {
     }
     if (!l_adjacent) {
       throw new OrderException(
-          "Bomb failed! " + p_player.getName() + " don't have an adjacent country");
+          String.format("Bomb failed! '%s' doesn't have an adjacent country", p_player.getName()));
     }
     if (p_player == l_targetPlayer) {
-      throw new OrderException("Bomb failed! Cannot bomb himself!");
+      throw new OrderException("Bomb failed! Cannot bomb oneself!");
     }
     if (!p_player.hasAvailableCard(CardType.BOMB)) {
       throw new OrderException("Bomb failed: No available bomb card");
