@@ -37,7 +37,8 @@ public class LoadMapCommand extends AbstractCommand {
    *
    * <p>This field is accessed via reflection in the {@link AbstractCommandFactory}
    */
-  public static final String SYNTAX_DESCRIPTION = "loadmap <filename> -format <conquest | domination>";
+  public static final String SYNTAX_DESCRIPTION =
+      "loadmap <filename> -format <conquest | domination>";
 
   private final MapStorageFactory d_mapStorageFactory;
 
@@ -92,7 +93,7 @@ public class LoadMapCommand extends AbstractCommand {
       ValidateMapService p_validateMapService)
       throws IllegalArgumentException {
     super(p_parameters, p_options);
-    d_mapStorageFactory = p_mapStorageFactory;
+    this.d_mapStorageFactory = p_mapStorageFactory;
     this.d_gameContext = p_gameContext;
     this.d_gameplayContext = p_gameplayContext;
     this.d_validateMapService = p_validateMapService;
@@ -120,25 +121,23 @@ public class LoadMapCommand extends AbstractCommand {
    */
   @Override
   protected void validateOptions(List<Option> p_options) throws IllegalArgumentException {
-//    if (p_options != null && !p_options.isEmpty()) {
-//      throw new IllegalArgumentException(
-//          "The '" + COMMAND_NAME + "' command does not expect any options.");
-//    }
     if (p_options.size() > 1) {
       throw new IllegalArgumentException(
-              "The '" + COMMAND_NAME + "' command expects a single parameter: the file format.");
+          "The '" + COMMAND_NAME + "' command expects a single parameter: the file format.");
     }
-    if(p_options.size() == 1) {
+    if (p_options.size() == 1) {
       String l_optionName = p_options.getFirst().getOptionName();
       if (!"format".equals(l_optionName)) {
         throw new IllegalArgumentException(
-                "Invalid option: '" + l_optionName + "'. Allowed option is 'format'.");
+            "Invalid option: '" + l_optionName + "'. Allowed option is 'format'.");
       }
 
       String l_optionValue = p_options.getFirst().getParameters().getFirst();
       if (!"conquest".equals(l_optionValue) && !"domination".equals(l_optionValue)) {
         throw new IllegalArgumentException(
-                "Invalid option parameter: '" + l_optionValue + "'. Allowed options are 'domination' or 'conquest'.");
+            "Invalid option parameter: '"
+                + l_optionValue
+                + "'. Allowed options are 'domination' or 'conquest'.");
       }
     }
   }
@@ -160,8 +159,7 @@ public class LoadMapCommand extends AbstractCommand {
     try {
 
       String fileFormat = "";
-      if(d_options.size() > 0)
-      {
+      if (!d_options.isEmpty()) {
         fileFormat = d_options.getFirst().getParameters().getFirst();
       }
 

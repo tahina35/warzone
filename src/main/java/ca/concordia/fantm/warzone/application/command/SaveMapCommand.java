@@ -10,7 +10,6 @@ import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.exceptions.InvalidMapException;
 import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
-import ca.concordia.fantm.warzone.infrastructure.DominationFileMapStorage;
 import java.util.List;
 
 /**
@@ -22,12 +21,16 @@ public class SaveMapCommand extends AbstractCommand {
   public static final String COMMAND_NAME = "savemap";
 
   /** The syntax description for this command. */
-  public static final String SYNTAX_DESCRIPTION = "savemap <filename> -format <conquest | domination>";
+  public static final String SYNTAX_DESCRIPTION =
+      "savemap <filename> -format <conquest | domination>";
 
   /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
 
+  /** The map storage factory. */
   private final MapStorageFactory d_mapStorageFactory;
+
+  /** Validate map service. */
   private final ValidateMapService d_validateMapService;
 
   /**
@@ -103,17 +106,19 @@ public class SaveMapCommand extends AbstractCommand {
       throw new IllegalArgumentException(
           "The '" + COMMAND_NAME + "' command expects a single parameter: the file format.");
     }
-    if(p_options.size() == 1) {
+    if (p_options.size() == 1) {
       String l_optionName = p_options.getFirst().getOptionName();
       if (!"format".equals(l_optionName)) {
         throw new IllegalArgumentException(
-                "Invalid option: '" + l_optionName + "'. Allowed option is 'format'.");
+            "Invalid option: '" + l_optionName + "'. Allowed option is 'format'.");
       }
 
       String l_optionValue = p_options.getFirst().getParameters().getFirst();
       if (!"conquest".equals(l_optionValue) && !"domination".equals(l_optionValue)) {
         throw new IllegalArgumentException(
-                "Invalid option parameter: '" + l_optionValue + "'. Allowed options are 'domination' or 'conquest'.");
+            "Invalid option parameter: '"
+                + l_optionValue
+                + "'. Allowed options are 'domination' or 'conquest'.");
       }
     }
   }
@@ -135,8 +140,7 @@ public class SaveMapCommand extends AbstractCommand {
       d_validateMapService.validate(gameMap);
 
       String fileFormat = "";
-      if(d_options.size() > 0)
-      {
+      if (!d_options.isEmpty()) {
         fileFormat = d_options.getFirst().getParameters().getFirst();
       }
 

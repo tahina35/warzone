@@ -14,8 +14,6 @@ import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
 import java.util.Collections;
 import java.util.List;
-
-import ca.concordia.fantm.warzone.infrastructure.DominationFileMapStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -57,7 +55,7 @@ public class SaveMapCommandTest {
         new SaveMapCommand(
             List.of("world.map"),
             Collections.emptyList(),
-                d_mapStorageFactoryMock,
+            d_mapStorageFactoryMock,
             d_gameContextMock,
             d_validateMapServiceMock);
   }
@@ -74,7 +72,7 @@ public class SaveMapCommandTest {
             new SaveMapCommand(
                 List.of("world.map"),
                 Collections.emptyList(),
-                    d_mapStorageFactoryMock,
+                d_mapStorageFactoryMock,
                 d_gameContextMock,
                 d_validateMapServiceMock));
   }
@@ -91,7 +89,7 @@ public class SaveMapCommandTest {
             new SaveMapCommand(
                 Collections.emptyList(),
                 Collections.emptyList(),
-                    d_mapStorageFactoryMock,
+                d_mapStorageFactoryMock,
                 d_gameContextMock,
                 d_validateMapServiceMock));
   }
@@ -108,7 +106,7 @@ public class SaveMapCommandTest {
             new SaveMapCommand(
                 List.of("world.map"),
                 List.of(mock(Option.class)),
-                    d_mapStorageFactoryMock,
+                d_mapStorageFactoryMock,
                 d_gameContextMock,
                 d_validateMapServiceMock));
   }

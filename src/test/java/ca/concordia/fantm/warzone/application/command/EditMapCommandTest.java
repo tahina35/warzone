@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.application.exceptions.MapStorageException;
+import ca.concordia.fantm.warzone.application.factory.MapStorageFactory;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.domain.GameMap;
@@ -35,6 +36,8 @@ public class EditMapCommandTest {
 
   @Mock private MapStorage d_mapStorageMock;
 
+  @Mock private MapStorageFactory d_mapStorageFactoryMock;
+
   /** Mocked instance of {@link GameContext}. */
   @Mock private GameContext d_gameContextMock;
 
@@ -49,6 +52,7 @@ public class EditMapCommandTest {
             List.of("world.map"),
             Collections.emptyList(),
             d_mapStorageMock,
+            d_mapStorageFactoryMock,
             d_mapEditorContextMock,
             d_gameContextMock);
   }
@@ -61,6 +65,7 @@ public class EditMapCommandTest {
                 List.of("world.map"),
                 Collections.emptyList(),
                 d_mapStorageMock,
+                d_mapStorageFactoryMock,
                 d_mapEditorContextMock,
                 d_gameContextMock));
   }
@@ -74,6 +79,7 @@ public class EditMapCommandTest {
                 Collections.emptyList(),
                 Collections.emptyList(),
                 d_mapStorageMock,
+                d_mapStorageFactoryMock,
                 d_mapEditorContextMock,
                 d_gameContextMock));
   }
@@ -87,6 +93,7 @@ public class EditMapCommandTest {
                 List.of("world.map"),
                 List.of(mock(Option.class)),
                 d_mapStorageMock,
+                d_mapStorageFactoryMock,
                 d_mapEditorContextMock,
                 d_gameContextMock));
   }
@@ -94,6 +101,8 @@ public class EditMapCommandTest {
   @Test
   void testExecute_SuccessfulMapLoad() throws MapStorageException {
     GameMap l_gameMapMock = mock(GameMap.class);
+
+    when(d_mapStorageFactoryMock.create("")).thenReturn(d_mapStorageMock);
 
     when(d_mapStorageMock.load("world.map")).thenReturn(l_gameMapMock);
 
@@ -106,6 +115,8 @@ public class EditMapCommandTest {
 
   @Test
   void testExecute_MapStorageException() throws MapStorageException {
+    when(d_mapStorageFactoryMock.create("")).thenReturn(d_mapStorageMock);
+
     when(d_mapStorageMock.load("world.map"))
         .thenThrow(new MapStorageException("Failed to load map."));
 
