@@ -32,7 +32,7 @@ public class PlayerBehaviorFactory {
   static {
     BEHAVIORS.put("random", AggressivePlayerBehavior.class);
     BEHAVIORS.put("aggressive", AggressivePlayerBehavior.class);
-    BEHAVIORS.put("benevolent", AggressivePlayerBehavior.class);
+    BEHAVIORS.put("benevolent", Benevolent.class);
     BEHAVIORS.put("cheater", Cheater.class);
   }
 

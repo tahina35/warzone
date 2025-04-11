@@ -154,14 +154,13 @@ public class GameplayService {
   /**
    * Implements a "cheat" mechanism where the specified player captures all adjacent enemy
    * countries. For each captured country, the number of armies is doubled, and the ownership is
-   * transferred to the cheating player. This method iterates through all countries on the map,
-   * identifies those adjacent to the player's territories but not owned by them, doubles their
-   * armies, and assigns them to the player.
+   * transferred to the cheating player.
    *
    * @param p_player The player initiating the cheat.
    * @return An unmodifiable collection of the countries captured by the player through cheating.
    */
   public Collection<Country> cheat(Player p_player) {
+
     Set<Country> ownedCountries = p_player.getCountries();
     List<Country> capturedCountries = new ArrayList<>();
     GameMap gameMap = d_gameplayStorage.getGameMap();

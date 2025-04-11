@@ -54,20 +54,26 @@ public class Cheater implements PlayerBehavior {
 
     if (d_orderCount == 0) {
       // Use the cheat method from GameplayService to capture countries
-      Collection<Country> l_targetCountries = d_gameplayService.cheat(p_player);
+      try {
+        Collection<Country> l_targetCountries = d_gameplayService.cheat(p_player);
 
-      if (!l_targetCountries.isEmpty()) {
-        StringBuilder countryNames = new StringBuilder();
-        for (Country country : l_targetCountries) {
-          if (countryNames.length() > 0) {
-            countryNames.append(", ");
+        if (!l_targetCountries.isEmpty()) {
+          StringBuilder countryNames = new StringBuilder();
+          for (Country country : l_targetCountries) {
+            if (countryNames.length() > 0) {
+              countryNames.append(", ");
+            }
+            countryNames.append(country.getName());
           }
-          countryNames.append(country.getName());
+          l_results.add(
+              String.format(
+                  "Player '%s' cheated: instantly captured [%s]",
+                  p_player.getName(), countryNames.toString()));
         }
-        l_results.add(
-            String.format(
-                "Player '%s' cheated: instantly captured [%s]",
-                p_player.getName(), countryNames.toString()));
+      } catch (Exception e) {
+
+        throw new IllegalStateException(
+            "Cheater AI failed during cheat execution: " + e.getMessage(), e);
       }
       d_orderCount++;
     } else {

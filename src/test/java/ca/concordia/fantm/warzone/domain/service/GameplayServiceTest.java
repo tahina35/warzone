@@ -153,16 +153,14 @@ public class GameplayServiceTest {
     Assertions.assertThrows(GameplayException.class, () -> d_gameplayService.assignCountries());
   }
 
-  /**
-   * Tests that cheat method captures adjacent enemy countries and doubles their armies.
-   *
-   * @throws GameplayException
-   */
+  /** Tests that cheat method captures adjacent enemy countries and doubles their armies. */
   @Test
-  void cheat_ShouldCaptureAdjacentEnemyCountries() throws GameplayException {
+  void cheat_ShouldCaptureAdjacentEnemyCountries() {
     Player l_player = new Player("Alice");
     Country l_ownedCountry = new Country("1");
     Country l_enemyCountry = new Country("2");
+    int initialEnemyArmies = 5;
+    l_enemyCountry.setArmies(initialEnemyArmies); // Set initial armies
     l_ownedCountry.addNeighbor(l_enemyCountry);
     l_enemyCountry.addNeighbor(l_ownedCountry);
     l_player.addCountry(l_ownedCountry);
@@ -180,7 +178,6 @@ public class GameplayServiceTest {
     Assertions.assertEquals(1, l_capturedCountries.size());
     Assertions.assertTrue(l_capturedCountries.contains(l_enemyCountry));
     Assertions.assertEquals(l_player, l_enemyCountry.getOwner());
-    Assertions.assertEquals(
-        0, l_ownedCountry.getNumArmies()); // Owned country should remain the same
+    Assertions.assertEquals(initialEnemyArmies * 2, l_enemyCountry.getNumArmies());
   }
 }
