@@ -122,7 +122,7 @@ public class GameplayContext implements GameplayStorage, Serializable {
   public void loadGame(GameMemento p_memento) {
     this.d_players.clear();
 
-    //this.d_players.addAll(p_memento.getPlayers());
+    // this.d_players.addAll(p_memento.getPlayers());
     for (Player player : p_memento.getPlayers()) {
       Set<Country> tempCountries = player.getCountries();
       player.resetCountries(tempCountries);

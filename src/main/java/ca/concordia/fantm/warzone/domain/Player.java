@@ -330,8 +330,12 @@ public class Player implements Serializable {
     return d_behavior.issueOrder(this);
   }
 
-  public void resetCountries(Set<Country> countries)
-  {
+  /**
+   * Resets the current set of countries with a new set.
+   *
+   * @param countries the new set of countries to be assigned
+   */
+  public void resetCountries(Set<Country> countries) {
     d_countries = new HashSet<>();
     d_countries.addAll(countries);
   }
