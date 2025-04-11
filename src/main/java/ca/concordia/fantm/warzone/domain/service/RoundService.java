@@ -1,5 +1,6 @@
 package ca.concordia.fantm.warzone.domain.service;
 
+import ca.concordia.fantm.warzone.domain.Card;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
 import java.io.Serializable;
@@ -92,6 +93,14 @@ public class RoundService implements Serializable {
       } catch (GameplayException e) {
         throw new RuntimeException(e);
       }
+    }
+
+    // Award cards
+    for (Player l_player : d_gameplayService.getPlayers()) {
+      Card card = l_player.grantCardIfConquered();
+      if (card != null)
+        l_results.add(
+            String.format("%s was awarded a %s card.", l_player.getName(), card.getType()));
     }
 
     return l_results;
