@@ -191,27 +191,27 @@ public class Country implements Serializable {
   /**
    * Modify the number of armies in the country.
    *
-   * @param p_armies number of armies to add (can be negative to subtract)
+   * @param p_units number of armies to add (can be negative to subtract)
    * @throws IllegalArgumentException if the operation results in negative armies
    */
-  public void modifyArmies(int p_armies) {
-    if (d_numArmies + p_armies < 0) {
+  public void modifyArmies(int p_units) {
+    if (d_numArmies + p_units < 0) {
       throw new IllegalArgumentException("Cannot have negative armies.");
     }
-    d_numArmies += p_armies;
+    d_numArmies += p_units;
   }
 
   /**
    * Sets the number of armies in the country.
    *
-   * @param p_armies the new total number of armies; must be non-negative
+   * @param p_units the new total number of armies; must be non-negative
    * @throws IllegalArgumentException if p_armies is negative
    */
-  public void setArmies(int p_armies) {
-    if (p_armies < 0) {
+  public void setArmies(int p_units) {
+    if (p_units < 0) {
       throw new IllegalArgumentException("Cannot have negative armies.");
     }
-    d_numArmies = p_armies;
+    d_numArmies = p_units;
   }
 
   /**

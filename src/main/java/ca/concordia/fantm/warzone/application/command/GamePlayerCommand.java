@@ -131,9 +131,9 @@ public class GamePlayerCommand extends AbstractCommand {
   @Override
   public GameState execute(GameState p_currentState) {
     try {
-      for (var l_option : d_options) {
+      for (Option l_option : d_options) {
         if (l_option.getOptionName().equals("add")) {
-          var l_playerName = l_option.getParameters().getFirst();
+          String l_playerName = l_option.getParameters().getFirst();
           String l_message;
           if (l_option.getParameters().size() == 1) {
             d_gameplayService.addPlayer(l_playerName, null);
@@ -152,7 +152,7 @@ public class GamePlayerCommand extends AbstractCommand {
           d_logger.log(l_message, p_currentState.getPhase());
         } else if (l_option.getOptionName().equals("remove")) {
 
-          var l_playerName = l_option.getParameters().getFirst();
+          String l_playerName = l_option.getParameters().getFirst();
 
           d_gameplayService.removePlayer(l_playerName);
           String l_message = "Player '" + l_playerName + "' was removed.";
