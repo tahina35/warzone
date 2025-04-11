@@ -142,8 +142,10 @@ public class Continent implements Serializable {
     if (p_other == this) {
       return true;
     }
-    if (p_other == null || !(p_other instanceof Continent)
-            || getContinentName() == null || ((Continent) p_other).getContinentName() == null) {
+    if (p_other == null
+        || !(p_other instanceof Continent)
+        || getContinentName() == null
+        || ((Continent) p_other).getContinentName() == null) {
       return false;
     }
     Continent l_continent = (Continent) p_other;
@@ -151,8 +153,8 @@ public class Continent implements Serializable {
   }
 
   /**
-   * Override of hashCode, based on Continent name ie continents with the same name will return the same
-   * hashcode
+   * Override of hashCode, based on Continent name ie continents with the same name will return the
+   * same hashcode
    *
    * @return hash code of the Continent object
    */
