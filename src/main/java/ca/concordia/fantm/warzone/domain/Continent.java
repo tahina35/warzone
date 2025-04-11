@@ -150,6 +150,12 @@ public class Continent implements Serializable {
     return this.getContinentName().equals(l_continent.getContinentName());
   }
 
+  /**
+   * Override of hashCode, based on Continent name ie continents with the same name will return the same
+   * hashcode
+   *
+   * @return hash code of the Continent object
+   */
   @Override
   public int hashCode() {
     return Objects.hash(d_name);
