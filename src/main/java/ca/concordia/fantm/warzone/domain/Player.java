@@ -18,7 +18,7 @@ public class Player implements Serializable {
   private final Queue<Order> d_orders;
 
   /** Set to store player countries. */
-  private final Set<Country> d_countries;
+  private Set<Country> d_countries;
 
   /** The available number of reinforcements */
   private int d_reinforcements;
@@ -328,6 +328,12 @@ public class Player implements Serializable {
       throw new IllegalStateException("Human players cannot issue orders automatically.");
     }
     return d_behavior.issueOrder(this);
+  }
+
+  public void resetCountries(Set<Country> countries)
+  {
+    d_countries = new HashSet<>();
+    d_countries.addAll(countries);
   }
 
   /**
