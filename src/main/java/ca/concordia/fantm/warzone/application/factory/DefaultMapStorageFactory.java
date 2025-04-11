@@ -7,6 +7,9 @@ import ca.concordia.fantm.warzone.infrastructure.DominationFileMapStorage;
 /** A factory class for creating instances of {@link MapStorage}. */
 public class DefaultMapStorageFactory implements MapStorageFactory {
 
+  /** Constructs a new instance of {@link DefaultMapStorageFactory}. */
+  public DefaultMapStorageFactory() {}
+
   /**
    * Creates a new instance of {@link MapStorage} based on the specified format. If the format is
    * empty or "domination", a new instance of {@link DominationFileMapStorage} is created. else if
