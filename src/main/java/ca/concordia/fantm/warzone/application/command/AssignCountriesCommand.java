@@ -5,10 +5,12 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.application.state.AssignReinforcementsState;
 import ca.concordia.fantm.warzone.application.state.GameState;
+import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -117,13 +119,13 @@ public class AssignCountriesCommand extends AbstractCommand {
   @Override
   public GameState execute(GameState p_currentState) {
     try {
-      var l_players = d_gameplayService.assignCountries();
+      Collection<Player> l_players = d_gameplayService.assignCountries();
 
       // Display the players' countries
-      for (var l_player : l_players) {
+      for (Player l_player : l_players) {
         d_gameContext.addMessage(l_player.getName() + " countries:");
 
-        for (var l_playerCountry : l_player.getCountries()) {
+        for (Country l_playerCountry : l_player.getCountries()) {
           d_gameContext.addMessage("- " + l_playerCountry.getName());
           d_logger.log(
               String.format(
