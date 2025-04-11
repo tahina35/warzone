@@ -1,12 +1,20 @@
 package ca.concordia.fantm.warzone.domain;
 
+import java.io.Serializable;
 import java.util.*;
 
 /** Class representing a Country */
-public class Country {
+public class Country implements Serializable {
+  /** Name of the country */
   private final String d_name;
+
+  /** Set of neighbor countries */
   private final Set<Country> d_neighbors = new LinkedHashSet<>();
+
+  /** An instance of a Continent class */
   private Continent d_continent;
+
+  /** Number of armies */
   private int d_numArmies;
 
   /** The player */
@@ -137,7 +145,7 @@ public class Country {
       return false;
     }
     Country l_country = (Country) p_other;
-    return d_name.equals(l_country.getName());
+    return d_name != null && d_name.equals(l_country.getName());
   }
 
   /**

@@ -1,9 +1,9 @@
 package ca.concordia.fantm.warzone.infrastructure;
 
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
+import ca.concordia.fantm.warzone.application.exceptions.MapStorageException;
+import ca.concordia.fantm.warzone.application.exceptions.NoSuchMapException;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
-import ca.concordia.fantm.warzone.application.storage.MapStorageException;
-import ca.concordia.fantm.warzone.application.storage.NoSuchMapException;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.exceptions.MapSerializationException;
 import ca.concordia.fantm.warzone.domain.service.mapSerializer.DominationMapSerializer;
@@ -67,7 +67,9 @@ public class DominationFileMapStorage implements MapStorage {
       Files.createDirectories(l_filePath.getParent());
       String l_mapContent = Files.readString(l_filePath, StandardCharsets.UTF_8);
 
-      return d_mapSerializer.deserialize(l_mapContent);
+      GameMap l_map = d_mapSerializer.deserialize(l_mapContent);
+      l_map.setName(p_fileName);
+      return l_map;
     } catch (MapSerializationException l_exception) {
       throw new MapStorageException(
           "Map file '"

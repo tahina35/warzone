@@ -29,7 +29,7 @@ public class GamePlayerCommand extends AbstractCommand {
    * <p>This field is accessed via reflection in the {@link AbstractCommandFactory}
    */
   public static final String SYNTAX_DESCRIPTION =
-      "gameplayer (-add <player_name> | -remove <player_name>)...";
+      "gameplayer (-add <player_name> [<behavior>] | -remove <player_name>)...";
 
   /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
@@ -106,9 +106,9 @@ public class GamePlayerCommand extends AbstractCommand {
             "Invalid option: '" + l_optionName + "'. Allowed options are 'add' or 'remove'.");
       }
 
-      if ("add".equals(l_optionName) && l_optionParams.size() != 1) {
+      if ("add".equals(l_optionName) && l_optionParams.size() != 1 && l_optionParams.size() != 2) {
         throw new IllegalArgumentException(
-            "Invalid parameter count for option 'add'. Expected 1 parameter, but received "
+            "Invalid parameter count for option 'add'. Expected 1 or 2 parameters, but received "
                 + l_optionParams.size()
                 + ". Provided: "
                 + l_optionParams);
@@ -134,9 +134,20 @@ public class GamePlayerCommand extends AbstractCommand {
       for (var l_option : d_options) {
         if (l_option.getOptionName().equals("add")) {
           var l_playerName = l_option.getParameters().getFirst();
-
-          d_gameplayService.addPlayer(l_playerName);
-          String l_message = "Player '" + l_playerName + "' was added to the game.";
+          String l_message;
+          if (l_option.getParameters().size() == 1) {
+            d_gameplayService.addPlayer(l_playerName, null);
+            l_message = "Human player '" + l_playerName + "' was added to the game.";
+          } else {
+            String l_behavior = l_option.getParameters().get(1);
+            d_gameplayService.addPlayer(l_playerName, l_behavior);
+            l_message =
+                "Computer player '"
+                    + l_playerName
+                    + "' with behavior '"
+                    + l_behavior
+                    + "' was added to the game.";
+          }
           d_gameContext.addMessage(l_message);
           d_logger.log(l_message, p_currentState.getPhase());
         } else if (l_option.getOptionName().equals("remove")) {

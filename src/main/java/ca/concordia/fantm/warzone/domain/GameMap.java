@@ -1,15 +1,19 @@
 package ca.concordia.fantm.warzone.domain;
 
+import java.io.Serializable;
 import java.util.*;
 
 /** Class representing the game map. It contains continents which themselves contain countries. */
-public class GameMap {
+public class GameMap implements Serializable {
 
   /**
    * A set containing the continents in the system. Uses a {@link LinkedHashSet} to maintain
    * insertion order.
    */
   private final Set<Continent> d_continents = new LinkedHashSet<>();
+
+  /** The map name */
+  private String d_name;
 
   /** Instantiates a new GameMap */
   public GameMap() {
@@ -152,5 +156,23 @@ public class GameMap {
    */
   public Set<Continent> getContinents() {
     return Collections.unmodifiableSet(d_continents);
+  }
+
+  /**
+   * Sets the name of the map.
+   *
+   * @param p_name the name to set for the map
+   */
+  public void setName(String p_name) {
+    this.d_name = p_name;
+  }
+
+  /**
+   * Returns the name of the map.
+   *
+   * @return the map name
+   */
+  public String getName() {
+    return this.d_name;
   }
 }

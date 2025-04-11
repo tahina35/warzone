@@ -3,6 +3,7 @@ package ca.concordia.fantm.warzone.application.commandfactory;
 import ca.concordia.fantm.warzone.application.command.AbstractCommand;
 import ca.concordia.fantm.warzone.application.command.InvalidCommandException;
 import ca.concordia.fantm.warzone.application.command.Option;
+import java.io.Serializable;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
@@ -13,7 +14,7 @@ import java.util.regex.Pattern;
  * Abstract factory class for creating command objects. Subclasses must register classes this
  * factory can create by passing them to this factory's parameterized constructor.
  */
-public abstract class AbstractCommandFactory {
+public abstract class AbstractCommandFactory implements Serializable {
 
   /** A map storing command names and their corresponding command classes. */
   protected final Map<String, Class<? extends AbstractCommand>> COMMAND_CLASS_REGISTRY =

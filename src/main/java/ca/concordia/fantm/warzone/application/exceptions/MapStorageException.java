@@ -1,4 +1,4 @@
-package ca.concordia.fantm.warzone.application.storage;
+package ca.concordia.fantm.warzone.application.exceptions;
 
 /** Exception thrown when an error occurs while loading a map in the application. */
 public class MapStorageException extends Exception {

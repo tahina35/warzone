@@ -3,8 +3,11 @@ package ca.concordia.fantm.warzone.application.state;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
+import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.application.logger.LogEntryBuffer;
+import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.service.RoundService;
+import ca.concordia.fantm.warzone.domain.service.TournamentService;
 import java.util.Collection;
 import java.util.List;
 
@@ -25,9 +28,16 @@ public class EndOfRoundState extends GameState {
   /** The logger used for recording messages. */
   private final LogEntryBuffer d_logger;
 
+  /** The tournament service instance */
+  private final TournamentService d_tournamentService;
+
   /** Constructs an EndOfRoundState using default singleton instances. */
   public EndOfRoundState() {
-    this(GameContext.getInstance(), RoundService.getInstance(), LogEntryBuffer.getInstance());
+    this(
+        GameContext.getInstance(),
+        ServiceFactory.getRoundService(),
+        LogEntryBuffer.getInstance(),
+        ServiceFactory.getTournamentService());
   }
 
   /**
@@ -36,12 +46,17 @@ public class EndOfRoundState extends GameState {
    * @param p_gameContext the game context instance
    * @param p_roundService the round service instance
    * @param p_logger the logger instance
+   * @param p_tournamentService the tournament service
    */
   public EndOfRoundState(
-      GameContext p_gameContext, RoundService p_roundService, LogEntryBuffer p_logger) {
+      GameContext p_gameContext,
+      RoundService p_roundService,
+      LogEntryBuffer p_logger,
+      TournamentService p_tournamentService) {
     this.d_gameContext = p_gameContext;
     this.d_roundService = p_roundService;
     this.d_logger = p_logger;
+    this.d_tournamentService = p_tournamentService;
   }
 
   /**
@@ -75,7 +90,27 @@ public class EndOfRoundState extends GameState {
       d_logger.log(l_result, getPhase());
     }
 
-    return new PromptToContinueState(this, new AssignReinforcementsState());
+    if (!d_roundService.isGameOver()) {
+      if (d_tournamentService.isTournamentActive()) {
+        return new TournamentState();
+      }
+      return new PromptToContinueState(this, new AssignReinforcementsState());
+    }
+
+    Player l_winner = d_roundService.getGameWinner();
+    if (l_winner != null) {
+      d_gameContext.addMessage(String.format("%s has won the game!", l_winner.getName()));
+      d_logger.log(String.format("%s has won the game!", l_winner.getName()));
+    } else {
+      d_gameContext.addMessage("All players have been defeated. The game ends in a draw!");
+      d_logger.log("All players have been defeated. The game ends in a draw!");
+    }
+
+    if (d_tournamentService.isTournamentActive()) {
+      return new TournamentState();
+    }
+
+    return new PromptToContinueState(this, new MapEditorState());
   }
 
   /**

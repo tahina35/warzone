@@ -5,15 +5,27 @@ import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
+import java.io.Serializable;
 import java.util.List;
 
 /** Represents an order to airlift armies from one country to another. */
-public class AirliftOrder implements Order, RequiresCard {
+public class AirliftOrder implements Order, RequiresCard, Serializable {
 
+  /** Source country */
   private final Country d_sourceCountry;
+
+  /** Destination country */
   private final Country d_destinationCountry;
+
+  /** Number of armies */
   private final int d_numArmies;
+
+  /** An instance of a Player. */
   private final Player d_player;
+
+  /**
+   * Service responsible for executing various game orders, such as deploying and advancing armies.
+   */
   private final ExecuteOrderService d_executeOrderService;
 
   /**

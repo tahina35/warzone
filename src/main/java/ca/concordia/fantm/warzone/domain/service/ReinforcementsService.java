@@ -4,6 +4,7 @@ import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -16,7 +17,7 @@ import java.util.stream.Collectors;
  * Service responsible for managing the assignment of reinforcements to players based on the number
  * of owned countries and continents.
  */
-public class ReinforcementsService {
+public class ReinforcementsService implements Serializable {
   /** The abstraction for managing player storage in a gameplay session */
   private final GameplayStorage d_gameplayStorage;
 

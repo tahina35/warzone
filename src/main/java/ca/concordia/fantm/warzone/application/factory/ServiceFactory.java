@@ -2,6 +2,7 @@ package ca.concordia.fantm.warzone.application.factory;
 
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
+import ca.concordia.fantm.warzone.domain.playerbehavior.PlayerBehaviorFactory;
 import ca.concordia.fantm.warzone.domain.service.CardsService;
 import ca.concordia.fantm.warzone.domain.service.mapSerializer.DominationMapSerializer;
 import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
@@ -9,7 +10,10 @@ import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
 import ca.concordia.fantm.warzone.domain.service.MapEditorService;
 import ca.concordia.fantm.warzone.domain.service.ReinforcementsService;
+import ca.concordia.fantm.warzone.domain.service.RoundService;
+import ca.concordia.fantm.warzone.domain.service.TournamentService;
 import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
+import ca.concordia.fantm.warzone.infrastructure.DominationFileMapStorage;
 
 /**
  * A factory class for creating instances of various services used in the application. This class
@@ -17,6 +21,45 @@ import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
  * properly initialized with the necessary contexts where required.
  */
 public class ServiceFactory {
+
+  /** The singleton instance of {@link RoundService} */
+  private static RoundService RoundServiceInstance;
+
+  /** The singleton instance of {@link TournamentService} */
+  private static TournamentService TournamentServiceInstance;
+
+  /**
+   * Returns a singleton instance of RoundService, constructed with a GameplayService dependency.
+   * Note: Not thread safe
+   *
+   * @return the singleton RoundService instance
+   */
+  public static RoundService getRoundService() {
+    if (RoundServiceInstance == null) {
+      GameplayService gameplayService = createGameplayService();
+      RoundServiceInstance = new RoundService(gameplayService);
+    }
+    return RoundServiceInstance;
+  }
+
+  /**
+   * Returns a singleton instance of {@link TournamentService}, constructed with a GameplayService
+   * dependency. Note: Not thread safe
+   *
+   * @return the singleton RoundService instance
+   */
+  public static TournamentService getTournamentService() {
+    if (TournamentServiceInstance == null) {
+      TournamentServiceInstance =
+          new TournamentService(
+              createGameplayService(),
+              new DominationFileMapStorage(),
+              createValidateMapService(),
+              new PlayerBehaviorFactory(GameplayContext.getInstance()),
+              GameplayContext.getInstance());
+    }
+    return TournamentServiceInstance;
+  }
 
   /** Constructs a new ServiceFactory */
   public ServiceFactory() {}

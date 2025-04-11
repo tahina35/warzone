@@ -1,6 +1,8 @@
 package ca.concordia.fantm.warzone.domain.service;
 
 import ca.concordia.fantm.warzone.domain.Player;
+import ca.concordia.fantm.warzone.domain.exceptions.GameplayException;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -13,24 +15,21 @@ import java.util.Set;
  * <p>This singleton service handles ceasefire relationships between players and processes
  * end-of-round logic by expiring active ceasefires.
  */
-public class RoundService {
+public class RoundService implements Serializable {
 
-  /** Singleton instance of {@link RoundService} */
-  private static final RoundService INSTANCE = new RoundService();
+  /** The Gameplay service */
+  private final GameplayService d_gameplayService;
 
   /** Set to track all ceasefire relationships. */
   private final Set<Ceasefire> d_ceasefires = new HashSet<>();
 
-  /** Private constructor to prevent instantiation */
-  private RoundService() {}
-
   /**
-   * Returns the singleton instance of the RoundService.
+   * Creates an instance of {@link RoundService}
    *
-   * @return the singleton RoundService instance
+   * @param p_gameplayService the {@link GameplayService}
    */
-  public static RoundService getInstance() {
-    return INSTANCE;
+  public RoundService(GameplayService p_gameplayService) {
+    this.d_gameplayService = p_gameplayService;
   }
 
   /**
@@ -53,11 +52,10 @@ public class RoundService {
    * @param p_player1 the first player
    * @param p_player2 the second player
    * @return {@code true} if a ceasefire exists between the players, {@code false} otherwise
-   * @throws IllegalArgumentException if either player is null
    */
   public boolean existsCeasefire(Player p_player1, Player p_player2) {
     if (p_player1 == null || p_player2 == null) {
-      throw new IllegalArgumentException("Players cannot be null.");
+      return false;
     }
     return d_ceasefires.contains(new Ceasefire(p_player1, p_player2));
   }
@@ -72,6 +70,8 @@ public class RoundService {
    */
   public List<String> handleEndOfRound() {
     List<String> l_results = new ArrayList<>();
+
+    // Clear ceasefires
     for (Ceasefire l_ceasefire : d_ceasefires) {
       l_results.add(
           String.format(
@@ -79,7 +79,44 @@ public class RoundService {
               l_ceasefire.getPlayer1().getName(), l_ceasefire.getPlayer2().getName()));
     }
     d_ceasefires.clear();
+
+    // Remove defeated players
+    for (Player l_player :
+        d_gameplayService.getPlayers().stream()
+            .filter(l_p -> l_p.getCountries().isEmpty())
+            .toList()) {
+      try {
+        d_gameplayService.removePlayer(l_player.getName());
+        l_results.add(
+            String.format("%s has been defeated and removed from the game.", l_player.getName()));
+      } catch (GameplayException e) {
+        throw new RuntimeException(e);
+      }
+    }
+
     return l_results;
+  }
+
+  /**
+   * Returns whether the game is over. A game is considered over when fewer than 2 players remain.
+   *
+   * @return true if the game is over, false otherwise
+   */
+  public boolean isGameOver() {
+    return d_gameplayService.getPlayers().size() < 2;
+  }
+
+  /**
+   * Returns the game winner if exactly one player remains.
+   *
+   * @return the remaining player if there's exactly one; otherwise null
+   */
+  public Player getGameWinner() {
+    if (d_gameplayService.getPlayers().size() != 1) {
+      return null;
+    }
+
+    return d_gameplayService.getPlayers().stream().findFirst().orElse(null);
   }
 
   /** Represents a symmetric ceasefire between two players. */

@@ -12,6 +12,7 @@ import ca.concordia.fantm.warzone.domain.order.BlockadeOrder;
 import ca.concordia.fantm.warzone.domain.order.BombOrder;
 import ca.concordia.fantm.warzone.domain.order.DeployOrder;
 import ca.concordia.fantm.warzone.domain.order.DiplomacyOrder;
+import java.io.Serializable;
 import java.util.Set;
 
 /**
@@ -21,7 +22,7 @@ import java.util.Set;
  * gameplay storage to retrieve game map information and ensures that orders are valid before
  * delegating order creation to the domain.
  */
-public class IssueOrderService {
+public class IssueOrderService implements Serializable {
 
   /** The abstraction for managing player storage in a gameplay session */
   private final GameplayStorage d_gameplayStorage;

@@ -3,13 +3,14 @@ package ca.concordia.fantm.warzone.domain.service;
 import ca.concordia.fantm.warzone.domain.Card;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
 /** Service responsible for managing the cards awarded to players. */
-public class CardsService {
+public class CardsService implements Serializable {
 
   /** The abstraction for managing player storage in a gameplay session */
   private final GameplayStorage d_gameplayStorage;

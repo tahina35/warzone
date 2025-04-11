@@ -5,13 +5,14 @@ import ca.concordia.fantm.warzone.application.logger.LogObserver;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.io.Serializable;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /** A class that writes log messages to a file. */
-public class FileLogger implements LogObserver {
+public class FileLogger implements LogObserver, Serializable {
 
   /**
    * String representing the path to access the logs in the game. This is a relative path from the

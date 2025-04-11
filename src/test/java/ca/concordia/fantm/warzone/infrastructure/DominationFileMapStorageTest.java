@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
+import ca.concordia.fantm.warzone.application.exceptions.MapStorageException;
+import ca.concordia.fantm.warzone.application.exceptions.NoSuchMapException;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
-import ca.concordia.fantm.warzone.application.storage.MapStorageException;
-import ca.concordia.fantm.warzone.application.storage.NoSuchMapException;
 import ca.concordia.fantm.warzone.domain.Continent;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;

@@ -5,6 +5,7 @@ import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
+import java.io.Serializable;
 import java.util.Collections;
 import java.util.List;
 
@@ -13,7 +14,7 @@ import java.util.List;
  *
  * <p>This order specifies a target country and the number of reinforcements to deploy.
  */
-public class DeployOrder implements Order {
+public class DeployOrder implements Order, Serializable {
 
   /** The target country for the deployment. */
   private final Country d_country;
@@ -24,6 +25,9 @@ public class DeployOrder implements Order {
   /** The player issuing the order. */
   private final Player d_player;
 
+  /**
+   * Service responsible for executing various game orders, such as deploying and advancing armies.
+   */
   private final ExecuteOrderService d_executeOrderService;
 
   /**

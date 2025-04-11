@@ -5,10 +5,11 @@ import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
 import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
+import java.io.Serializable;
 import java.util.List;
 
 /** Represents a order to bomb another country */
-public class BombOrder implements Order, RequiresCard {
+public class BombOrder implements Order, RequiresCard, Serializable {
 
   /** player issuing the order */
   private final Player d_player;

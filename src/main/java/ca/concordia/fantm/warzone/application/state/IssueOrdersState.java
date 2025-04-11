@@ -9,6 +9,8 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
+import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
+import ca.concordia.fantm.warzone.application.logger.LogEntryBuffer;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import java.util.*;
@@ -35,6 +37,9 @@ public class IssueOrdersState extends GameState implements MapDisplayable {
 
   /** Flag indicating whether map should be displayed */
   private boolean d_mapDisplayFlag;
+
+  /** The logger for recording game events and actions. */
+  private final LogEntryBuffer d_logger = LogEntryBuffer.getInstance();
 
   /**
    * Constructs an IssueOrdersState using the default command factory and the singleton game
@@ -70,7 +75,9 @@ public class IssueOrdersState extends GameState implements MapDisplayable {
    */
   @Override
   public void accept(GameView p_view) {
-    p_view.render(this);
+    if (!ServiceFactory.getTournamentService().isTournamentActive()) {
+      p_view.render(this);
+    }
   }
 
   /**
@@ -89,19 +96,33 @@ public class IssueOrdersState extends GameState implements MapDisplayable {
       return new ExecuteOrdersState();
     }
 
-    AbstractCommand l_command;
-    try {
-      l_command = d_commandFactory.createCommand(p_input.getCommand());
-    } catch (InvalidCommandException e) {
-      d_gameContext.addError(e.getMessage());
-      return this;
+    if (d_currentPlayer.isHuman()) {
+      AbstractCommand l_command;
+      try {
+        l_command = d_commandFactory.createCommand(p_input.getCommand());
+      } catch (InvalidCommandException e) {
+        d_gameContext.addError(e.getMessage());
+        return this;
+      }
+
+      if ((l_command instanceof PlayerCommand l_playerCommand)) {
+        l_playerCommand.setPlayer(d_currentPlayer);
+      }
+
+      return l_command.execute(this);
     }
 
-    if ((l_command instanceof PlayerCommand l_playerCommand)) {
-      l_playerCommand.setPlayer(d_currentPlayer);
+    List<String> l_results = d_currentPlayer.performIssueOrder();
+    for (String l_result : l_results) {
+      d_logger.log(l_result, getPhase());
     }
 
-    return l_command.execute(this);
+    if (l_results.isEmpty()) {
+      d_logger.log(d_currentPlayer.getName() + " ended their turn.", getPhase());
+      removeCurrentPlayer(); // No actions performed indicates the computer is done
+    }
+    nextPlayer();
+    return this;
   }
 
   /**
