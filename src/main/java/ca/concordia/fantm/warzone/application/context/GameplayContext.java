@@ -93,7 +93,7 @@ public class GameplayContext implements GameplayStorage, Serializable {
    */
   @Override
   public boolean containsPlayer(String p_playerName) {
-    return d_players.stream().anyMatch(player -> player.getName().equals(p_playerName));
+    return d_players.stream().anyMatch(l_player -> l_player.getName().equals(p_playerName));
   }
 
   /**

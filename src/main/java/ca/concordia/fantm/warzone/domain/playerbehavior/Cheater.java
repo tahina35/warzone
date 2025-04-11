@@ -19,17 +19,17 @@ public class Cheater implements PlayerBehavior, Serializable {
   private int d_orderCount = 0;
 
   /**
-   * Constructs a Cheater behavior with the specified issue order service and gameplay storage.
+   * Constructs a Cheater player behavior instance.
    *
-   * @param p_issueOrderService the service used to issue orders
-   * @param p_gameplayStorage the gameplay storage instance
-   * @param d_gameplayService The gameplay service instance.
+   * @param p_issueOrderService The issue order service instance.
+   * @param p_gameplayStorage The gameplay storage instance.
+   * @param p_gameplayService The gameplay service instance.
    */
   public Cheater(
       IssueOrderService p_issueOrderService,
       GameplayStorage p_gameplayStorage,
-      GameplayService d_gameplayService) {
-    this.d_gameplayService = d_gameplayService;
+      GameplayService p_gameplayService) {
+    this.d_gameplayService = p_gameplayService;
   }
 
   /**
@@ -56,17 +56,17 @@ public class Cheater implements PlayerBehavior, Serializable {
         Collection<Country> l_targetCountries = d_gameplayService.cheat(p_player);
 
         if (!l_targetCountries.isEmpty()) {
-          StringBuilder countryNames = new StringBuilder();
-          for (Country country : l_targetCountries) {
-            if (countryNames.length() > 0) {
-              countryNames.append(", ");
+          StringBuilder l_countryNames = new StringBuilder();
+          for (Country l_country : l_targetCountries) {
+            if (l_countryNames.length() > 0) {
+              l_countryNames.append(", ");
             }
-            countryNames.append(country.getName());
+            l_countryNames.append(l_country.getName());
           }
           l_results.add(
               String.format(
                   "Player '%s' cheated: instantly captured [%s]",
-                  p_player.getName(), countryNames.toString()));
+                  p_player.getName(), l_countryNames.toString()));
         }
       } catch (Exception e) {
 

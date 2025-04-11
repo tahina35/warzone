@@ -216,7 +216,7 @@ public class Benevolent implements PlayerBehavior, Serializable {
     int l_maxArmies = p_ownedCountries.stream().mapToInt(Country::getNumArmies).max().orElse(0);
 
     return p_ownedCountries.stream()
-        .filter(country -> country.getNumArmies() == l_maxArmies)
+        .filter(l_country -> l_country.getNumArmies() == l_maxArmies)
         .toList();
   }
 }

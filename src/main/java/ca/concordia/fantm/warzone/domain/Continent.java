@@ -107,8 +107,8 @@ public class Continent implements Serializable {
   public String toString() {
     StringBuilder l_countryNames = new StringBuilder();
 
-    for (Country country : d_countries) {
-      l_countryNames.append(country.getName()).append(", ");
+    for (Country l_country : d_countries) {
+      l_countryNames.append(l_country.getName()).append(", ");
     }
 
     if (!d_countries.isEmpty()) {

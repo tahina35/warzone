@@ -193,11 +193,11 @@ public class ConsoleMapRenderer {
      * @return true if both country are the same
      */
     @Override
-    public boolean equals(Object d_other) {
-      if (d_other == this) {
+    public boolean equals(Object p_other) {
+      if (p_other == this) {
         return true;
       }
-      if (!(d_other instanceof Pair l_other)) {
+      if (!(p_other instanceof Pair l_other)) {
         return false;
       }
       return this.d_x.equals(l_other.d_x) && this.d_y.equals(l_other.d_y);

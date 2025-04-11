@@ -155,8 +155,8 @@ public class AggressivePlayerBehavior implements PlayerBehavior, Serializable {
 
         } else {
           // move armies from the strongest country closer to enemy country
-          String l_res = advanceArmiesCloserToEnemyCountry(l_strongestCountry, p_player);
-          l_results.add(l_res);
+          String l_result = advanceArmiesCloserToEnemyCountry(l_strongestCountry, p_player);
+          l_results.add(l_result);
         }
 
         d_hasAttacked = true;

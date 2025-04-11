@@ -80,14 +80,14 @@ public class RandomPlayerBehavior implements PlayerBehavior, Serializable {
                 "Player '%s' issued a deploy order: %d reinforcements to [%s]",
                 p_player.getName(), l_availableReinforcements, l_randomCountryDeploy.getName()));
 
-        Random rand = new Random();
+        Random l_rand = new Random();
         if (l_possibleAttackingCountry.size() != 0) {
           if (l_possibleAttackingCountry.size() == 1) {
-            d_numbOfAttack = rand.nextInt(l_possibleAttackingCountry.size() + 1);
-            d_numbOfMove = rand.nextInt(l_possibleAttackingCountry.size() + 1);
+            d_numbOfAttack = l_rand.nextInt(l_possibleAttackingCountry.size() + 1);
+            d_numbOfMove = l_rand.nextInt(l_possibleAttackingCountry.size() + 1);
           }
-          d_numbOfAttack = rand.nextInt(l_possibleAttackingCountry.size());
-          d_numbOfMove = rand.nextInt(l_possibleAttackingCountry.size());
+          d_numbOfAttack = l_rand.nextInt(l_possibleAttackingCountry.size());
+          d_numbOfMove = l_rand.nextInt(l_possibleAttackingCountry.size());
         }
 
       } catch (OrderException e) {
@@ -160,16 +160,16 @@ public class RandomPlayerBehavior implements PlayerBehavior, Serializable {
             }
             if (l_toCountry != null) {
               try {
-                int armyMove = l_rand.nextInt(l_fromCountry.getNumArmies()) + 1;
+                int l_armyMove = l_rand.nextInt(l_fromCountry.getNumArmies()) + 1;
                 d_issueOrderService.issueAdvance(
-                    p_player, l_fromCountry.getName(), l_toCountry.getName(), armyMove);
+                    p_player, l_fromCountry.getName(), l_toCountry.getName(), l_armyMove);
                 l_results.add(
                     String.format(
                         "Player '%s' issued an advance order from [%s] to [%s] with %d armies.",
                         p_player.getName(),
                         l_fromCountry.getName(),
                         l_toCountry.getName(),
-                        armyMove));
+                        l_armyMove));
               } catch (OrderException e) {
                 throw new RuntimeException(e);
               }

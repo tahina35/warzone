@@ -38,7 +38,7 @@ public class TournamentCommand extends AbstractCommand {
   private final GameContext d_gameContext;
 
   /** The domain layer service that encapsulates tournament logic. */
-  private final TournamentService d_tournmentService;
+  private final TournamentService d_tournamentService;
 
   /**
    * Constructs a new TournamentCommand with the specified parameters and options.
@@ -70,7 +70,7 @@ public class TournamentCommand extends AbstractCommand {
       throws IllegalArgumentException {
     super(p_parameters, p_options);
     this.d_gameContext = p_gameContext;
-    this.d_tournmentService = p_tournamentService;
+    this.d_tournamentService = p_tournamentService;
   }
 
   /**
@@ -219,7 +219,7 @@ public class TournamentCommand extends AbstractCommand {
     }
 
     try {
-      d_tournmentService.startTournament(l_mapFiles, l_playerBehaviors, l_numGames, l_maxRounds);
+      d_tournamentService.startTournament(l_mapFiles, l_playerBehaviors, l_numGames, l_maxRounds);
     } catch (TournamentException l_e) {
       d_gameContext.addError("Failed to start tournament: " + l_e.getMessage());
       return p_currentState;

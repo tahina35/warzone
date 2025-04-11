@@ -162,19 +162,19 @@ public class GameplayService implements Serializable {
    */
   public Collection<Country> cheat(Player p_player) {
 
-    Set<Country> ownedCountries = p_player.getCountries();
-    List<Country> capturedCountries = new ArrayList<>();
-    GameMap gameMap = d_gameplayStorage.getGameMap();
-    Set<Continent> continents = gameMap.getContinents();
+    Set<Country> l_ownedCountries = p_player.getCountries();
+    List<Country> l_capturedCountries = new ArrayList<>();
+    GameMap l_gameMap = d_gameplayStorage.getGameMap();
+    Set<Continent> l_continents = l_gameMap.getContinents();
 
     // Identify countries to capture
-    for (Continent continent : continents) {
-      for (Country country : continent.getCountries()) {
-        if (!ownedCountries.contains(country)) { // Not owned by the player
-          Set<Country> neighbors = country.getNeighbors();
-          for (Country neighbor : neighbors) {
-            if (ownedCountries.contains(neighbor)) {
-              capturedCountries.add(country);
+    for (Continent l_continent : l_continents) {
+      for (Country l_country : l_continent.getCountries()) {
+        if (!l_ownedCountries.contains(l_country)) { // Not owned by the player
+          Set<Country> l_neighbors = l_country.getNeighbors();
+          for (Country l_neighbor : l_neighbors) {
+            if (l_ownedCountries.contains(l_neighbor)) {
+              l_capturedCountries.add(l_country);
               break; // Found a neighbor, add and move to next country
             }
           }
@@ -183,13 +183,13 @@ public class GameplayService implements Serializable {
     }
 
     // Update ownership and armies
-    for (Country country : capturedCountries) {
-      int currentArmies = country.getNumArmies();
-      country.modifyArmies(currentArmies); // double the armies
-      country.setOwner(p_player);
+    for (Country l_country : l_capturedCountries) {
+      int l_currentArmies = l_country.getNumArmies();
+      l_country.modifyArmies(l_currentArmies); // double the armies
+      l_country.setOwner(p_player);
     }
 
-    return Collections.unmodifiableList(capturedCountries);
+    return Collections.unmodifiableList(l_capturedCountries);
   }
 
   /** Resets the game map and players */
