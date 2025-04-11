@@ -257,6 +257,8 @@ public class TournamentService {
    */
   public void handleTournamentOver() {
     this.d_isTournamentActive = false;
+    this.d_isMapSeriesActive = false;
+    this.d_isGameActive = false;
     d_logger.log("Tournament is over.", "Tournament");
 
     if (!d_results.isEmpty()) {
@@ -286,6 +288,8 @@ public class TournamentService {
    */
   public boolean isTournamentOver() {
     return !this.d_mapIterator.hasNext()
+        && !d_isMapSeriesActive
+        && !d_isGameActive
         && this.d_numGamesRemaining <= 0
         && this.d_numRoundsRemaining <= 0;
   }
@@ -365,7 +369,10 @@ public class TournamentService {
    * @return true if the map series is over; false otherwise.
    */
   public boolean isMapSeriesOver() {
-    return d_isMapSeriesActive && this.d_numGamesRemaining <= 0 && this.d_numRoundsRemaining <= 0;
+    return d_isMapSeriesActive
+        && !d_isGameActive
+        && this.d_numGamesRemaining <= 0
+        && this.d_numRoundsRemaining <= 0;
   }
 
   /** Handles the completion of the current map series. */

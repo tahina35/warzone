@@ -3,7 +3,6 @@ package ca.concordia.fantm.warzone.application.factory;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.domain.playerbehavior.PlayerBehaviorFactory;
-import ca.concordia.fantm.warzone.domain.service.CardsService;
 import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
@@ -63,15 +62,6 @@ public class ServiceFactory {
 
   /** Constructs a new ServiceFactory */
   public ServiceFactory() {}
-
-  /**
-   * Creates and returns an instance of {@link CardsService}.
-   *
-   * @return a new {@code CardsService} instance.
-   */
-  public static CardsService createCardsService() {
-    return new CardsService(GameplayContext.getInstance());
-  }
 
   /**
    * Creates and returns an instance of {@link GameplayService}.
