@@ -1,6 +1,7 @@
 package ca.concordia.fantm.warzone.application.context;
 
 import ca.concordia.fantm.warzone.application.engine.GameMemento;
+import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
@@ -120,7 +121,15 @@ public class GameplayContext implements GameplayStorage, Serializable {
    */
   public void loadGame(GameMemento p_memento) {
     this.d_players.clear();
-    this.d_players.addAll(p_memento.getPlayers());
+
+    //this.d_players.addAll(p_memento.getPlayers());
+    for (Player player : p_memento.getPlayers()) {
+      Set<Country> tempCountries = player.getCountries();
+      player.resetCountries(tempCountries);
+
+      this.d_players.add(player);
+    }
+
     this.d_map = p_memento.getMap();
   }
 }
