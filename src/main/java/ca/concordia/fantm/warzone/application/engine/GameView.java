@@ -60,4 +60,11 @@ public interface GameView {
    * @param p_state state to render
    */
   void render(MapEditorState p_state);
+
+  /**
+   * Renders the TournamentResultsState.
+   *
+   * @param p_state state to render
+   */
+  void render(TournamentResultsState p_state);
 }

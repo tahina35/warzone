@@ -46,6 +46,7 @@ public class GameplayContext implements GameplayStorage {
    *
    * @param p_map The new {@link GameMap} to set.
    */
+  @Override
   public void setMap(GameMap p_map) {
     this.d_map = p_map;
   }
@@ -104,6 +105,7 @@ public class GameplayContext implements GameplayStorage {
   }
 
   /** Resets the game map and players */
+  @Override
   public void reset() {
     this.d_map = new GameMap();
     this.d_players.clear();

@@ -18,6 +18,7 @@ public class MapEditorCommandFactory extends AbstractCommandFactory {
             ValidateMapCommand.class,
             EditContinentCommand.class,
             EditCountryCommand.class,
-            EditNeighborCommand.class));
+            EditNeighborCommand.class,
+            TournamentCommand.class));
   }
 }

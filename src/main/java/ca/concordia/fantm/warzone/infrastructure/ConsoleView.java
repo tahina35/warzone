@@ -9,6 +9,7 @@ import ca.concordia.fantm.warzone.domain.Card;
 import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.order.Order;
+import ca.concordia.fantm.warzone.domain.service.GameResult;
 import java.io.PrintStream;
 import java.util.Collection;
 import java.util.List;
@@ -175,6 +176,72 @@ public class ConsoleView implements GameView {
     renderCommandSyntaxDescriptions(p_state);
     renderMessageSection();
     renderCommandPrompt();
+  }
+
+  /**
+   * Renders the TournamentResultsState.
+   *
+   * @param p_state state to render
+   */
+  @Override
+  public void render(TournamentResultsState p_state) {
+    clear();
+    renderTitleBanner(p_state);
+    renderTournamentResultsSection(p_state.getResults());
+    d_gameContext.consumeMessages(); // Clear messages
+    d_gameContext.consumeErrors(); // Clear errors
+    renderMessageSection();
+    renderContinuePrompt();
+  }
+
+  private void renderTournamentResultsSection(List<GameResult> p_results) {
+    if (p_results == null || p_results.isEmpty()) {
+      d_out.println("No tournament results available.");
+      return;
+    }
+
+    // ANSI color codes for styling.
+    final String l_reset = "\u001B[0m";
+    final String l_headerColor = "\u001B[1;33m"; // Bold yellow for headers
+    final String l_valueColor = "\u001B[1;37m"; // Bold white for values
+
+    // Define fixed column widths.
+    int l_mapNameColWidth = 20;
+    int l_gameNumberColWidth = 15;
+    int l_winnerColWidth = 20;
+
+    // Build and print the table header.
+    String headerLine =
+        padRight(l_headerColor + "Map Name" + l_reset, l_mapNameColWidth)
+            + " "
+            + padRight(l_headerColor + "Game Number" + l_reset, l_gameNumberColWidth)
+            + " "
+            + padRight(l_headerColor + "Winner" + l_reset, l_winnerColWidth);
+    d_out.println(headerLine);
+
+    // Build and print the separator line.
+    String separatorLine =
+        padRight(l_headerColor + "--------------------" + l_reset, l_mapNameColWidth)
+            + " "
+            + padRight(l_headerColor + "---------------" + l_reset, l_gameNumberColWidth)
+            + " "
+            + padRight(l_headerColor + "--------------------" + l_reset, l_winnerColWidth);
+    d_out.println(separatorLine);
+
+    // Render each game result.
+    for (GameResult result : p_results) {
+      // Use "-" to denote a draw if winner is null.
+      String winnerDisplay = (result.getWinner() == null ? "-" : result.getWinner());
+
+      String row =
+          padRight(l_valueColor + result.getMapName() + l_reset, l_mapNameColWidth)
+              + " "
+              + padRight(l_valueColor + result.getGameNumber() + l_reset, l_gameNumberColWidth)
+              + " "
+              + padRight(l_valueColor + winnerDisplay + l_reset, l_winnerColWidth);
+      d_out.println(row);
+    }
+    d_out.println();
   }
 
   /**

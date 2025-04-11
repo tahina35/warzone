@@ -191,4 +191,9 @@ public class GameplayService {
 
     return Collections.unmodifiableList(capturedCountries);
   }
+
+  /** Resets the game map and players */
+  public void reset() {
+    d_gameplayStorage.reset();
+  }
 }

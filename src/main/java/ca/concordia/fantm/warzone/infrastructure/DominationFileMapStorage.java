@@ -67,7 +67,9 @@ public class DominationFileMapStorage implements MapStorage {
       Files.createDirectories(l_filePath.getParent());
       String l_mapContent = Files.readString(l_filePath, StandardCharsets.UTF_8);
 
-      return d_mapSerializer.deserialize(l_mapContent);
+      GameMap l_map = d_mapSerializer.deserialize(l_mapContent);
+      l_map.setName(p_fileName);
+      return l_map;
     } catch (MapSerializationException l_exception) {
       throw new MapStorageException(
           "Map file '"

@@ -50,7 +50,9 @@ public class AssignReinforcementsState extends GameState {
    */
   @Override
   public void accept(GameView p_view) {
-    p_view.render(this);
+    if (!ServiceFactory.getTournamentService().isTournamentActive()) {
+      p_view.render(this);
+    }
   }
 
   /**

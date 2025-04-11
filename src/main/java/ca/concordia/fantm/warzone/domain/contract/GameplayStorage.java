@@ -11,6 +11,13 @@ import java.util.List;
 public interface GameplayStorage {
 
   /**
+   * Sets the current game map.
+   *
+   * @param p_map The new {@link GameMap} to set.
+   */
+  void setMap(GameMap p_map);
+
+  /**
    * Adds a player to the storage.
    *
    * @param p_player the player to be added.
@@ -48,4 +55,7 @@ public interface GameplayStorage {
 
   /** Shuffles the player list. */
   void shufflePlayers();
+
+  /** Resets the game map and players */
+  void reset();
 }

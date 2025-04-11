@@ -30,9 +30,9 @@ public class PlayerBehaviorFactory {
   private static final Map<String, Class<? extends PlayerBehavior>> BEHAVIORS = new HashMap<>();
 
   static {
-    BEHAVIORS.put("random", ExamplePlayerBehavior.class);
+    BEHAVIORS.put("random", AggressivePlayerBehavior.class);
     BEHAVIORS.put("aggressive", AggressivePlayerBehavior.class);
-    BEHAVIORS.put("benevolent", ExamplePlayerBehavior.class);
+    BEHAVIORS.put("benevolent", AggressivePlayerBehavior.class);
     BEHAVIORS.put("cheater", Cheater.class);
   }
 

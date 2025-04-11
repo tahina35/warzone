@@ -9,6 +9,7 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.engine.GameInput;
 import ca.concordia.fantm.warzone.application.engine.GameView;
+import ca.concordia.fantm.warzone.application.factory.ServiceFactory;
 import ca.concordia.fantm.warzone.application.logger.LogEntryBuffer;
 import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
@@ -74,7 +75,9 @@ public class IssueOrdersState extends GameState implements MapDisplayable {
    */
   @Override
   public void accept(GameView p_view) {
-    p_view.render(this);
+    if (!ServiceFactory.getTournamentService().isTournamentActive()) {
+      p_view.render(this);
+    }
   }
 
   /**

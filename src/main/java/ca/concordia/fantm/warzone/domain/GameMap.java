@@ -11,6 +11,8 @@ public class GameMap {
    */
   private final Set<Continent> d_continents = new LinkedHashSet<>();
 
+  private String d_name;
+
   /** Instantiates a new GameMap */
   public GameMap() {
     super();
@@ -152,5 +154,23 @@ public class GameMap {
    */
   public Set<Continent> getContinents() {
     return Collections.unmodifiableSet(d_continents);
+  }
+
+  /**
+   * Sets the name of the map.
+   *
+   * @param p_name the name to set for the map
+   */
+  public void setName(String p_name) {
+    this.d_name = p_name;
+  }
+
+  /**
+   * Returns the name of the map.
+   *
+   * @return the map name
+   */
+  public String getName() {
+    return this.d_name;
   }
 }

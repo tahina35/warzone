@@ -5,6 +5,7 @@ import ca.concordia.fantm.warzone.domain.Player;
 import ca.concordia.fantm.warzone.domain.contract.GameplayStorage;
 import ca.concordia.fantm.warzone.domain.enums.CardType;
 import ca.concordia.fantm.warzone.domain.exceptions.OrderException;
+import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
 import java.util.*;
 import java.util.AbstractMap.SimpleEntry;
@@ -32,9 +33,12 @@ public class AggressivePlayerBehavior implements PlayerBehavior {
    *
    * @param p_issueOrderService the service used to issue orders
    * @param p_gameplayStorage the gameplay storage instance
+   * @param p_gameplayService the gameplay service instance
    */
   public AggressivePlayerBehavior(
-      IssueOrderService p_issueOrderService, GameplayStorage p_gameplayStorage) {
+      IssueOrderService p_issueOrderService,
+      GameplayStorage p_gameplayStorage,
+      GameplayService p_gameplayService) {
     this.d_issueOrderService = p_issueOrderService;
     this.d_gameplayStorage = p_gameplayStorage;
   }
