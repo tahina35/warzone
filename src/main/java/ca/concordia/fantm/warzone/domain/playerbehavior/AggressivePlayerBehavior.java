@@ -196,7 +196,8 @@ public class AggressivePlayerBehavior implements PlayerBehavior, Serializable {
     Country l_weakestCountry = null;
 
     for (Country l_country : p_sourceCountry.getNeighbors()) {
-      if (l_country.getOwner() != null && !l_country.getOwner().equals(p_sourceCountry.getOwner())
+      if (l_country.getOwner() != null
+          && !l_country.getOwner().equals(p_sourceCountry.getOwner())
           && l_country.getNumArmies() < l_minArmies) {
         l_minArmies = l_country.getNumArmies();
         l_weakestCountry = l_country;
@@ -334,8 +335,9 @@ public class AggressivePlayerBehavior implements PlayerBehavior, Serializable {
 
       // Check all neighbors
       for (Country l_neighbor : l_current.getNeighbors()) {
-        if (l_neighbor.getOwner() != null && l_neighbor.getOwner().equals(p_player)
-                && !l_visited.contains(l_neighbor)) {
+        if (l_neighbor.getOwner() != null
+            && l_neighbor.getOwner().equals(p_player)
+            && !l_visited.contains(l_neighbor)) {
           if (l_neighbor.getNumArmies() != 0) {
             l_results.add(new Country[] {l_neighbor, l_current});
           }
