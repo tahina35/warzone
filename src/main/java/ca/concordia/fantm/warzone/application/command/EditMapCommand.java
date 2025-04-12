@@ -7,6 +7,8 @@ import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.application.exceptions.MapStorageException;
 import ca.concordia.fantm.warzone.application.exceptions.NoSuchMapException;
+import ca.concordia.fantm.warzone.application.factory.DefaultMapStorageFactory;
+import ca.concordia.fantm.warzone.application.factory.MapStorageFactory;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.domain.GameMap;
@@ -31,7 +33,11 @@ public class EditMapCommand extends AbstractCommand {
    *
    * <p>This field is accessed via reflection in the {@link AbstractCommandFactory}
    */
-  public static final String SYNTAX_DESCRIPTION = "editmap <filename>";
+  public static final String SYNTAX_DESCRIPTION =
+      "editmap <filename> -format <conquest | domination>";
+
+  /** The map storage factory. */
+  private final MapStorageFactory d_mapStorageFactory;
 
   /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
@@ -52,6 +58,7 @@ public class EditMapCommand extends AbstractCommand {
         parameters,
         options,
         new DominationFileMapStorage(),
+        new DefaultMapStorageFactory(),
         MapEditorContext.getInstance(),
         GameContext.getInstance());
   }
@@ -62,6 +69,7 @@ public class EditMapCommand extends AbstractCommand {
    * @param p_parameters the list of parameters
    * @param p_options the list of options
    * @param p_mapLoader The {@link MapStorage} used to load maps.
+   * @param p_mapStorageFactory The {@link MapStorageFactory} used create map storage instance.
    * @param p_mapEditorContext The {@link MapEditorContext} managing map editor state.
    * @param p_gameContext The {@link GameContext} managing game state.
    * @throws IllegalArgumentException if the parameters or options are invalid
@@ -70,14 +78,16 @@ public class EditMapCommand extends AbstractCommand {
       List<String> p_parameters,
       List<Option> p_options,
       MapStorage p_mapLoader,
+      MapStorageFactory p_mapStorageFactory,
       MapEditorContext p_mapEditorContext,
       GameContext p_gameContext)
       throws IllegalArgumentException {
 
     super(p_parameters, p_options);
-    d_mapStorage = p_mapLoader;
-    d_mapEditorContext = p_mapEditorContext;
-    d_gameContext = p_gameContext;
+    this.d_mapStorageFactory = p_mapStorageFactory;
+    this.d_mapStorage = p_mapLoader;
+    this.d_mapEditorContext = p_mapEditorContext;
+    this.d_gameContext = p_gameContext;
   }
 
   /**
@@ -107,9 +117,24 @@ public class EditMapCommand extends AbstractCommand {
    */
   @Override
   protected void validateOptions(List<Option> p_options) throws IllegalArgumentException {
-    if (p_options != null && !p_options.isEmpty()) {
+    if (p_options.size() > 1) {
       throw new IllegalArgumentException(
-          "The '" + COMMAND_NAME + "' command does not expect any options.");
+          "The '" + COMMAND_NAME + "' command expects a single parameter: the file format.");
+    }
+    if (p_options.size() == 1) {
+      String l_optionName = p_options.getFirst().getOptionName();
+      if (!"format".equals(l_optionName)) {
+        throw new IllegalArgumentException(
+            "Invalid option: '" + l_optionName + "'. Allowed option is 'format'.");
+      }
+
+      String l_optionValue = p_options.getFirst().getParameters().getFirst();
+      if (!"conquest".equals(l_optionValue) && !"domination".equals(l_optionValue)) {
+        throw new IllegalArgumentException(
+            "Invalid option parameter: '"
+                + l_optionValue
+                + "'. Allowed options are 'domination' or 'conquest'.");
+      }
     }
   }
 
@@ -129,7 +154,10 @@ public class EditMapCommand extends AbstractCommand {
     String l_fileName = d_parameters.getFirst();
 
     try {
-      GameMap l_map = d_mapStorage.load(l_fileName);
+      String fileFormat = "";
+      if (!d_options.isEmpty()) fileFormat = d_options.getFirst().getParameters().getFirst();
+
+      GameMap l_map = d_mapStorageFactory.create(fileFormat).load(l_fileName);
       d_mapEditorContext.setMap(l_map);
       d_gameContext.addMessage("Successfully loaded map file '" + l_fileName + "' for editing.");
       d_logger.log("Loaded map '" + l_fileName + "' for editing.", p_currentState.getPhase());

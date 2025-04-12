@@ -1,0 +1,28 @@
+﻿@startuml
+
+interface MapStorage {
+  + GameMap load(String p_filename)
+  + void save(String p_filename)
+}
+
+class DominationFileMapStorage implements MapStorage {
+  + GameMap load(String p_filename)
+  + void save(String p_filename)
+}
+
+class ConquestFileMapReader {
+  + GameMap loadMap(String p_filename)
+  + void saveMap(String p_filename)
+}
+
+class ConquestFileReaderAdapter implements MapStorage {
+  - ConquestFileMapReader d_conquestFileMapReader
+  + GameMap load(String p_filename)
+  + void save(String p_filename)
+}
+
+MapStorage <|.. DominationFileMapStorage
+MapStorage <|.. ConquestFileReaderAdapter
+ConquestFileReaderAdapter --> ConquestFileMapReader
+
+@enduml

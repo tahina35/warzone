@@ -1,4 +1,4 @@
-package ca.concordia.fantm.warzone.domain.service;
+package ca.concordia.fantm.warzone.domain.service.mapSerializer;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;

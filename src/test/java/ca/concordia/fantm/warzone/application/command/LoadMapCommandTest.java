@@ -8,6 +8,7 @@ import static org.mockito.Mockito.*;
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.exceptions.MapStorageException;
+import ca.concordia.fantm.warzone.application.factory.MapStorageFactory;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.state.LobbyState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
@@ -32,6 +33,9 @@ class LoadMapCommandTest {
   /** Mocked instance of {@link MapStorage}. */
   @Mock private MapStorage d_mapStorageMock;
 
+  /** Mocked instance of {@link MapStorageFactory}. */
+  @Mock private MapStorageFactory d_mapStorageFactoryMock;
+
   /** Mocked instance of {@link GameContext}. */
   @Mock private GameContext d_gameContextMock;
 
@@ -54,7 +58,7 @@ class LoadMapCommandTest {
         new LoadMapCommand(
             List.of("world.map"),
             Collections.emptyList(),
-            d_mapStorageMock,
+            d_mapStorageFactoryMock,
             d_gameContextMock,
             d_gameplayContextMock,
             d_validateMapServiceMock);
@@ -71,7 +75,7 @@ class LoadMapCommandTest {
             new LoadMapCommand(
                 List.of("world.map"),
                 Collections.emptyList(),
-                d_mapStorageMock,
+                d_mapStorageFactoryMock,
                 d_gameContextMock,
                 d_gameplayContextMock,
                 d_validateMapServiceMock));
@@ -89,7 +93,7 @@ class LoadMapCommandTest {
             new LoadMapCommand(
                 Collections.emptyList(),
                 Collections.emptyList(),
-                d_mapStorageMock,
+                d_mapStorageFactoryMock,
                 d_gameContextMock,
                 d_gameplayContextMock,
                 d_validateMapServiceMock));
@@ -107,7 +111,7 @@ class LoadMapCommandTest {
             new LoadMapCommand(
                 List.of("world.map"),
                 List.of(mock(Option.class)),
-                d_mapStorageMock,
+                d_mapStorageFactoryMock,
                 d_gameContextMock,
                 d_gameplayContextMock,
                 d_validateMapServiceMock));
@@ -123,6 +127,8 @@ class LoadMapCommandTest {
    */
   @Test
   void testExecute_SuccessfulMapLoad() throws MapStorageException, InvalidMapException {
+    when(d_mapStorageFactoryMock.create("")).thenReturn(d_mapStorageMock);
+
     GameMap l_gameMapMock = mock(GameMap.class);
     when(d_mapStorageMock.load("world.map")).thenReturn(l_gameMapMock);
 
@@ -143,6 +149,8 @@ class LoadMapCommandTest {
    */
   @Test
   void testExecute_MapStorageException() throws MapStorageException {
+    when(d_mapStorageFactoryMock.create("")).thenReturn(d_mapStorageMock);
+
     when(d_mapStorageMock.load("world.map"))
         .thenThrow(new MapStorageException("Failed to load map."));
 

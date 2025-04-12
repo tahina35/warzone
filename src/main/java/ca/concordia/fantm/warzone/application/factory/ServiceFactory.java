@@ -3,7 +3,6 @@ package ca.concordia.fantm.warzone.application.factory;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.context.MapEditorContext;
 import ca.concordia.fantm.warzone.domain.playerbehavior.PlayerBehaviorFactory;
-import ca.concordia.fantm.warzone.domain.service.DominationMapSerializer;
 import ca.concordia.fantm.warzone.domain.service.ExecuteOrderService;
 import ca.concordia.fantm.warzone.domain.service.GameplayService;
 import ca.concordia.fantm.warzone.domain.service.IssueOrderService;
@@ -12,6 +11,7 @@ import ca.concordia.fantm.warzone.domain.service.ReinforcementsService;
 import ca.concordia.fantm.warzone.domain.service.RoundService;
 import ca.concordia.fantm.warzone.domain.service.TournamentService;
 import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
+import ca.concordia.fantm.warzone.domain.service.mapSerializer.DominationMapSerializer;
 import ca.concordia.fantm.warzone.infrastructure.DominationFileMapStorage;
 
 /**

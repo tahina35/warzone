@@ -4,6 +4,8 @@ import ca.concordia.fantm.warzone.application.commandfactory.AbstractCommandFact
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.context.GameplayContext;
 import ca.concordia.fantm.warzone.application.exceptions.MapStorageException;
+import ca.concordia.fantm.warzone.application.factory.DefaultMapStorageFactory;
+import ca.concordia.fantm.warzone.application.factory.MapStorageFactory;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.state.LobbyState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
@@ -35,9 +37,10 @@ public class LoadMapCommand extends AbstractCommand {
    *
    * <p>This field is accessed via reflection in the {@link AbstractCommandFactory}
    */
-  public static final String SYNTAX_DESCRIPTION = "loadmap <filename>";
+  public static final String SYNTAX_DESCRIPTION =
+      "loadmap <filename> -format <conquest | domination>";
 
-  private final MapStorage d_mapStorage;
+  private final MapStorageFactory d_mapStorageFactory;
 
   /** The game context containing game state and messages. */
   private final GameContext d_gameContext;
@@ -64,7 +67,7 @@ public class LoadMapCommand extends AbstractCommand {
     this(
         p_parameters,
         p_options,
-        new DominationFileMapStorage(),
+        new DefaultMapStorageFactory(),
         GameContext.getInstance(),
         GameplayContext.getInstance(),
         new ValidateMapService());
@@ -75,7 +78,7 @@ public class LoadMapCommand extends AbstractCommand {
    *
    * @param p_parameters The list of parameters for the command.
    * @param p_options The list of options for the command.
-   * @param dMapLoader The {@link MapStorage} used to load maps.
+   * @param p_mapStorageFactory The {@link MapStorageFactory} used create map storage instance.
    * @param p_gameContext The {@link GameContext} managing game state.
    * @param p_gameplayContext The {@link GameplayContext} managing gameplay state.
    * @param p_validateMapService The {@link ValidateMapService} used to validate the map.
@@ -84,13 +87,13 @@ public class LoadMapCommand extends AbstractCommand {
   public LoadMapCommand(
       List<String> p_parameters,
       List<Option> p_options,
-      MapStorage dMapLoader,
+      MapStorageFactory p_mapStorageFactory,
       GameContext p_gameContext,
       GameplayContext p_gameplayContext,
       ValidateMapService p_validateMapService)
       throws IllegalArgumentException {
     super(p_parameters, p_options);
-    d_mapStorage = dMapLoader;
+    this.d_mapStorageFactory = p_mapStorageFactory;
     this.d_gameContext = p_gameContext;
     this.d_gameplayContext = p_gameplayContext;
     this.d_validateMapService = p_validateMapService;
@@ -118,9 +121,24 @@ public class LoadMapCommand extends AbstractCommand {
    */
   @Override
   protected void validateOptions(List<Option> p_options) throws IllegalArgumentException {
-    if (p_options != null && !p_options.isEmpty()) {
+    if (p_options.size() > 1) {
       throw new IllegalArgumentException(
-          "The '" + COMMAND_NAME + "' command does not expect any options.");
+          "The '" + COMMAND_NAME + "' command expects a single parameter: the file format.");
+    }
+    if (p_options.size() == 1) {
+      String l_optionName = p_options.getFirst().getOptionName();
+      if (!"format".equals(l_optionName)) {
+        throw new IllegalArgumentException(
+            "Invalid option: '" + l_optionName + "'. Allowed option is 'format'.");
+      }
+
+      String l_optionValue = p_options.getFirst().getParameters().getFirst();
+      if (!"conquest".equals(l_optionValue) && !"domination".equals(l_optionValue)) {
+        throw new IllegalArgumentException(
+            "Invalid option parameter: '"
+                + l_optionValue
+                + "'. Allowed options are 'domination' or 'conquest'.");
+      }
     }
   }
 
@@ -139,7 +157,13 @@ public class LoadMapCommand extends AbstractCommand {
     String l_fileName = d_parameters.get(0);
     // TODO: Refactor: Move domain logic implemented below into a GameplayService::loadMap method
     try {
-      GameMap l_map = d_mapStorage.load(l_fileName);
+
+      String fileFormat = "";
+      if (!d_options.isEmpty()) {
+        fileFormat = d_options.getFirst().getParameters().getFirst();
+      }
+
+      GameMap l_map = d_mapStorageFactory.create(fileFormat).load(l_fileName);
       d_validateMapService.validate(l_map);
 
       d_gameplayContext.reset();

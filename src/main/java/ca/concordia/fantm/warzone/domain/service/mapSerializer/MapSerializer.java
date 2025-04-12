@@ -1,4 +1,4 @@
-package ca.concordia.fantm.warzone.domain.service;
+package ca.concordia.fantm.warzone.domain.service.mapSerializer;
 
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.exceptions.MapSerializationException;

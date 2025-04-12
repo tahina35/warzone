@@ -14,7 +14,7 @@ import ca.concordia.fantm.warzone.domain.Country;
 import ca.concordia.fantm.warzone.domain.GameMap;
 import ca.concordia.fantm.warzone.domain.exceptions.InvalidMapException;
 import ca.concordia.fantm.warzone.domain.exceptions.MapSerializationException;
-import ca.concordia.fantm.warzone.domain.service.DominationMapSerializer;
+import ca.concordia.fantm.warzone.domain.service.mapSerializer.DominationMapSerializer;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

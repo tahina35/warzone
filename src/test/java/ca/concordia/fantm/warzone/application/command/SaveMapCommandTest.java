@@ -8,6 +8,7 @@ import static org.mockito.Mockito.*;
 
 import ca.concordia.fantm.warzone.application.context.GameContext;
 import ca.concordia.fantm.warzone.application.exceptions.MapStorageException;
+import ca.concordia.fantm.warzone.application.factory.MapStorageFactory;
 import ca.concordia.fantm.warzone.application.state.GameState;
 import ca.concordia.fantm.warzone.application.storage.MapStorage;
 import ca.concordia.fantm.warzone.domain.service.ValidateMapService;
@@ -33,6 +34,9 @@ public class SaveMapCommandTest {
   /** Mocked instance of {@link MapStorage}. */
   @Mock private MapStorage d_mapStorageMock;
 
+  /** Mocked instance of {@link MapStorageFactory}. */
+  @Mock private MapStorageFactory d_mapStorageFactoryMock;
+
   /** Mocked instance of {@link GameContext}. */
   @Mock private GameContext d_gameContextMock;
 
@@ -51,7 +55,7 @@ public class SaveMapCommandTest {
         new SaveMapCommand(
             List.of("world.map"),
             Collections.emptyList(),
-            d_mapStorageMock,
+            d_mapStorageFactoryMock,
             d_gameContextMock,
             d_validateMapServiceMock);
   }
@@ -62,12 +66,13 @@ public class SaveMapCommandTest {
    */
   @Test
   void testConstructor_ValidCommand() {
+
     assertDoesNotThrow(
         () ->
             new SaveMapCommand(
                 List.of("world.map"),
                 Collections.emptyList(),
-                d_mapStorageMock,
+                d_mapStorageFactoryMock,
                 d_gameContextMock,
                 d_validateMapServiceMock));
   }
@@ -84,7 +89,7 @@ public class SaveMapCommandTest {
             new SaveMapCommand(
                 Collections.emptyList(),
                 Collections.emptyList(),
-                d_mapStorageMock,
+                d_mapStorageFactoryMock,
                 d_gameContextMock,
                 d_validateMapServiceMock));
   }
@@ -101,7 +106,7 @@ public class SaveMapCommandTest {
             new SaveMapCommand(
                 List.of("world.map"),
                 List.of(mock(Option.class)),
-                d_mapStorageMock,
+                d_mapStorageFactoryMock,
                 d_gameContextMock,
                 d_validateMapServiceMock));
   }
@@ -115,6 +120,9 @@ public class SaveMapCommandTest {
    */
   @Test
   void testExecute_SuccessfulMapSave() throws MapStorageException {
+
+    when(d_mapStorageFactoryMock.create("")).thenReturn(d_mapStorageMock);
+
     GameState l_currentState = mock(GameState.class);
     GameState l_newState = d_saveMapCommand.execute(l_currentState);
 
@@ -131,6 +139,8 @@ public class SaveMapCommandTest {
    */
   @Test
   void testExecute_MapStorageException() throws MapStorageException {
+    when(d_mapStorageFactoryMock.create("")).thenReturn(d_mapStorageMock);
+
     doThrow(new MapStorageException("Failed to save map."))
         .when(d_mapStorageMock)
         .save("world.map");
